@@ -1,0 +1,3159 @@
+export type Language = "en" | "ta";
+
+export interface TranslationDictionary {
+  brand: {
+    name: string;
+    tagline: string;
+  };
+  languageSwitch: {
+    label: string;
+    english: string;
+    tamil: string;
+  };
+  nav: {
+    home: string;
+    forPatients: string;
+    forDoctors: string;
+    signIn: string;
+    signOut: string;
+    register: string;
+    myRecords: string;
+    share: string;
+    help: string;
+    searchPatient: string;
+    scanQr: string;
+    myPatients: string;
+    transfers: string;
+    notifications: string;
+    checkIn: string;
+    waitingList: string;
+    staff: string;
+    clinic: string;
+    openMenu: string;
+    closeMenu: string;
+  };
+  common: {
+    backToHome: string;
+    back: string;
+    next: string;
+    save: string;
+    cancel: string;
+    close: string;
+    loading: string;
+    stepOf: string;
+    yesAllow: string;
+    noDontAllow: string;
+    tryAgain: string;
+    needHelp: string;
+    waitingStatusLabel: string;
+    allergyWarningLabel: string;
+    comingNextPhase: string;
+    dbNotConnectedTitle: string;
+    dbNotConnectedBody: string;
+    signInToContinueTitle: string;
+    signInToContinueBody: string;
+    optional: string;
+    remove: string;
+  };
+  landing: {
+    heroTitle: string;
+    heroSubtitle: string;
+    primaryCta: string;
+    secondaryCta: string;
+    heroImageAlt: string;
+    heroImageFallbackTitle: string;
+    patientSectionTitle: string;
+    patientSectionSubtitle: string;
+    patientCards: {
+      healthCardTitle: string;
+      healthCardDesc: string;
+      recordsTitle: string;
+      recordsDesc: string;
+      shareTitle: string;
+      shareDesc: string;
+    };
+    doctorSectionTitle: string;
+    doctorSectionSubtitle: string;
+    doctorSearchLabel: string;
+    doctorSearchPlaceholder: string;
+    doctorSearchButton: string;
+    doctorScanButton: string;
+    doctorBenefits: {
+      first: string;
+      second: string;
+      third: string;
+    };
+    designSystemTitle: string;
+    consentDemoPrompt: string;
+    consentDemoSelectedAllow: string;
+    consentDemoSelectedDeny: string;
+    allergyDemoText: string;
+    waitingDemoText: string;
+    stepDemoTitle: string;
+    footerNote: string;
+    footerRoutesTitle: string;
+  };
+  register: {
+    title: string;
+    subtitle: string;
+    step1Title: string;
+    step1Help: string;
+    whoIsThisFor: string;
+    rolePatientLabel: string;
+    rolePatientDesc: string;
+    roleGuardianLabel: string;
+    roleGuardianDesc: string;
+    emailLabel: string;
+    emailPlaceholder: string;
+    passwordLabel: string;
+    passwordPlaceholder: string;
+    passwordHint: string;
+    yourNameLabel: string;
+    yourNamePlaceholder: string;
+    phoneLabel: string;
+    phonePlaceholder: string;
+    createAccountButton: string;
+    creatingAccount: string;
+    confirmEmailTitle: string;
+    confirmEmailBody: string;
+    goToSignIn: string;
+    step2Title: string;
+    step2Help: string;
+    patientNameLabel: string;
+    patientNamePlaceholder: string;
+    dobLabel: string;
+    genderLabel: string;
+    genderOptions: {
+      female: string;
+      male: string;
+      other: string;
+      preferNotToSay: string;
+    };
+    isMinorLabel: string;
+    step3Title: string;
+    step3Help: string;
+    bloodGroupLabel: string;
+    bloodGroupUnsure: string;
+    heightLabel: string;
+    heightPlaceholder: string;
+    weightLabel: string;
+    weightPlaceholder: string;
+    addressLabel: string;
+    addressPlaceholder: string;
+    step4Title: string;
+    step4Help: string;
+    primaryHospitalLabel: string;
+    primaryHospitalNone: string;
+    primaryDoctorLabel: string;
+    primaryDoctorNone: string;
+    submitCardButton: string;
+    creatingCard: string;
+    alreadyHaveAccount: string;
+    errors: {
+      fixBeforeContinuing: string;
+      invalidEmail: string;
+      passwordTooShort: string;
+      nameRequired: string;
+      dobRequired: string;
+      dobFuture: string;
+      invalidMeasurements: string;
+      accountExists: string;
+      genericSignup: string;
+      genericCreateCard: string;
+    };
+  };
+  login: {
+    title: string;
+    subtitle: string;
+    emailLabel: string;
+    emailPlaceholder: string;
+    passwordLabel: string;
+    passwordPlaceholder: string;
+    submitButton: string;
+    signingIn: string;
+    noAccountYet: string;
+    createCardLink: string;
+    errors: {
+      missingFields: string;
+      invalidCredentials: string;
+      emailNotConfirmed: string;
+      rateLimited: string;
+      generic: string;
+    };
+  };
+  healthCard: {
+    pageTitle: string;
+    pageSubtitle: string;
+    cardHeading: string;
+    cardNumberLabel: string;
+    dobLabel: string;
+    bloodGroupLabel: string;
+    genderLabel: string;
+    clinicLabel: string;
+    doctorLabel: string;
+    minorLabel: string;
+    notSet: string;
+    qrCaption: string;
+    printCard: string;
+    copyNumber: string;
+    copiedNumber: string;
+    updateDetails: string;
+    addAnotherCard: string;
+    selectCardLabel: string;
+    noCardTitle: string;
+    noCardBody: string;
+    createCardAction: string;
+    editTitle: string;
+    editSuccess: string;
+    recordsTabTitle: string;
+    recordsTabBody: string;
+    shareTabTitle: string;
+    shareTabBody: string;
+    helpTabTitle: string;
+    helpTabBody: string;
+    helpHowCardWorksTitle: string;
+    helpHowCardWorksBody: string;
+    helpConsentTitle: string;
+    helpConsentBody: string;
+    goToMyCard: string;
+  };
+  records: {
+    pageTitle: string;
+    pageSubtitle: string;
+    addReportButton: string;
+    familyHistoryButton: string;
+    vitalsButton: string;
+    searchPlaceholder: string;
+    filterTypeLabel: string;
+    filterAllTypes: string;
+    filterDateLabel: string;
+    filterHospitalLabel: string;
+    filterAllHospitals: string;
+    clearFilters: string;
+    addedByYou: string;
+    addedByDoctor: string;
+    addedByFamily: string;
+    addedByClinic: string;
+    viewFile: string;
+    zoomIn: string;
+    zoomOut: string;
+    zoomReset: string;
+    downloadFile: string;
+    openInNewTab: string;
+    signedUrlNote: string;
+    signedUrlExpired: string;
+    refreshLink: string;
+    loadingFile: string;
+    fileLoadError: string;
+    noRecordsTitle: string;
+    noRecordsBody: string;
+    noFilterMatchTitle: string;
+    noFilterMatchBody: string;
+    categories: {
+      prescription: string;
+      lab_report: string;
+      scan_xray: string;
+      discharge_summary: string;
+      vaccination: string;
+      surgery_record: string;
+      allergy_record: string;
+      insurance: string;
+      other: string;
+    };
+    upload: {
+      title: string;
+      subtitle: string;
+      step1Title: string;
+      step1Help: string;
+      step2Title: string;
+      step2Help: string;
+      takePhotoButton: string;
+      chooseFilesButton: string;
+      dropHereText: string;
+      supportedFormatsHint: string;
+      selectedFilesTitle: string;
+      step3Title: string;
+      step3Help: string;
+      reportTitleLabel: string;
+      reportTitlePlaceholder: string;
+      reportDateLabel: string;
+      moreDetailsToggle: string;
+      hospitalLabel: string;
+      hospitalNone: string;
+      doctorLabel: string;
+      doctorPlaceholder: string;
+      tagsLabel: string;
+      tagsPlaceholder: string;
+      notesLabel: string;
+      notesPlaceholder: string;
+      uploadButton: string;
+      uploadingLabel: string;
+      progressWaiting: string;
+      progressUploading: string;
+      progressDone: string;
+      progressError: string;
+      successTitle: string;
+      successBody: string;
+      viewMyRecords: string;
+      addAnotherReport: string;
+      errors: {
+        tooLarge: string;
+        unsupportedType: string;
+        emptyFile: string;
+        noFilesSelected: string;
+        titleRequired: string;
+        uploadFailed: string;
+      };
+    };
+  };
+  familyHistory: {
+    pageTitle: string;
+    pageSubtitle: string;
+    promptHeading: string;
+    quickChipsLabel: string;
+    chips: {
+      diabetes: string;
+      heartDisease: string;
+      bloodPressure: string;
+      cancer: string;
+      asthma: string;
+      other: string;
+    };
+    conditionLabel: string;
+    conditionPlaceholder: string;
+    relationLabel: string;
+    relations: {
+      mother: string;
+      father: string;
+      sister: string;
+      brother: string;
+      grandmother: string;
+      grandfather: string;
+      auntUncle: string;
+      other: string;
+    };
+    onsetAgeLabel: string;
+    onsetAgePlaceholder: string;
+    notesLabel: string;
+    notesPlaceholder: string;
+    addButton: string;
+    savingButton: string;
+    hereditaryLabel: string;
+    hereditaryHint: string;
+    ageYears: string;
+    emptyTitle: string;
+    emptyBody: string;
+    errorRequired: string;
+    errorInvalidAge: string;
+    errorSave: string;
+    backToRecords: string;
+  };
+  vitals: {
+    pageTitle: string;
+    pageSubtitle: string;
+    formTitle: string;
+    dateLabel: string;
+    bpSystolicLabel: string;
+    bpDiastolicLabel: string;
+    pulseLabel: string;
+    temperatureLabel: string;
+    heightLabel: string;
+    weightLabel: string;
+    saveButton: string;
+    savingButton: string;
+    chartTitle: string;
+    chartSubtitle: string;
+    chartEmpty: string;
+    bpLabel: string;
+    pulseUnit: string;
+    tempUnit: string;
+    heightUnit: string;
+    weightUnit: string;
+    historyTitle: string;
+    emptyTitle: string;
+    emptyBody: string;
+    errorAtLeastOne: string;
+    errorOutOfRange: string;
+    errorSave: string;
+    backToRecords: string;
+  };
+  share: {
+    pageTitle: string;
+    pageSubtitle: string;
+    pendingTitle: string;
+    pendingEmpty: string;
+    requestPrompt: string;
+    clinicRequestPrompt: string;
+    reasonLabel: string;
+    durationLabel: string;
+    durationToday: string;
+    durationWeek: string;
+    durationMonth: string;
+    durationUntilStop: string;
+    scopeLabel: string;
+    scopeAll: string;
+    scopePick: string;
+    scopeNurseLimited: string;
+    scopeSummaryAll: string;
+    scopeSummaryLimited: string;
+    passwordLabel: string;
+    passwordPlaceholder: string;
+    passwordHint: string;
+    passwordWrong: string;
+    activeTitle: string;
+    activeEmptyTitle: string;
+    activeEmptyBody: string;
+    stopSharing: string;
+    sharedSince: string;
+    expiresOn: string;
+    noExpiry: string;
+    proactiveTitle: string;
+    proactiveHelp: string;
+    selectDoctorLabel: string;
+    selectDoctorPlaceholder: string;
+    shareNowButton: string;
+    sharingSaved: string;
+    sharingStopped: string;
+    sharingDenied: string;
+    errorLoad: string;
+    errorAction: string;
+    extraCategories: {
+      allergies: string;
+      conditions: string;
+      medicines: string;
+      surgeries: string;
+      vaccinations: string;
+      visits: string;
+      clinical_notes: string;
+    };
+  };
+  doctor: {
+    title: string;
+    subtitle: string;
+    searchLabel: string;
+    searchPlaceholder: string;
+    searchButton: string;
+    scanQrButton: string;
+    onboardingTitle: string;
+    onboardingSubtitle: string;
+    applyTitle: string;
+    applySubtitle: string;
+    applyActionLink: string;
+    nurseApplyTitle: string;
+    nurseApplySubtitle: string;
+    displayNameLabel: string;
+    displayNamePlaceholder: string;
+    regNoLabel: string;
+    regNoPlaceholder: string;
+    councilLabel: string;
+    councilPlaceholder: string;
+    specialtyLabel: string;
+    hospitalLabel: string;
+    selectHospitalPlaceholder: string;
+    officialEmailLabel: string;
+    officialEmailPlaceholder: string;
+    phoneLabel: string;
+    phonePlaceholder: string;
+    idDocLabel: string;
+    certDocLabel: string;
+    docHelpHint: string;
+    missingDocsError: string;
+    submitCredentialsButton: string;
+    submittingCredentials: string;
+    pendingTitle: string;
+    pendingBody: string;
+    rejectedTitle: string;
+    rejectedReasonLabel: string;
+    suspendedTitle: string;
+    suspendedBody: string;
+    notDoctorTitle: string;
+    notDoctorBody: string;
+    sharedPatientsTitle: string;
+    sharedPatientsEmptyTitle: string;
+    sharedPatientsEmptyBody: string;
+    pendingRequestsTitle: string;
+    pendingRequestItem: string;
+    openPatientButton: string;
+    backToList: string;
+    requestAccessTitle: string;
+    cardExistsNoPiiNote: string;
+    askPermissionButton: string;
+    requestReasonLabel: string;
+    requestReasonPlaceholder: string;
+    sendRequestButton: string;
+    requestSentMessage: string;
+    rateLimitedMessage: string;
+    noCardMatchTitle: string;
+    noCardMatchBody: string;
+    allergySectionTitle: string;
+    noAllergiesNoted: string;
+    recordsSectionTitle: string;
+    familySectionTitle: string;
+    vitalsSectionTitle: string;
+    viewReportButton: string;
+    clinicalNoteDisclaimer: string;
+  };
+  nurse: {
+    title: string;
+    subtitle: string;
+    notNurseTitle: string;
+    notNurseBody: string;
+    applyActionLink: string;
+    pendingBody: string;
+    limitedScopeNote: string;
+    sharedQueueTitle: string;
+    sharedQueueEmptyTitle: string;
+    sharedQueueEmptyBody: string;
+    waitingLabel: string;
+    scanQrButton: string;
+    openPatientButton: string;
+  };
+  admin: {
+    title: string;
+    subtitle: string;
+    notAdminTitle: string;
+    notAdminBody: string;
+    doctorQueueLink: string;
+    pendingDoctorsTitle: string;
+    pendingDoctorsEmpty: string;
+    pendingNursesTitle: string;
+    pendingNursesEmpty: string;
+    verifiedDoctorsTitle: string;
+    viewIdDoc: string;
+    viewCertificate: string;
+    approveButton: string;
+    rejectButton: string;
+    rejectReasonLabel: string;
+    rejectReasonPlaceholder: string;
+    rejectReasonRequired: string;
+    verifyButton: string;
+    suspendButton: string;
+    rolesSectionTitle: string;
+    rolesHelp: string;
+    roleLabel: string;
+    hospitalLabel: string;
+    noHospital: string;
+    saveRoleButton: string;
+    roleUpdatedMessage: string;
+    linkDoctorTitle: string;
+    selectDoctorLabel: string;
+    linkHospitalButton: string;
+    linkedMessage: string;
+  };
+  scan: {
+    title: string;
+    subtitle: string;
+    publicBadge: string;
+    cameraButton: string;
+    stopCameraButton: string;
+    cameraNotSupported: string;
+    cameraPermissionHint: string;
+    usbScannerLabel: string;
+    usbScannerHint: string;
+    usbScannerPlaceholder: string;
+    manualLabel: string;
+    manualPlaceholder: string;
+    findCardButton: string;
+    openingPrescription: string;
+    staffCardLoginRequired: string;
+    invalidCodeError: string;
+    notFoundError: string;
+    foundPatientTitle: string;
+    requestReasonLabel: string;
+    requestReasonPlaceholder: string;
+    sendRequestButton: string;
+    requestSentTitle: string;
+    requestSentBody: string;
+    notAuthorizedTitle: string;
+    notAuthorizedBody: string;
+    backToDoctor: string;
+  };
+  mfa: {
+    setupTitle: string;
+    setupSubtitle: string;
+    step1Qr: string;
+    manualSecretLabel: string;
+    codeLabel: string;
+    codePlaceholder: string;
+    verifyButton: string;
+    verifyingButton: string;
+    challengeTitle: string;
+    challengeSubtitle: string;
+    invalidCode: string;
+    loadError: string;
+    verifiedSuccess: string;
+  };
+  inactivity: {
+    title: string;
+    body: string;
+    staySignedIn: string;
+    signOutNow: string;
+  };
+  clinicalChart: {
+    noPermissionTitle: string;
+    noPermissionBody: string;
+    askPermissionButton: string;
+    requestSentNotice: string;
+    quickSummaryTitle: string;
+    quickSummarySubtitle: string;
+    coralStripTitle: string;
+    noAllergiesLabel: string;
+    noConditionsLabel: string;
+    noCurrentMedicinesLabel: string;
+    familyFlagsTitle: string;
+    recentVisitsTitle: string;
+    recentReportsTitle: string;
+    noVisitsYet: string;
+    noReportsYet: string;
+    nurseRestrictedBanner: string;
+    tabs: {
+      timeline: string;
+      familyHistory: string;
+      files: string;
+      medicines: string;
+      vitals: string;
+      longTermCare: string;
+      notes: string;
+    };
+    actions: {
+      addVisitNote: string;
+      addVitals: string;
+      uploadFile: string;
+      addMedicine: string;
+      addCondition: string;
+      addAllergy: string;
+    };
+    timelineFilterAll: string;
+    timelineFilterVisits: string;
+    timelineFilterTreatments: string;
+    timelineFilterTests: string;
+    timelineFilterPrescriptions: string;
+    timelineFilterNotes: string;
+    timelineEmpty: string;
+    visitForm: {
+      title: string;
+      visitDate: string;
+      complaint: string;
+      complaintPlaceholder: string;
+      diagnosis: string;
+      diagnosisPlaceholder: string;
+      treatment: string;
+      treatmentPlaceholder: string;
+      followUpDate: string;
+      linkedCondition: string;
+      noConditionLink: string;
+      initialNote: string;
+      initialNotePlaceholder: string;
+      saveVisit: string;
+      savedSuccess: string;
+    };
+    vitalsForm: {
+      title: string;
+      savedSuccess: string;
+    };
+    uploadForm: {
+      title: string;
+      cannotDeleteNotice: string;
+      savedSuccess: string;
+    };
+    medicineForm: {
+      title: string;
+      nameLabel: string;
+      namePlaceholder: string;
+      dosageLabel: string;
+      dosagePlaceholder: string;
+      frequencyLabel: string;
+      frequencyPlaceholder: string;
+      startedDateLabel: string;
+      conditionLabel: string;
+      isCurrentLabel: string;
+      saveButton: string;
+      savedSuccess: string;
+      currentBadge: string;
+      pastBadge: string;
+      emptyTitle: string;
+    };
+    longTermCare: {
+      title: string;
+      chooseCondition: string;
+      addConditionTitle: string;
+      conditionNameLabel: string;
+      conditionNamePlaceholder: string;
+      conditionStatusLabel: string;
+      statusActive: string;
+      statusControlled: string;
+      statusResolved: string;
+      saveCondition: string;
+      emptyTitle: string;
+      emptyBody: string;
+      visitsHeading: string;
+      medicinesHeading: string;
+      notesHeading: string;
+    };
+    notesSection: {
+      title: string;
+      subtitle: string;
+      newNoteLabel: string;
+      newNotePlaceholder: string;
+      saveNote: string;
+      editVersionButton: string;
+      saveNewVersionButton: string;
+      versionLabel: string;
+      previousVersionsToggle: string;
+      otherAuthorReadOnly: string;
+      emptyTitle: string;
+      savedSuccess: string;
+    };
+    allergiesSection: {
+      title: string;
+      addTitle: string;
+      allergenLabel: string;
+      allergenPlaceholder: string;
+      reactionLabel: string;
+      reactionPlaceholder: string;
+      severityLabel: string;
+      severityMild: string;
+      severityModerate: string;
+      severitySevere: string;
+      saveAllergy: string;
+    };
+    cannotDeletePatientItemsNotice: string;
+  };
+  audit: {
+    pageTitle: string;
+    pageSubtitle: string;
+    viewAuditLink: string;
+    stopSharingShortcut: string;
+    emptyTitle: string;
+    emptyBody: string;
+    ipLabel: string;
+    actions: {
+      opened_patient_chart: string;
+      viewed_file: string;
+      downloaded_file: string;
+      added_visit_note: string;
+      added_clinical_note: string;
+      edited_clinical_note: string;
+      added_vitals: string;
+      uploaded_clinical_file: string;
+      added_medicine: string;
+      added_condition: string;
+      added_allergy: string;
+      card_lookup: string;
+      access_requested_by_doctor: string;
+      access_requested_by_doctor_scan: string;
+      access_requested_by_nurse_scan: string;
+      access_grant_approved: string;
+      access_grant_proactive: string;
+      access_request_denied: string;
+      access_grant_revoked: string;
+      consent_password_failed: string;
+      transfer_requested: string;
+      transfer_summary_added: string;
+      transfer_request_approved: string;
+      transfer_request_denied: string;
+      emergency_helper_enabled: string;
+      emergency_helper_disabled: string;
+      emergency_helper_approved_access: string;
+      emergency_helper_approved_transfer: string;
+      emergency_helper_denied_access: string;
+      emergency_helper_denied_transfer: string;
+      prescription_created: string;
+      prescription_disabled: string;
+      prescription_public_lookup: string;
+      defaultAction: string;
+    };
+    emergencyHelperTag: string;
+  };
+  transfers: {
+    pageTitle: string;
+    pageSubtitle: string;
+    requestTransferButton: string;
+    requestModalTitle: string;
+    requestModalHint: string;
+    previousHospitalLabel: string;
+    previousHospitalPlaceholder: string;
+    previousDoctorLabel: string;
+    previousDoctorPlaceholder: string;
+    reasonLabel: string;
+    reasonPlaceholder: string;
+    sendTransferButton: string;
+    sendingTransfer: string;
+    transferSentMessage: string;
+    viewTransfersLink: string;
+    filterAll: string;
+    filterPending: string;
+    filterApproved: string;
+    filterDenied: string;
+    filterExpired: string;
+    directionOutgoing: string;
+    directionIncoming: string;
+    cardNumberLabel: string;
+    fromHospitalLabel: string;
+    fromDoctorLabel: string;
+    toHospitalLabel: string;
+    requestingDoctorLabel: string;
+    expiresLabel: string;
+    noSummaryNote: string;
+    summaryLockedNotice: string;
+    summaryUnlockedTitle: string;
+    addSummaryTitle: string;
+    addSummaryHint: string;
+    summaryPlaceholder: string;
+    saveSummaryButton: string;
+    savingSummary: string;
+    summarySavedMessage: string;
+    emptyTitle: string;
+    emptyBody: string;
+    statusLabels: {
+      pending: string;
+      approved: string;
+      denied: string;
+      expired: string;
+    };
+    disclaimer: string;
+    validationError: string;
+    loadError: string;
+  };
+  notifications: {
+    bellLabel: string;
+    pageTitle: string;
+    pageSubtitle: string;
+    markAllRead: string;
+    markRead: string;
+    unreadLabel: string;
+    pendingDecisionsTitle: string;
+    pendingDecisionsSubtitle: string;
+    noPendingDecisions: string;
+    transferPrompt: string;
+    transferFromLine: string;
+    whatTheySeeLabel: string;
+    whatTheySeeValue: string;
+    durationQuestion: string;
+    summaryReadyNote: string;
+    expiresNote: string;
+    delegateBannerTitle: string;
+    delegateBannerBody: string;
+    recentAlertsTitle: string;
+    emptyTitle: string;
+    emptyBody: string;
+    openLink: string;
+    approvedNotice: string;
+    deniedNotice: string;
+    expiredError: string;
+  };
+  emergencyHelper: {
+    sectionTitle: string;
+    sectionSubtitle: string;
+    statusOff: string;
+    statusOn: string;
+    offDefaultNote: string;
+    emailLabel: string;
+    emailPlaceholder: string;
+    findPersonButton: string;
+    findingPerson: string;
+    notFoundError: string;
+    foundCandidateLabel: string;
+    relationLabel: string;
+    relationPlaceholder: string;
+    optInCheckbox: string;
+    enableButton: string;
+    enabling: string;
+    disableButton: string;
+    disabling: string;
+    enabledSuccess: string;
+    disabledSuccess: string;
+    activeHelperLabel: string;
+    lastUpdatedLabel: string;
+  };
+  prescriptions: {
+    sectionTitle: string;
+    sectionSubtitle: string;
+    createTitle: string;
+    diagnosisLabel: string;
+    diagnosisPlaceholder: string;
+    expiryLabel: string;
+    notesLabel: string;
+    notesPlaceholder: string;
+    medicinesHeading: string;
+    medicineNameLabel: string;
+    medicineNamePlaceholder: string;
+    strengthLabel: string;
+    strengthPlaceholder: string;
+    doseLabel: string;
+    dosePlaceholder: string;
+    frequencyLabel: string;
+    frequencyPlaceholder: string;
+    durationLabel: string;
+    durationPlaceholder: string;
+    instructionsLabel: string;
+    instructionsPlaceholder: string;
+    addRowButton: string;
+    removeRowButton: string;
+    issueButton: string;
+    issuingButton: string;
+    issuedSuccess: string;
+    printButton: string;
+    openPublicLink: string;
+    disableButton: string;
+    disablingButton: string;
+    disabledSuccess: string;
+    statusActive: string;
+    statusDisabled: string;
+    statusExpired: string;
+    regNoLabel: string;
+    issuedOnLabel: string;
+    validUntilLabel: string;
+    barcodeCaption: string;
+    emptyTitle: string;
+    validationError: string;
+    saveError: string;
+    patientListTitle: string;
+    patientListSubtitle: string;
+  };
+  publicRx: {
+    badge: string;
+    patientHeading: string;
+    yearsOld: string;
+    privacyBanner: string;
+    hospitalLabel: string;
+    doctorLabel: string;
+    regNoLabel: string;
+    issuedLabel: string;
+    expiresLabel: string;
+    diagnosisLabel: string;
+    notesLabel: string;
+    medicinesTitle: string;
+    colMedicine: string;
+    colStrength: string;
+    colDose: string;
+    colFrequency: string;
+    colDuration: string;
+    colInstructions: string;
+    printButton: string;
+    scanAnotherButton: string;
+    notFoundTitle: string;
+    notFoundBody: string;
+    disabledBody: string;
+    expiredBody: string;
+    rateLimitedTitle: string;
+    rateLimitedBody: string;
+    disclaimer: string;
+  };
+  pages: {
+    doctor: {
+      title: string;
+      description: string;
+      searchPlaceholder: string;
+      searchAction: string;
+      scanAction: string;
+      emptyTitle: string;
+      emptyBody: string;
+      errorTitle: string;
+      errorBody: string;
+    };
+    nurse: {
+      title: string;
+      description: string;
+      waitingPreview: string;
+      emptyTitle: string;
+      emptyBody: string;
+      actionLabel: string;
+    };
+    admin: {
+      title: string;
+      description: string;
+      emptyTitle: string;
+      emptyBody: string;
+      actionLabel: string;
+    };
+    scan: {
+      title: string;
+      description: string;
+      emptyTitle: string;
+      emptyBody: string;
+      actionLabel: string;
+    };
+    notFound: {
+      title: string;
+      body: string;
+      actionLabel: string;
+    };
+  };
+}
+
+export const translations: Record<Language, TranslationDictionary> = {
+  en: {
+    brand: {
+      name: "UniCase",
+      tagline: "Your health story, safely in your hands.",
+    },
+    languageSwitch: {
+      label: "Choose language",
+      english: "English",
+      tamil: "தமிழ்",
+    },
+    nav: {
+      home: "Home",
+      forPatients: "For Patients",
+      forDoctors: "For Doctors",
+      signIn: "Sign In",
+      signOut: "Sign Out",
+      register: "Get My Health Card",
+      myRecords: "My Records",
+      share: "Share",
+      help: "Help",
+      searchPatient: "Find Patient",
+      scanQr: "Scan QR",
+      myPatients: "Shared With Me",
+      transfers: "Transfers",
+      notifications: "Notifications",
+      checkIn: "Check-In",
+      waitingList: "Waiting",
+      staff: "Care Team",
+      clinic: "Clinic",
+      openMenu: "Open menu",
+      closeMenu: "Close menu",
+    },
+    common: {
+      backToHome: "Back to Home",
+      back: "Back",
+      next: "Continue",
+      save: "Save Changes",
+      cancel: "Cancel",
+      close: "Close",
+      loading: "Loading your details...",
+      stepOf: "Step {current} of {total}",
+      yesAllow: "Yes, allow",
+      noDontAllow: "No, don't allow",
+      tryAgain: "Try again",
+      needHelp: "Go to Home",
+      waitingStatusLabel: "Waiting",
+      allergyWarningLabel: "Allergy warning",
+      comingNextPhase: "This screen is ready for the next phase.",
+      dbNotConnectedTitle: "The database is not connected yet.",
+      dbNotConnectedBody:
+        "You can still explore the screens and layout. Once your Supabase environment settings are added, sign-up, sign-in, My Health Card, and My Records will connect right here.",
+      signInToContinueTitle: "Please sign in to open My Records",
+      signInToContinueBody:
+        "Your Health Card and records are private to you. Sign in or create a free account to continue.",
+      optional: "Optional",
+      remove: "Remove",
+    },
+    landing: {
+      heroTitle: "Your health card and records, safely in your hands.",
+      heroSubtitle:
+        "Keep your prescriptions, test reports, and allergy notes together in one calm place. Share them with your doctor only when you say yes.",
+      primaryCta: "Get My Health Card",
+      secondaryCta: "Doctor & Clinic Portal",
+      heroImageAlt:
+        "A friendly doctor talking with a patient holding a green health card in a bright clinic",
+      heroImageFallbackTitle: "Patient-owned health records",
+      patientSectionTitle: "Simple for patients and family attenders",
+      patientSectionSubtitle:
+        "Everything uses clear everyday words, large readable text, and your permission first.",
+      patientCards: {
+        healthCardTitle: "01. My Health Card",
+        healthCardDesc:
+          "One card you can carry on your phone or print on paper, so clinics never have to guess your details.",
+        recordsTitle: "02. My Records",
+        recordsDesc:
+          "Keep past prescriptions, lab tests, and important allergy alerts neatly sorted by each visit.",
+        shareTitle: "03. Share with my doctor",
+        shareDesc:
+          "Doctors only see your records when you tap \"Yes, allow\". You can stop sharing whenever you want.",
+      },
+      doctorSectionTitle: "Fast and calm for doctors and nurses",
+      doctorSectionSubtitle:
+        "No complicated menus. Look up a patient by name or phone, or scan their Health Card QR code.",
+      doctorSearchLabel: "Find a patient",
+      doctorSearchPlaceholder: "Enter name, phone number, or card code",
+      doctorSearchButton: "Find Patient",
+      doctorScanButton: "Scan QR",
+      doctorBenefits: {
+        first: "See allergy warnings clearly before writing a prescription.",
+        second: "Review past test reports without repeating unnecessary scans.",
+        third: "Software only organizes the page — the doctor makes every medical decision.",
+      },
+      designSystemTitle: "Built to feel clear and reassuring",
+      consentDemoPrompt: "Allow Dr. Priya Nair to view My Records for today's visit?",
+      consentDemoSelectedAllow: "You allowed sharing for this visit.",
+      consentDemoSelectedDeny: "Nothing was shared. Only you can see your records.",
+      allergyDemoText: "Allergy warning: Penicillin — causes skin rash.",
+      waitingDemoText: "Waiting for doctor — checked in at 10:15 AM.",
+      stepDemoTitle: "Step-by-step forms with one small group of questions at a time",
+      footerNote:
+        "UniCase helps organize your health records. Your doctor always makes all clinical decisions.",
+      footerRoutesTitle: "Explore screens",
+    },
+    register: {
+      title: "Get My Health Card",
+      subtitle: "Answer a few short questions to create your personal card.",
+      step1Title: "Create your account",
+      step1Help: "Tell us who is registering and how you would like to sign in.",
+      whoIsThisFor: "Who are you creating this account for?",
+      rolePatientLabel: "For myself (Patient)",
+      rolePatientDesc: "I am managing my own Health Card and records.",
+      roleGuardianLabel: "For a family member (Attender)",
+      roleGuardianDesc: "I am helping a parent, child, or relative.",
+      emailLabel: "Email address",
+      emailPlaceholder: "you@example.com",
+      passwordLabel: "Choose a password",
+      passwordPlaceholder: "At least 8 characters",
+      passwordHint: "Use at least 8 letters or numbers you can remember.",
+      yourNameLabel: "Your full name",
+      yourNamePlaceholder: "Enter your full name",
+      phoneLabel: "Phone number",
+      phonePlaceholder: "10-digit mobile number",
+      createAccountButton: "Create account & continue",
+      creatingAccount: "Creating your account...",
+      confirmEmailTitle: "Check your email to finish",
+      confirmEmailBody:
+        "We sent a confirmation link to your email address. Once you tap that link, sign in to create your Health Card.",
+      goToSignIn: "Go to Sign In",
+      step2Title: "About the patient",
+      step2Help: "These details appear on the Health Card so clinics can identify you safely.",
+      patientNameLabel: "Patient's full name",
+      patientNamePlaceholder: "Full name as shown on clinic records",
+      dobLabel: "Date of birth",
+      genderLabel: "Gender",
+      genderOptions: {
+        female: "Female",
+        male: "Male",
+        other: "Other",
+        preferNotToSay: "Prefer not to say",
+      },
+      isMinorLabel: "This Health Card is for a child under 18",
+      step3Title: "Health Card basics",
+      step3Help: "Add anything you know now. You can update these anytime later.",
+      bloodGroupLabel: "Blood group",
+      bloodGroupUnsure: "Not sure yet",
+      heightLabel: "Height (cm)",
+      heightPlaceholder: "e.g. 165",
+      weightLabel: "Weight (kg)",
+      weightPlaceholder: "e.g. 62",
+      addressLabel: "Home address",
+      addressPlaceholder: "House / street, area, city",
+      step4Title: "Usual hospital and doctor",
+      step4Help: "Optional — pick a clinic or doctor you normally visit, or skip for now.",
+      primaryHospitalLabel: "Usual hospital or clinic",
+      primaryHospitalNone: "I do not have one selected yet",
+      primaryDoctorLabel: "Usual doctor",
+      primaryDoctorNone: "I do not have one selected yet",
+      submitCardButton: "Create My Health Card",
+      creatingCard: "Issuing your Health Card...",
+      alreadyHaveAccount: "Already have a Health Card? Sign in",
+      errors: {
+        fixBeforeContinuing: "Please check the details below before continuing",
+        invalidEmail: "Please enter a valid email address.",
+        passwordTooShort: "Please choose a password with at least 8 characters.",
+        nameRequired: "Please enter the full name.",
+        dobRequired: "Please enter the date of birth.",
+        dobFuture: "Date of birth cannot be in the future.",
+        invalidMeasurements: "Please enter realistic height and weight numbers.",
+        accountExists:
+          "An account with this email already exists. Try signing in instead.",
+        genericSignup:
+          "We could not create your account right now. Please check your details and try again.",
+        genericCreateCard:
+          "We could not save your Health Card right now. Please try again in a moment.",
+      },
+    },
+    login: {
+      title: "Sign In to UniCase",
+      subtitle: "Open My Health Card, My Records, or your care team workspace.",
+      emailLabel: "Email address",
+      emailPlaceholder: "you@example.com",
+      passwordLabel: "Password",
+      passwordPlaceholder: "Enter your password",
+      submitButton: "Sign In",
+      signingIn: "Signing you in...",
+      noAccountYet: "New to UniCase?",
+      createCardLink: "Get My Health Card",
+      errors: {
+        missingFields: "Please enter both your email address and password.",
+        invalidCredentials:
+          "That email or password did not match. Please check and try again.",
+        emailNotConfirmed:
+          "Please confirm your email using the link we sent before signing in.",
+        rateLimited:
+          "Too many sign-in attempts in a short time. Please wait a couple of minutes and try again safely.",
+        generic:
+          "We could not sign you in right now. Please try again in a moment.",
+      },
+    },
+    healthCard: {
+      pageTitle: "My Health Card",
+      pageSubtitle: "Show this card at the clinic or print a copy to carry with you.",
+      cardHeading: "UniCase Health Card",
+      cardNumberLabel: "Health Card Number",
+      dobLabel: "Date of birth",
+      bloodGroupLabel: "Blood group",
+      genderLabel: "Gender",
+      clinicLabel: "Usual clinic",
+      doctorLabel: "Usual doctor",
+      minorLabel: "Child under 18",
+      notSet: "Not added yet",
+      qrCaption: "Show this QR code when sharing with your doctor",
+      printCard: "Print Health Card",
+      copyNumber: "Copy Card Number",
+      copiedNumber: "Card number copied",
+      updateDetails: "Update Details",
+      addAnotherCard: "Add Family Card",
+      selectCardLabel: "Viewing card for",
+      noCardTitle: "You do not have a Health Card yet",
+      noCardBody:
+        "Answer a few short questions to receive your official Health Card number and QR code.",
+      createCardAction: "Create My Health Card",
+      editTitle: "Update Health Card details",
+      editSuccess: "Your Health Card details were updated.",
+      recordsTabTitle: "My Records",
+      recordsTabBody:
+        "Keep your prescriptions, test reports, family health history, and daily vitals organized in one place.",
+      shareTabTitle: "Share with my doctor",
+      shareTabBody:
+        "Doctor access requests and your \"Yes, allow\" / \"No, don't allow\" controls will connect here in the next phase.",
+      helpTabTitle: "Help & Privacy",
+      helpTabBody: "Simple answers about how UniCase protects your health story.",
+      helpHowCardWorksTitle: "How My Health Card works",
+      helpHowCardWorksBody:
+        "Your Health Card number is created safely by the server and never changes. You can print this page or show the QR code on your phone.",
+      helpConsentTitle: "You decide who sees your records",
+      helpConsentBody:
+        "Doctors and clinics cannot open your records unless you choose \"Yes, allow\". UniCase only organizes your information; your doctor makes all medical decisions.",
+      goToMyCard: "View My Health Card",
+    },
+    records: {
+      pageTitle: "My Records",
+      pageSubtitle: "Your prescriptions, lab reports, and scans — saved privately for you.",
+      addReportButton: "Add a report",
+      familyHistoryButton: "Family history",
+      vitalsButton: "Vitals",
+      searchPlaceholder: "Search by report title, doctor, or notes",
+      filterTypeLabel: "Type",
+      filterAllTypes: "All types",
+      filterDateLabel: "Date",
+      filterHospitalLabel: "Hospital",
+      filterAllHospitals: "All hospitals",
+      clearFilters: "Clear filters",
+      addedByYou: "Added by You",
+      addedByDoctor: "Added by Dr. {name}",
+      addedByFamily: "Added by Family Attender",
+      addedByClinic: "Added by Care Team",
+      viewFile: "Open",
+      zoomIn: "Zoom in",
+      zoomOut: "Zoom out",
+      zoomReset: "Reset",
+      downloadFile: "Download file",
+      openInNewTab: "Open full view",
+      signedUrlNote: "Private link expires automatically in {seconds}s",
+      signedUrlExpired: "Your private preview link timed out to protect your privacy.",
+      refreshLink: "Refresh link",
+      loadingFile: "Opening private preview...",
+      fileLoadError:
+        "We could not open this file right now. Please tap Refresh link or try again.",
+      noRecordsTitle: "No reports added yet",
+      noRecordsBody:
+        "Adding a report feels just like adding a photo. Tap \"Add a report\" to save your first prescription, lab test, or scan.",
+      noFilterMatchTitle: "No matching reports found",
+      noFilterMatchBody:
+        "Try clearing a filter or searching with another word.",
+      categories: {
+        prescription: "Prescription",
+        lab_report: "Lab report",
+        scan_xray: "X-ray / Scan",
+        discharge_summary: "Discharge",
+        vaccination: "Vaccine",
+        surgery_record: "Surgery",
+        allergy_record: "Allergy note",
+        insurance: "Insurance",
+        other: "Other",
+      },
+      upload: {
+        title: "Add a report",
+        subtitle: "Just like adding a photo — pick the type, add your file, and save.",
+        step1Title: "What kind of report is this?",
+        step1Help: "Pick the tile that fits best.",
+        step2Title: "Take a photo or choose files",
+        step2Help: "You can select one or several photos, PDFs, or scans at once.",
+        takePhotoButton: "Take a photo",
+        chooseFilesButton: "Choose files",
+        dropHereText: "Or drag and drop files here on your computer",
+        supportedFormatsHint:
+          "Supports JPG, PNG, HEIC, PDF, DOC/DOCX, DICOM (.dcm), and audio notes up to 50 MB each.",
+        selectedFilesTitle: "Files ready to save",
+        step3Title: "Give your report a name and date",
+        step3Help: "A simple title helps you find this report quickly later.",
+        reportTitleLabel: "Report title",
+        reportTitlePlaceholder: "e.g. Blood sugar check or Fever prescription",
+        reportDateLabel: "Report date",
+        moreDetailsToggle: "More details (hospital, doctor, notes)",
+        hospitalLabel: "Hospital or clinic",
+        hospitalNone: "Not listed / skip",
+        doctorLabel: "Doctor's name",
+        doctorPlaceholder: "e.g. Dr. Priya Nair",
+        tagsLabel: "Labels (comma separated)",
+        tagsPlaceholder: "e.g. blood test, checkup",
+        notesLabel: "Notes for yourself",
+        notesPlaceholder: "Anything you want to remember about this visit",
+        uploadButton: "Save report",
+        uploadingLabel: "Saving...",
+        progressWaiting: "Waiting",
+        progressUploading: "Uploading...",
+        progressDone: "Saved",
+        progressError: "Could not save",
+        successTitle: "Your report is saved safely",
+        successBody:
+          "Only you (and anyone you choose to share with) can open it.",
+        viewMyRecords: "View My Records",
+        addAnotherReport: "Add another report",
+        errors: {
+          tooLarge:
+            "\"{name}\" is {size} MB, which is over the 50 MB limit. Please pick a smaller photo or split the file.",
+          unsupportedType:
+            "\"{name}\" is a file type we cannot open safely. Please choose JPG, PNG, HEIC, PDF, DOC/DOCX, DICOM (.dcm), or audio.",
+          emptyFile: "\"{name}\" looks empty. Please pick another file.",
+          noFilesSelected: "Please choose at least one photo or file first.",
+          titleRequired: "Please enter a short title for this report.",
+          uploadFailed:
+            "We could not save \"{name}\" right now. Please check your connection and try again.",
+        },
+      },
+    },
+    familyHistory: {
+      pageTitle: "Family Health History",
+      pageSubtitle: "Helpful background you can share with your doctor when needed.",
+      promptHeading: "Who in your family has had...?",
+      quickChipsLabel: "Tap a common condition to start",
+      chips: {
+        diabetes: "Diabetes",
+        heartDisease: "Heart disease",
+        bloodPressure: "Blood pressure",
+        cancer: "Cancer",
+        asthma: "Asthma",
+        other: "Other",
+      },
+      conditionLabel: "Condition",
+      conditionPlaceholder: "Type condition name",
+      relationLabel: "Family member",
+      relations: {
+        mother: "Mother",
+        father: "Father",
+        sister: "Sister",
+        brother: "Brother",
+        grandmother: "Grandmother",
+        grandfather: "Grandfather",
+        auntUncle: "Aunt / Uncle",
+        other: "Other relative",
+      },
+      onsetAgeLabel: "Age when found",
+      onsetAgePlaceholder: "e.g. 52",
+      notesLabel: "Notes",
+      notesPlaceholder: "Any details you remember",
+      addButton: "Add to Family History",
+      savingButton: "Saving...",
+      hereditaryLabel: "Hereditary",
+      hereditaryHint: "Noted more than once in your family",
+      ageYears: "Found around age {age}",
+      emptyTitle: "No family history added yet",
+      emptyBody:
+        "Tap any condition chip above to note health conditions that run in your family.",
+      errorRequired: "Please choose a family member and enter the condition.",
+      errorInvalidAge: "Please enter a valid age between 0 and 120.",
+      errorSave: "We could not save this entry right now. Please try again.",
+      backToRecords: "Back to My Records",
+    },
+    vitals: {
+      pageTitle: "Vitals Tracker",
+      pageSubtitle: "Record blood pressure, pulse, temperature, or weight anytime.",
+      formTitle: "Add today's reading",
+      dateLabel: "Date",
+      bpSystolicLabel: "BP Top (Systolic)",
+      bpDiastolicLabel: "BP Bottom (Diastolic)",
+      pulseLabel: "Pulse (bpm)",
+      temperatureLabel: "Temperature (°C)",
+      heightLabel: "Height (cm)",
+      weightLabel: "Weight (kg)",
+      saveButton: "Save reading",
+      savingButton: "Saving...",
+      chartTitle: "Recent trend",
+      chartSubtitle: "Blood pressure and pulse across your recent readings",
+      chartEmpty: "Add at least one reading to see your trend chart.",
+      bpLabel: "Blood Pressure",
+      pulseUnit: "bpm",
+      tempUnit: "°C",
+      heightUnit: "cm",
+      weightUnit: "kg",
+      historyTitle: "Saved readings",
+      emptyTitle: "No readings recorded yet",
+      emptyBody:
+        "Add a blood pressure, pulse, temperature, or weight reading above to keep track over time.",
+      errorAtLeastOne: "Please enter at least one measurement before saving.",
+      errorOutOfRange: "Please check that your numbers are within realistic medical ranges.",
+      errorSave: "We could not save this reading right now. Please try again.",
+      backToRecords: "Back to My Records",
+    },
+    share: {
+      pageTitle: "Share with my doctor",
+      pageSubtitle:
+        "Doctors and nurses can only see My Records when you tap \"Yes, allow\".",
+      pendingTitle: "Waiting for your answer",
+      pendingEmpty: "No doctors are waiting for permission right now.",
+      requestPrompt: "{name} from {hospital} wants to see your records.",
+      clinicRequestPrompt: "{name} nurse team from {hospital} wants to see your intake card and vitals.",
+      reasonLabel: "Reason",
+      durationLabel: "For how long",
+      durationToday: "1 day (24 hours)",
+      durationWeek: "7 days",
+      durationMonth: "30 days",
+      durationUntilStop: "Until I stop it",
+      scopeLabel: "What to share",
+      scopeAll: "Everything (all records, family history & vitals)",
+      scopePick: "Pick specific types",
+      scopeNurseLimited: "Limited intake & vitals only (Health Card, allergies & vitals)",
+      scopeSummaryAll: "Everything",
+      scopeSummaryLimited: "Intake & vitals only",
+      passwordLabel: "Confirm with your password",
+      passwordPlaceholder: "Enter your account password",
+      passwordHint: "We ask for your password so nobody else can approve sharing on your phone.",
+      passwordWrong: "That password did not match. Nothing was shared.",
+      activeTitle: "Currently shared with",
+      activeEmptyTitle: "Your records are private to you",
+      activeEmptyBody:
+        "Nobody outside your family has access right now. You can share with a doctor below or when a doctor scans your Health Card.",
+      stopSharing: "Stop sharing",
+      sharedSince: "Shared on {date}",
+      expiresOn: "Ends on {date}",
+      noExpiry: "Active until you stop it",
+      proactiveTitle: "Share with a doctor",
+      proactiveHelp:
+        "Pick a verified doctor before or during your visit so they are ready to help.",
+      selectDoctorLabel: "Choose a verified doctor",
+      selectDoctorPlaceholder: "Select doctor...",
+      shareNowButton: "Yes, allow",
+      sharingSaved: "Sharing is now turned on for this doctor.",
+      sharingStopped: "Sharing stopped. This doctor can no longer open your records.",
+      sharingDenied: "Request declined. Nothing was shared.",
+      errorLoad: "We could not load sharing details right now.",
+      errorAction: "We could not update sharing right now. Please try again.",
+      extraCategories: {
+        allergies: "Allergies",
+        conditions: "Long-term conditions",
+        medicines: "Medicines",
+        surgeries: "Surgeries",
+        vaccinations: "Vaccinations",
+        visits: "Doctor visits",
+        clinical_notes: "Clinical notes",
+      },
+    },
+    doctor: {
+      title: "Doctor Workspace",
+      subtitle: "Enter a patient's Health Card number or scan their QR code.",
+      searchLabel: "Enter the patient's Health Card number",
+      searchPlaceholder: "Enter the patient's Health Card number (UCN-XXXX-XXXX-C)",
+      searchButton: "Find Health Card",
+      scanQrButton: "Scan QR",
+      onboardingTitle: "Apply for a Doctor Account",
+      onboardingSubtitle:
+        "Submit your medical registration and documents for super admin verification.",
+      applyTitle: "Doctor Account Application",
+      applySubtitle:
+        "Upload your ID and training certificate so we can verify your medical credentials.",
+      applyActionLink: "Apply as a Doctor",
+      nurseApplyTitle: "Nurse Account Application",
+      nurseApplySubtitle:
+        "Upload your nursing ID and certificate for your hospital administrator to approve.",
+      displayNameLabel: "Full name",
+      displayNamePlaceholder: "Dr. Priya Nair",
+      regNoLabel: "Medical registration number",
+      regNoPlaceholder: "e.g. TNMC-12345",
+      councilLabel: "Medical or nursing council",
+      councilPlaceholder: "e.g. Tamil Nadu Medical Council",
+      specialtyLabel: "Specialty",
+      hospitalLabel: "Hospital or clinic",
+      selectHospitalPlaceholder: "Select hospital...",
+      officialEmailLabel: "Official hospital email",
+      officialEmailPlaceholder: "doctor@hospital.org",
+      phoneLabel: "Phone number",
+      phonePlaceholder: "10-digit contact number",
+      idDocLabel: "Government or hospital ID (PDF, JPG, PNG)",
+      certDocLabel: "Training / registration certificate (PDF, JPG, PNG)",
+      docHelpHint: "Stored in a private credentials vault readable only by you and the verifier.",
+      missingDocsError: "Please select both your ID document and your credential certificate.",
+      submitCredentialsButton: "Submit application",
+      submittingCredentials: "Submitting application...",
+      pendingTitle: "We are checking your credentials.",
+      pendingBody:
+        "We are checking your credentials. You'll get an email when you're approved.",
+      rejectedTitle: "Application not approved",
+      rejectedReasonLabel: "Reason",
+      suspendedTitle: "Account paused",
+      suspendedBody:
+        "Your doctor access is currently paused. Please contact your administrator.",
+      notDoctorTitle: "Doctor Workspace",
+      notDoctorBody:
+        "This workspace is only for verified doctors. Sign in with a doctor account or apply for verification.",
+      sharedPatientsTitle: "Patients sharing with you",
+      sharedPatientsEmptyTitle: "No shared patients yet",
+      sharedPatientsEmptyBody:
+        "When a patient taps \"Yes, allow\" on your request or shares their card with you, they will appear here.",
+      pendingRequestsTitle: "Requests waiting for patient answer",
+      pendingRequestItem: "Waiting for patient reply",
+      openPatientButton: "Open shared records",
+      backToList: "Back to patient list",
+      requestAccessTitle: "Valid Health Card found",
+      cardExistsNoPiiNote:
+        "For patient privacy, names and records stay hidden until the patient taps \"Yes, allow\".",
+      askPermissionButton: "Ask for permission",
+      requestReasonLabel: "Short reason for visit",
+      requestReasonPlaceholder: "e.g. Today's outpatient consultation",
+      sendRequestButton: "Send sharing request",
+      requestSentMessage:
+        "Request sent. Ask the patient to tap \"Yes, allow\" on their phone.",
+      rateLimitedMessage:
+        "Too many Health Card lookups in a short time. Please wait a few minutes before searching again.",
+      noCardMatchTitle: "No matching Health Card found",
+      noCardMatchBody:
+        "Check every letter and digit of the Health Card number (UCN-XXXX-XXXX-C) or tap Scan QR.",
+      allergySectionTitle: "Allergy warnings",
+      noAllergiesNoted: "No allergy records added by the patient yet.",
+      recordsSectionTitle: "Shared reports (My Records)",
+      familySectionTitle: "Family health history",
+      vitalsSectionTitle: "Recent vitals",
+      viewReportButton: "Open report",
+      clinicalNoteDisclaimer:
+        "UniCase organizes shared patient records. You make all clinical decisions.",
+    },
+    nurse: {
+      title: "Nurse Desk",
+      subtitle: "Scan a patient's Health Card to request intake and vitals sharing.",
+      notNurseTitle: "Nurse Desk",
+      notNurseBody:
+        "This desk is for verified clinic nurses approved by a hospital administrator.",
+      applyActionLink: "Apply as a Nurse",
+      pendingBody:
+        "We are checking your credentials. You'll get an email when you're approved.",
+      limitedScopeNote:
+        "Nurse access is always limited to intake card details, allergy warnings, and vitals.",
+      sharedQueueTitle: "Checked-in & shared patients",
+      sharedQueueEmptyTitle: "No shared patients right now",
+      sharedQueueEmptyBody:
+        "Tap Scan QR when a patient arrives so they can tap \"Yes, allow\" for intake & vitals.",
+      waitingLabel: "Clinic check-in (intake & vitals)",
+      scanQrButton: "Scan QR",
+      openPatientButton: "View card & vitals",
+    },
+    admin: {
+      title: "Hospital & Verification Admin",
+      subtitle: "Review credential applications, verify doctors & nurses, and manage clinic links.",
+      notAdminTitle: "Admin Workspace",
+      notAdminBody:
+        "This workspace is for hospital administrators and super admins. Sign in with an admin account or return Home.",
+      doctorQueueLink: "Doctor Verification Queue",
+      pendingDoctorsTitle: "Doctors waiting for verification",
+      pendingDoctorsEmpty: "No pending doctor applications right now.",
+      pendingNursesTitle: "Nurses waiting for hospital approval",
+      pendingNursesEmpty: "No pending nurse applications right now.",
+      verifiedDoctorsTitle: "Reviewed doctors",
+      viewIdDoc: "View ID (60s link)",
+      viewCertificate: "View Certificate (60s link)",
+      approveButton: "Approve",
+      rejectButton: "Reject",
+      rejectReasonLabel: "Reason for rejection (required)",
+      rejectReasonPlaceholder: "Explain what credential or document needs correction",
+      rejectReasonRequired: "Please enter a short reason before rejecting.",
+      verifyButton: "Verify doctor",
+      suspendButton: "Pause access",
+      rolesSectionTitle: "Assign user role & hospital",
+      rolesHelp: "Only a super admin can assign doctor, nurse, or hospital admin roles.",
+      roleLabel: "Role",
+      hospitalLabel: "Assigned hospital",
+      noHospital: "None",
+      saveRoleButton: "Save role",
+      roleUpdatedMessage: "User role updated.",
+      linkDoctorTitle: "Link doctor to hospital",
+      selectDoctorLabel: "Doctor",
+      linkHospitalButton: "Link to hospital",
+      linkedMessage: "Doctor linked to hospital.",
+    },
+    scan: {
+      title: "Scan Prescription or Health Card",
+      subtitle:
+        "Use a camera or USB barcode scanner to open a prescription (/rx/...), or sign in as care-team staff to look up a Health Card.",
+      publicBadge: "Public Prescription Scanner (No login needed)",
+      cameraButton: "Start camera scan",
+      stopCameraButton: "Stop camera",
+      cameraNotSupported:
+        "Camera scanning is not available right now. Use a USB scanner or type the code below instead.",
+      cameraPermissionHint:
+        "Camera access was blocked or unavailable. You can scan with a USB barcode scanner or type the code below.",
+      usbScannerLabel: "USB barcode scanner or manual code",
+      usbScannerHint:
+        "Keep this box active for a USB barcode scanner — it opens automatically when scanned or on Enter.",
+      usbScannerPlaceholder: "Scan /rx/... barcode or enter UCN-XXXX-XXXX-C",
+      manualLabel: "Prescription link or Health Card number",
+      manualPlaceholder: "/rx/rx_... or UCN-XXXX-XXXX-C",
+      findCardButton: "Open / Find",
+      openingPrescription: "Opening prescription...",
+      staffCardLoginRequired:
+        "Health Card lookups require Doctor or Nurse sign-in. Prescription barcodes (/rx/...) open without signing in.",
+      invalidCodeError:
+        "We could not recognize that barcode or card number. Scan a UniCase prescription (/rx/...) or Health Card (UCN-XXXX-XXXX-C).",
+      notFoundError:
+        "We could not find an active Health Card with that number. Please check with the patient.",
+      foundPatientTitle: "Valid Health Card found",
+      requestReasonLabel: "Reason for visit",
+      requestReasonPlaceholder: "e.g. Clinic check-in",
+      sendRequestButton: "Ask for permission",
+      requestSentTitle: "Request sent to patient",
+      requestSentBody:
+        "Ask the patient to open Share on their UniCase app and tap \"Yes, allow\".",
+      notAuthorizedTitle: "Verified care-team sign-in needed",
+      notAuthorizedBody:
+        "Only verified doctors and verified nurses with 2-step verification enabled can look up a Health Card.",
+      backToDoctor: "Back to Doctor Workspace",
+    },
+    mfa: {
+      setupTitle: "Set up 2-step authenticator",
+      setupSubtitle:
+        "Doctors and nurses must protect patient records with an authenticator app before opening any workspace.",
+      step1Qr: "Scan this QR code in Google Authenticator, Authy, or Microsoft Authenticator:",
+      manualSecretLabel: "Or enter this setup key manually:",
+      codeLabel: "6-digit code from your authenticator app",
+      codePlaceholder: "123456",
+      verifyButton: "Verify & continue",
+      verifyingButton: "Checking code...",
+      challengeTitle: "Enter your 2-step verification code",
+      challengeSubtitle:
+        "Enter the 6-digit code from your authenticator app to unlock your care-team workspace.",
+      invalidCode: "That 6-digit code did not work. Please check your authenticator app and try again.",
+      loadError: "Could not start 2-step verification right now. Please try again.",
+      verifiedSuccess: "2-step verification confirmed.",
+    },
+    inactivity: {
+      title: "Still there?",
+      body: "For patient privacy, you will be signed out automatically in {seconds} seconds because there has been no activity for 15 minutes.",
+      staySignedIn: "Stay signed in",
+      signOutNow: "Sign out now",
+    },
+    clinicalChart: {
+      noPermissionTitle: "You don't have permission yet",
+      noPermissionBody:
+        "This patient has not shared their records with you yet, or their sharing permission has ended or been stopped.",
+      askPermissionButton: "Ask for permission",
+      requestSentNotice:
+        "Permission request sent. Ask the patient to tap \"Yes, allow\" under Share on their phone.",
+      quickSummaryTitle: "Quick Summary",
+      quickSummarySubtitle: "Key warnings, conditions, and recent visits at a glance",
+      coralStripTitle: "Safety & Active Summary",
+      noAllergiesLabel: "No allergies recorded",
+      noConditionsLabel: "No long-term conditions listed",
+      noCurrentMedicinesLabel: "No current medicines listed",
+      familyFlagsTitle: "Family history flags",
+      recentVisitsTitle: "Last 3 visits",
+      recentReportsTitle: "Most recent reports",
+      noVisitsYet: "No clinic visits recorded yet.",
+      noReportsYet: "No reports shared in this view.",
+      nurseRestrictedBanner:
+        "Nurse intake & vitals view: limited strictly to Health Card intake details, allergy warnings, and vitals.",
+      tabs: {
+        timeline: "Timeline",
+        familyHistory: "Family History",
+        files: "Files",
+        medicines: "Medicines",
+        vitals: "Vitals",
+        longTermCare: "Long-term Care",
+        notes: "Notes",
+      },
+      actions: {
+        addVisitNote: "Add visit note",
+        addVitals: "Add vitals",
+        uploadFile: "Upload a file",
+        addMedicine: "Add medicine",
+        addCondition: "Add condition",
+        addAllergy: "Add allergy",
+      },
+      timelineFilterAll: "All items",
+      timelineFilterVisits: "Visits",
+      timelineFilterTreatments: "Treatments",
+      timelineFilterTests: "Tests & scans",
+      timelineFilterPrescriptions: "Prescriptions",
+      timelineFilterNotes: "Notes",
+      timelineEmpty: "No matching timeline entries yet.",
+      visitForm: {
+        title: "Add visit note",
+        visitDate: "Visit date",
+        complaint: "Main reason for visit",
+        complaintPlaceholder: "e.g. Follow-up for blood sugar and fatigue",
+        diagnosis: "Clinical assessment / diagnosis",
+        diagnosisPlaceholder: "Doctor's assessment",
+        treatment: "Treatment plan",
+        treatmentPlaceholder: "Care steps and instructions",
+        followUpDate: "Next follow-up date",
+        linkedCondition: "Link to long-term condition",
+        noConditionLink: "Not linked to a specific condition",
+        initialNote: "Shared clinical note (optional)",
+        initialNotePlaceholder: "Additional note saved with author name and version",
+        saveVisit: "Save visit note",
+        savedSuccess: "Visit note saved to the shared record.",
+      },
+      vitalsForm: {
+        title: "Add vitals reading",
+        savedSuccess: "Vitals reading saved.",
+      },
+      uploadForm: {
+        title: "Upload a clinical file",
+        cannotDeleteNotice:
+          "Files added to the patient's record stay owned by the patient and cannot be deleted by doctors.",
+        savedSuccess: "File saved to the patient's record.",
+      },
+      medicineForm: {
+        title: "Add medicine / prescription",
+        nameLabel: "Medicine name",
+        namePlaceholder: "e.g. Metformin",
+        dosageLabel: "Dosage",
+        dosagePlaceholder: "e.g. 500 mg",
+        frequencyLabel: "How often",
+        frequencyPlaceholder: "e.g. Twice daily after food",
+        startedDateLabel: "Start date",
+        conditionLabel: "Related condition",
+        isCurrentLabel: "Patient is currently taking this medicine",
+        saveButton: "Save medicine",
+        savedSuccess: "Medicine added.",
+        currentBadge: "Current",
+        pastBadge: "Past",
+        emptyTitle: "No medicines listed yet",
+      },
+      longTermCare: {
+        title: "Long-term Care",
+        chooseCondition: "Choose a condition",
+        addConditionTitle: "Add long-term condition",
+        conditionNameLabel: "Condition name",
+        conditionNamePlaceholder: "e.g. Type 2 Diabetes",
+        conditionStatusLabel: "Status",
+        statusActive: "Active",
+        statusControlled: "Controlled",
+        statusResolved: "Resolved",
+        saveCondition: "Save condition",
+        emptyTitle: "No long-term conditions recorded yet",
+        emptyBody: "Add a condition such as diabetes or hypertension to track visits and prescriptions over time.",
+        visitsHeading: "Visits for this condition",
+        medicinesHeading: "Prescription history for this condition",
+        notesHeading: "Clinical notes for this condition",
+      },
+      notesSection: {
+        title: "Shared Clinical Notes",
+        subtitle: "One shared record. Each note shows who wrote it. Nobody can overwrite another person's note; edits save a new version.",
+        newNoteLabel: "Write a clinical note",
+        newNotePlaceholder: "Record consultation findings or care instructions...",
+        saveNote: "Save note",
+        editVersionButton: "Edit (new version)",
+        saveNewVersionButton: "Save new version",
+        versionLabel: "Version {version}",
+        previousVersionsToggle: "Show earlier versions ({count})",
+        otherAuthorReadOnly: "Written by {author} — only the original author can create an edited version.",
+        emptyTitle: "No clinical notes added yet",
+        savedSuccess: "Clinical note saved.",
+      },
+      allergiesSection: {
+        title: "Allergies",
+        addTitle: "Add allergy warning",
+        allergenLabel: "Allergy to",
+        allergenPlaceholder: "e.g. Penicillin, Peanuts",
+        reactionLabel: "Reaction",
+        reactionPlaceholder: "e.g. Skin rash or swelling",
+        severityLabel: "Severity",
+        severityMild: "Mild",
+        severityModerate: "Moderate",
+        severitySevere: "Severe",
+        saveAllergy: "Save allergy warning",
+      },
+      cannotDeletePatientItemsNotice:
+        "Patient-owned records cannot be deleted by doctors.",
+    },
+    audit: {
+      pageTitle: "Who looked at my records",
+      pageSubtitle:
+        "Every time a doctor or nurse opens your chart, views a file, or downloads a report, it is recorded here.",
+      viewAuditLink: "Who looked at my records",
+      stopSharingShortcut: "Stop sharing",
+      emptyTitle: "No activity recorded yet",
+      emptyBody:
+        "When you share your records or a doctor opens them, every visit and file view will appear here in plain language.",
+      ipLabel: "Network IP",
+      actions: {
+        opened_patient_chart: "{actor}{hospital} opened your records on {time}",
+        viewed_file: "{actor}{hospital} viewed file {file} on {time}",
+        downloaded_file: "{actor}{hospital} downloaded file {file} on {time}",
+        added_visit_note: "{actor}{hospital} added a visit note on {time}",
+        added_clinical_note: "{actor}{hospital} wrote a clinical note on {time}",
+        edited_clinical_note: "{actor}{hospital} saved a new note version on {time}",
+        added_vitals: "{actor}{hospital} added a vitals reading on {time}",
+        uploaded_clinical_file: "{actor}{hospital} uploaded file {file} on {time}",
+        added_medicine: "{actor}{hospital} added medicine {file} on {time}",
+        added_condition: "{actor}{hospital} added condition {file} on {time}",
+        added_allergy: "{actor}{hospital} added allergy warning {file} on {time}",
+        card_lookup: "{actor}{hospital} checked your Health Card number on {time}",
+        access_requested_by_doctor: "{actor}{hospital} asked for permission to view your records on {time}",
+        access_requested_by_doctor_scan: "{actor}{hospital} scanned your QR card and asked for permission on {time}",
+        access_requested_by_nurse_scan: "{actor}{hospital} scanned your QR card for intake & vitals on {time}",
+        access_grant_approved: "You allowed sharing with {actor} on {time}",
+        access_grant_proactive: "You shared your records with {actor} on {time}",
+        access_request_denied: "You declined a sharing request on {time}",
+        access_grant_revoked: "You stopped sharing with {actor} on {time}",
+        consent_password_failed: "An incorrect password was entered on the sharing screen on {time}",
+        transfer_requested: "{actor}{hospital} requested a hospital transfer of your records on {time}",
+        transfer_summary_added: "{actor}{hospital} added an optional transfer summary (waiting for your approval) on {time}",
+        transfer_request_approved: "You approved hospital transfer sharing with {actor} on {time}",
+        transfer_request_denied: "You declined a hospital transfer request on {time}",
+        emergency_helper_enabled: "You turned ON Emergency Helper access for {file} on {time}",
+        emergency_helper_disabled: "You turned OFF Emergency Helper access on {time}",
+        emergency_helper_approved_access: "Emergency Helper {actor} allowed sharing with {file} on your behalf on {time}",
+        emergency_helper_approved_transfer: "Emergency Helper {actor} approved hospital transfer to {file} on your behalf on {time}",
+        emergency_helper_denied_access: "Emergency Helper {actor} declined a sharing request for {file} on {time}",
+        emergency_helper_denied_transfer: "Emergency Helper {actor} declined a transfer request for {file} on {time}",
+        prescription_created: "{actor}{hospital} issued a prescription on {time}",
+        prescription_disabled: "{actor} disabled a prescription on {time}",
+        prescription_public_lookup: "Someone scanned your prescription barcode on {time}",
+        defaultAction: "{actor}{hospital} recorded \"{raw}\" on {time}",
+      },
+      emergencyHelperTag: "Approved by Emergency Helper",
+    },
+    transfers: {
+      pageTitle: "Hospital Transfers",
+      pageSubtitle:
+        "Request records from another hospital or add an optional summary when a patient moves care. Nothing is shared until the patient taps \"Yes, allow\".",
+      requestTransferButton: "Request records (transfer)",
+      requestModalTitle: "Request hospital transfer",
+      requestModalHint:
+        "Choose the patient's previous hospital and doctor. No records or summary are shared unless the patient taps \"Yes, allow\".",
+      previousHospitalLabel: "Previous hospital or clinic",
+      previousHospitalPlaceholder: "Select previous hospital...",
+      previousDoctorLabel: "Previous doctor",
+      previousDoctorPlaceholder: "Select previous doctor...",
+      reasonLabel: "Reason for transfer",
+      reasonPlaceholder: "e.g. Continuing cardiac follow-up after moving cities",
+      sendTransferButton: "Send transfer request",
+      sendingTransfer: "Sending request...",
+      transferSentMessage:
+        "Transfer request sent. The previous doctor and the patient have been notified. Access opens only if the patient taps \"Yes, allow\".",
+      viewTransfersLink: "Open Transfers",
+      filterAll: "All",
+      filterPending: "Waiting",
+      filterApproved: "Approved",
+      filterDenied: "Declined",
+      filterExpired: "Expired",
+      directionOutgoing: "Requested by you",
+      directionIncoming: "Transfer from your care",
+      cardNumberLabel: "Health Card",
+      fromHospitalLabel: "Previous hospital",
+      fromDoctorLabel: "Previous doctor",
+      toHospitalLabel: "Receiving hospital",
+      requestingDoctorLabel: "Receiving doctor",
+      expiresLabel: "Expires on {date}",
+      noSummaryNote: "No optional transfer summary added yet.",
+      summaryLockedNotice:
+        "Transfer summary is waiting on patient consent — it stays hidden until the patient taps \"Yes, allow\".",
+      summaryUnlockedTitle: "Transfer Summary from previous doctor",
+      addSummaryTitle: "Add optional Transfer Summary",
+      addSummaryHint:
+        "Include diagnosis, treatment, current medicines, and allergies. Adding this summary does NOT share records until the patient approves.",
+      summaryPlaceholder:
+        "Diagnosis:\nTreatment given:\nCurrent medicines:\nAllergies:",
+      saveSummaryButton: "Save Transfer Summary",
+      savingSummary: "Saving summary...",
+      summarySavedMessage:
+        "Transfer Summary saved. It will stay locked until the patient taps \"Yes, allow\".",
+      emptyTitle: "No hospital transfer requests yet",
+      emptyBody:
+        "Look up a Health Card number on Doctor Workspace and tap \"Request records (transfer)\" to start one.",
+      statusLabels: {
+        pending: "Waiting",
+        approved: "Approved",
+        denied: "Declined",
+        expired: "Expired (7 days)",
+      },
+      disclaimer:
+        "UniCase organizes transfer requests and summaries. Only the patient (or their approved delegate) unlocks access.",
+      validationError: "Please choose the previous hospital, previous doctor, and enter a reason.",
+      loadError: "We could not load hospital transfers right now. Please try again.",
+    },
+    notifications: {
+      bellLabel: "Notifications",
+      pageTitle: "Notifications",
+      pageSubtitle:
+        "Plain updates on who asked for your records, hospital transfers, and family approvals.",
+      markAllRead: "Mark all read",
+      markRead: "Mark read",
+      unreadLabel: "New",
+      pendingDecisionsTitle: "Needs your answer",
+      pendingDecisionsSubtitle:
+        "Nothing is shared unless you tap \"Yes, allow\". Requests expire after 7 days.",
+      noPendingDecisions: "No doctors or hospitals are waiting for your answer right now.",
+      transferPrompt:
+        "{doctor} at {toHospital} is asking to view your records for a hospital transfer.",
+      transferFromLine: "Transferring from: {fromHospital} ({fromDoctor})",
+      whatTheySeeLabel: "What they would see",
+      whatTheySeeValue: "Your shared Health Card, allergy warnings, visits, reports, and transfer summary",
+      durationQuestion: "Choose how long they can view your records",
+      summaryReadyNote: "Your previous doctor prepared an optional Transfer Summary (stays hidden unless you allow).",
+      expiresNote: "Request expires on {date}",
+      delegateBannerTitle: "Emergency Helper request",
+      delegateBannerBody:
+        "You are answering for {patient} because they turned on Emergency Helper for you. This approval will be clearly marked in their audit log.",
+      recentAlertsTitle: "Recent updates",
+      emptyTitle: "You are all caught up",
+      emptyBody:
+        "When a doctor asks to view your records, requests a hospital transfer, or leaves a note, you will see it here.",
+      openLink: "Open",
+      approvedNotice: "You allowed sharing. The doctor can now view the selected records.",
+      deniedNotice: "Request declined. Nothing was shared.",
+      expiredError: "This request expired after 7 days and can no longer be approved.",
+    },
+    emergencyHelper: {
+      sectionTitle: "Who can say yes for me if I can't?",
+      sectionSubtitle:
+        "Optional Emergency Helper (OFF by default). Pick one trusted family member or attender who can approve doctor or hospital transfer requests if you are unwell.",
+      statusOff: "Currently OFF — only you (and any linked guardian) can approve sharing",
+      statusOn: "Currently ON for {name}",
+      offDefaultNote:
+        "They can only say \"Yes, allow\" or \"No, don't allow\" when a request arrives. They cannot open your private files, and every decision they make is labeled clearly in \"Who looked at my records\".",
+      emailLabel: "Trusted person's UniCase email",
+      emailPlaceholder: "family.member@example.com",
+      findPersonButton: "Find account",
+      findingPerson: "Checking...",
+      notFoundError:
+        "No UniCase patient or family account matched that email. Ask them to create a free account first.",
+      foundCandidateLabel: "Account found",
+      relationLabel: "Relationship",
+      relationPlaceholder: "e.g. Spouse, Daughter, Son, Brother",
+      optInCheckbox:
+        "I choose this person as my Emergency Helper so they can approve doctor or hospital transfer requests if I cannot.",
+      enableButton: "Turn ON Emergency Helper",
+      enabling: "Saving...",
+      disableButton: "Turn OFF in 1 tap",
+      disabling: "Turning off...",
+      enabledSuccess: "Emergency Helper is now ON for {name}. You can turn it off anytime in 1 tap.",
+      disabledSuccess: "Emergency Helper has been turned OFF.",
+      activeHelperLabel: "Trusted Emergency Helper",
+      lastUpdatedLabel: "Turned on {date}",
+    },
+    prescriptions: {
+      sectionTitle: "Structured Prescriptions",
+      sectionSubtitle:
+        "Create a printable prescription with a Code128 barcode for pharmacies. Patients or doctors can disable a prescription anytime.",
+      createTitle: "Write a structured prescription",
+      diagnosisLabel: "Diagnosis / reason",
+      diagnosisPlaceholder: "e.g. Seasonal fever & throat infection",
+      expiryLabel: "Valid until (optional)",
+      notesLabel: "General advice / notes",
+      notesPlaceholder: "e.g. Drink plenty of warm water; return if fever lasts 3 days",
+      medicinesHeading: "Medicines",
+      medicineNameLabel: "Medicine",
+      medicineNamePlaceholder: "e.g. Paracetamol",
+      strengthLabel: "Strength",
+      strengthPlaceholder: "e.g. 500 mg",
+      doseLabel: "Dose",
+      dosePlaceholder: "e.g. 1 tablet",
+      frequencyLabel: "Frequency",
+      frequencyPlaceholder: "e.g. Twice daily",
+      durationLabel: "Duration",
+      durationPlaceholder: "e.g. 5 days",
+      instructionsLabel: "Instructions",
+      instructionsPlaceholder: "e.g. After food",
+      addRowButton: "Add another medicine",
+      removeRowButton: "Remove",
+      issueButton: "Issue prescription & barcode",
+      issuingButton: "Issuing prescription...",
+      issuedSuccess: "Prescription issued with a private barcode.",
+      printButton: "Print prescription",
+      openPublicLink: "Open public view",
+      disableButton: "Disable prescription",
+      disablingButton: "Disabling...",
+      disabledSuccess: "Prescription disabled. The public link and barcode will no longer open.",
+      statusActive: "Active",
+      statusDisabled: "Disabled",
+      statusExpired: "Expired",
+      regNoLabel: "Reg. No.",
+      issuedOnLabel: "Issued on",
+      validUntilLabel: "Valid until",
+      barcodeCaption: "Scan at pharmacy (Code128)",
+      emptyTitle: "No structured prescriptions issued yet",
+      validationError: "Please add at least one medicine name before issuing.",
+      saveError: "Could not issue this prescription right now. Please try again.",
+      patientListTitle: "My Digital Prescriptions",
+      patientListSubtitle:
+        "Prescriptions issued by your doctor. You can print any active prescription or disable its barcode link anytime.",
+    },
+    publicRx: {
+      badge: "Verified UniCase Prescription",
+      patientHeading: "Patient",
+      yearsOld: "{age} years",
+      privacyBanner:
+        "Privacy protected: only first name, age, prescriber, and medicines are shown here. No ID number, address, phone, or medical history is visible.",
+      hospitalLabel: "Hospital / Clinic",
+      doctorLabel: "Prescribed by",
+      regNoLabel: "Reg. No.",
+      issuedLabel: "Date issued",
+      expiresLabel: "Valid until",
+      diagnosisLabel: "Diagnosis",
+      notesLabel: "Instructions / Advice",
+      medicinesTitle: "Prescribed Medicines",
+      colMedicine: "Medicine",
+      colStrength: "Strength",
+      colDose: "Dose",
+      colFrequency: "Frequency",
+      colDuration: "Duration",
+      colInstructions: "Instructions",
+      printButton: "Print prescription",
+      scanAnotherButton: "Scan another prescription",
+      notFoundTitle: "Prescription not found",
+      notFoundBody:
+        "This prescription link may be typed wrong, expired, or turned off by the patient or doctor.",
+      disabledBody:
+        "This prescription was turned off by the patient or doctor and can no longer be viewed.",
+      expiredBody:
+        "This prescription has passed its valid date and is no longer active.",
+      rateLimitedTitle: "Too many checks from this connection",
+      rateLimitedBody:
+        "Please wait a few minutes before checking another prescription link.",
+      disclaimer:
+        "UniCase displays prescriptions shared for dispensing. Always verify with your pharmacist or doctor if unsure.",
+    },
+    pages: {
+      doctor: {
+        title: "Doctor Workspace",
+        description: "Find a patient who has shared their card, or scan their QR code.",
+        searchPlaceholder: "Search by patient name, phone, or card number",
+        searchAction: "Search",
+        scanAction: "Scan QR",
+        emptyTitle: "No patient opened yet",
+        emptyBody:
+          "Use the search box above or tap Scan QR to open a patient's shared record once connected.",
+        errorTitle: "Search connects in a later phase",
+        errorBody:
+          "Doctor search and shared visit views will be activated in the next phase. You can return Home or preview Scan QR.",
+      },
+      nurse: {
+        title: "Nurse Desk",
+        description: "Check patients in and keep the waiting list calm and clear.",
+        waitingPreview: "Waiting status example — Dr. Meenakshi clinic queue",
+        emptyTitle: "No patients checked in yet",
+        emptyBody:
+          "Patient check-ins and vitals notes will appear here when the clinic flow is connected.",
+        actionLabel: "Scan QR",
+      },
+      admin: {
+        title: "Hospital Admin",
+        description: "Manage doctors, nurses, and clinic settings.",
+        emptyTitle: "Clinic setup is ready",
+        emptyBody: "Staff lists and clinic details will appear here in a later phase.",
+        actionLabel: "Back to Home",
+      },
+      scan: {
+        title: "Scan QR",
+        description: "Point the camera at a patient's Health Card to request access.",
+        emptyTitle: "Camera scanner comes next",
+        emptyBody:
+          "QR scanning will connect to patient consent in the sharing phase. You can return to the Doctor workspace.",
+        actionLabel: "Go to Doctor Workspace",
+      },
+      notFound: {
+        title: "We could not find that page",
+        body: "The link may have changed or been typed wrong. Let us take you back to the home page.",
+        actionLabel: "Back to Home",
+      },
+    },
+  },
+  ta: {
+    brand: {
+      name: "UniCase",
+      tagline: "உங்கள் உடல்நல விவரங்கள் பாதுகாப்பாக உங்கள் கையில்.",
+    },
+    languageSwitch: {
+      label: "மொழியைத் தேர்ந்தெடுக்கவும்",
+      english: "English",
+      tamil: "தமிழ்",
+    },
+    nav: {
+      home: "முகப்பு",
+      forPatients: "நோயாளிகளுக்கு",
+      forDoctors: "மருத்துவர்களுக்கு",
+      signIn: "உள்நுழைக",
+      signOut: "வெளியேறு",
+      register: "என் உடல்நல அட்டை பெறுக",
+      myRecords: "என் பதிவுகள்",
+      share: "பகிர்",
+      help: "உதவி",
+      searchPatient: "நோயாளியைத் தேடு",
+      scanQr: "QR ஸ்கேன்",
+      myPatients: "என்னுடன் பகிரப்பட்டவை",
+      transfers: "இடமாற்றங்கள்",
+      notifications: "அறிவிப்புகள்",
+      checkIn: "பதிவு",
+      waitingList: "காத்திருப்போர்",
+      staff: "மருத்துவக் குழு",
+      clinic: "மருத்துவமனை",
+      openMenu: "பட்டியலைத் திற",
+      closeMenu: "பட்டியலை மூடு",
+    },
+    common: {
+      backToHome: "முகப்புக்குச் செல்லவும்",
+      back: "பின்செல்",
+      next: "தொடர்க",
+      save: "மாற்றங்களைச் சேமி",
+      cancel: "ரத்து செய்",
+      close: "மூடு",
+      loading: "உங்கள் விவரங்கள் ஏற்றப்படுகின்றன...",
+      stepOf: "படி {current} / {total}",
+      yesAllow: "ஆம், அனுமதி",
+      noDontAllow: "இல்லை, அனுமதிக்காதே",
+      tryAgain: "மீண்டும் முயற்சிக்கவும்",
+      needHelp: "முகப்புக்குச் செல்லவும்",
+      waitingStatusLabel: "காத்திருப்பு",
+      allergyWarningLabel: "ஒவ்வாமை எச்சரிக்கை",
+      comingNextPhase: "இந்தப் பக்கம் அடுத்த கட்டத்திற்குத் தயாராக உள்ளது.",
+      dbNotConnectedTitle: "தரவுத்தளம் இன்னும் இணைக்கப்படவில்லை.",
+      dbNotConnectedBody:
+        "நீங்கள் பக்கங்களையும் வடிவமைப்பையும் பார்க்கலாம். உங்கள் Supabase .env அமைப்புகளைச் சேர்த்ததும் பதிவு, உள்நுழைவு, என் உடல்நல அட்டை மற்றும் என் பதிவுகள் இங்கே இயங்கும்.",
+      signInToContinueTitle: "என் பதிவுகளைத் திறக்க உள்நுழையவும்",
+      signInToContinueBody:
+        "உங்கள் உடல்நல அட்டையும் பதிவுகளும் உங்களுக்கு மட்டுமே சொந்தமானவை. தொடர உள்நுழையவும் அல்லது புதிய கணக்கு தொடங்கவும்.",
+      optional: "விருப்பத்தேர்வு",
+      remove: "நீக்கு",
+    },
+    landing: {
+      heroTitle: "உங்கள் உடல்நல அட்டையும் பதிவுகளும் பாதுகாப்பாக உங்கள் கையில்.",
+      heroSubtitle:
+        "மருந்துச் சீட்டுகள், பரிசோதனை அறிக்கைகள் மற்றும் ஒவ்வாமை குறிப்புகளை ஒரே இடத்தில் வைத்திருங்கள். நீங்கள் அனுமதித்தால் மட்டுமே மருத்துவர் பார்க்க முடியும்.",
+      primaryCta: "என் உடல்நல அட்டை பெறுக",
+      secondaryCta: "மருத்துவர் & மருத்துவமனை",
+      heroImageAlt:
+        "பசுமை நிற உடல்நல அட்டையை வைத்திருக்கும் நோயாளியுடன் பேசும் நட்பான மருத்துவர்",
+      heroImageFallbackTitle: "நோயாளி உரிமையுள்ள உடல்நலப் பதிவுகள்",
+      patientSectionTitle: "நோயாளிகளுக்கும் உதவியாளர்களுக்கும் எளிமையானது",
+      patientSectionSubtitle:
+        "அன்றாட எளிய சொற்கள், பெரிய எழுத்துகள் மற்றும் உங்கள் அனுமதியே முதன்மையானது.",
+      patientCards: {
+        healthCardTitle: "01. என் உடல்நல அட்டை",
+        healthCardDesc:
+          "கைபேசியிலோ காகிதத்திலோ எடுத்துச் செல்லக்கூடிய ஒரே அட்டை. மருத்துவமனையில் விவரங்களைத் தேட வேண்டியதில்லை.",
+        recordsTitle: "02. என் பதிவுகள்",
+        recordsDesc:
+          "பழைய மருந்துச் சீட்டுகள், ஆய்வக அறிக்கைகள் மற்றும் ஒவ்வாமை எச்சரிக்கைகளை வருகை வாரியாக ஒழுங்குபடுத்துங்கள்.",
+        shareTitle: "03. மருத்துவருடன் பகிர்",
+        shareDesc:
+          "நீங்கள் \"ஆம், அனுமதி\" என்று தட்டினால் மட்டுமே மருத்துவர் பார்க்க முடியும். எப்போது வேண்டுமானாலும் நிறுத்தலாம்.",
+      },
+      doctorSectionTitle: "மருத்துவர்களுக்கும் செவிலியர்களுக்கும் எளிதானது",
+      doctorSectionSubtitle:
+        "சிக்கலான மெனுக்கள் இல்லை. பெயர் அல்லது தொலைபேசி மூலம் தேடுங்கள், அல்லது QR அட்டையை ஸ்கேன் செய்யுங்கள்.",
+      doctorSearchLabel: "நோயாளியைத் தேடுங்கள்",
+      doctorSearchPlaceholder: "பெயர், தொலைபேசி அல்லது அட்டை எண்",
+      doctorSearchButton: "நோயாளியைத் தேடு",
+      doctorScanButton: "QR ஸ்கேன்",
+      doctorBenefits: {
+        first: "மருந்து எழுதும் முன் ஒவ்வாமை எச்சரிக்கைகளைத் தெளிவாகப் பாருங்கள்.",
+        second: "தேவையற்ற பரிசோதனைகளைத் தவிர்த்து பழைய அறிக்கைகளை உடனே பாருங்கள்.",
+        third: "மென்பொருள் தகவல்களை ஒழுங்குபடுத்தும் — மருத்துவ முடிவுகள் அனைத்தும் மருத்துவரின் கையில்.",
+      },
+      designSystemTitle: "தெளிவான மற்றும் நம்பிக்கையூட்டும் வடிவமைப்பு",
+      consentDemoPrompt: "இன்றைய வருகைக்கு மருத்துவர் பிரியா நாயர் என் பதிவுகளைப் பார்க்க அனுமதிக்கவா?",
+      consentDemoSelectedAllow: "இந்த வருகைக்குப் பகிர அனுமதி வழங்கப்பட்டது.",
+      consentDemoSelectedDeny: "எதுவும் பகிரப்படவில்லை. உங்கள் பதிவுகள் உங்களிடம் மட்டுமே உள்ளன.",
+      allergyDemoText: "ஒவ்வாமை எச்சரிக்கை: பெனிசிலின் — தோல் அரிப்பு ஏற்படும்.",
+      waitingDemoText: "மருத்துவருக்காகக் காத்திருப்பு — காலை 10:15 மணிக்குப் பதிவு செய்யப்பட்டது.",
+      stepDemoTitle: "ஒரு நேரத்தில் ஒரு சிறிய கேள்வித் தொகுப்புடன் படிப்படியான படிவங்கள்",
+      footerNote:
+        "UniCase உங்கள் உடல்நலப் பதிவுகளை ஒழுங்குபடுத்த உதவுகிறது. மருத்துவ முடிவுகள் அனைத்தும் உங்கள் மருத்துவரால் மட்டுமே எடுக்கப்படுகின்றன.",
+      footerRoutesTitle: "பக்கங்களைப் பார்க்கவும்",
+    },
+    register: {
+      title: "என் உடல்நல அட்டை பெறுக",
+      subtitle: "உங்கள் தனிப்பட்ட அட்டையை உருவாக்க சில எளிய கேள்விகளுக்குப் பதிலளிக்கவும்.",
+      step1Title: "உங்கள் கணக்கை உருவாக்கவும்",
+      step1Help: "யார் பதிவு செய்கிறார்கள் மற்றும் எப்படி உள்நுழைவது என்பதைத் தெரிவிக்கவும்.",
+      whoIsThisFor: "இந்தக் கணக்கு யாருக்காக உருவாக்கப்படுகிறது?",
+      rolePatientLabel: "எனக்காக (நோயாளி)",
+      rolePatientDesc: "என் உடல்நல அட்டையையும் பதிவுகளையும் நானே நிர்வகிக்கிறேன்.",
+      roleGuardianLabel: "குடும்ப உறுப்பினருக்காக (உதவியாளர்)",
+      roleGuardianDesc: "பெற்றோர், குழந்தை அல்லது உறவினருக்கு உதவுகிறேன்.",
+      emailLabel: "மின்னஞ்சல் முகவரி",
+      emailPlaceholder: "you@example.com",
+      passwordLabel: "கடவுச்சொல்",
+      passwordPlaceholder: "குறைந்தது 8 எழுத்துகள்",
+      passwordHint: "நினைவில் கொள்ளக்கூடிய குறைந்தது 8 எழுத்துகள் அல்லது எண்களைப் பயன்படுத்தவும்.",
+      yourNameLabel: "உங்கள் முழுப் பெயர்",
+      yourNamePlaceholder: "உங்கள் முழுப் பெயரை உள்ளிடவும்",
+      phoneLabel: "தொலைபேசி எண்",
+      phonePlaceholder: "10 இலக்க கைபேசி எண்",
+      createAccountButton: "கணக்கு தொடங்கித் தொடர்க",
+      creatingAccount: "உங்கள் கணக்கு உருவாக்கப்படுகிறது...",
+      confirmEmailTitle: "முடிக்க உங்கள் மின்னஞ்சலைச் சரிபார்க்கவும்",
+      confirmEmailBody:
+        "உங்கள் மின்னஞ்சலுக்கு உறுதிப்படுத்தல் இணைப்பை அனுப்பியுள்ளோம். அந்த இணைப்பைத் தட்டிய பிறகு உள்நுழைந்து உங்கள் உடல்நல அட்டையை உருவாக்கவும்.",
+      goToSignIn: "உள்நுழைவுப் பக்கத்திற்குச் செல்லவும்",
+      step2Title: "நோயாளி விவரங்கள்",
+      step2Help: "மருத்துவமனையில் உங்களைப் பாதுகாப்பாக அடையாளம் காண இவை அட்டையில் இடம்பெறும்.",
+      patientNameLabel: "நோயாளியின் முழுப் பெயர்",
+      patientNamePlaceholder: "மருத்துவமனைப் பதிவுகளில் உள்ள பெயர்",
+      dobLabel: "பிறந்த தேதி",
+      genderLabel: "பாலினம்",
+      genderOptions: {
+        female: "பெண்",
+        male: "ஆண்",
+        other: "மற்றவை",
+        preferNotToSay: "குறிப்பிட விரும்பவில்லை",
+      },
+      isMinorLabel: "இந்த அட்டை 18 வயதுக்குட்பட்ட குழந்தைக்குரியது",
+      step3Title: "அடிப்படை உடல்நல விவரங்கள்",
+      step3Help: "இப்போது தெரிந்தவற்றை மட்டும் சேர்க்கலாம். பின்னர் எப்போது வேண்டுமானாலும் மாற்றலாம்.",
+      bloodGroupLabel: "இரத்த வகை",
+      bloodGroupUnsure: "இன்னும் தெரியவில்லை",
+      heightLabel: "உயரம் (செ.மீ)",
+      heightPlaceholder: "எ.கா. 165",
+      weightLabel: "எடை (கி.கி)",
+      weightPlaceholder: "எ.கா. 62",
+      addressLabel: "வீட்டு முகவரி",
+      addressPlaceholder: "வீடு / தெரு, பகுதி, நகரம்",
+      step4Title: "வழக்கமான மருத்துவமனை & மருத்துவர்",
+      step4Help: "விருப்பத்தேர்வு — நீங்கள் வழக்கமாகச் செல்லும் மருத்துவமனையைத் தேர்ந்தெடுக்கலாம் அல்லது தவிர்க்கலாம்.",
+      primaryHospitalLabel: "வழக்கமான மருத்துவமனை அல்லது கிளினிக்",
+      primaryHospitalNone: "இன்னும் தேர்ந்தெடுக்கவில்லை",
+      primaryDoctorLabel: "வழக்கமான மருத்துவர்",
+      primaryDoctorNone: "இன்னும் தேர்ந்தெடுக்கவில்லை",
+      submitCardButton: "என் உடல்நல அட்டையை உருவாக்கு",
+      creatingCard: "உங்கள் உடல்நல அட்டை தயாராகிறது...",
+      alreadyHaveAccount: "ஏற்கனவே உடல்நல அட்டை உள்ளதா? உள்நுழைக",
+      errors: {
+        fixBeforeContinuing: "தொடர்வதற்கு முன் கீழே உள்ள விவரங்களைச் சரிபார்க்கவும்",
+        invalidEmail: "சரியான மின்னஞ்சல் முகவரியை உள்ளிடவும்.",
+        passwordTooShort: "கடவுச்சொல் குறைந்தது 8 எழுத்துகள் இருக்க வேண்டும்.",
+        nameRequired: "முழுப் பெயரை உள்ளிடவும்.",
+        dobRequired: "பிறந்த தேதியை உள்ளிடவும்.",
+        dobFuture: "பிறந்த தேதி எதிர்காலத் தேதியாக இருக்க முடியாது.",
+        invalidMeasurements: "சரியான உயரம் மற்றும் எடை எண்களை உள்ளிடவும்.",
+        accountExists:
+          "இந்த மின்னஞ்சலில் ஏற்கனவே கணக்கு உள்ளது. உள்நுழைந்து பார்க்கவும்.",
+        genericSignup:
+          "இப்போது கணக்கை உருவாக்க முடியவில்லை. விவரங்களைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.",
+        genericCreateCard:
+          "உங்கள் உடல்நல அட்டையை இப்போது சேமிக்க முடியவில்லை. சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.",
+      },
+    },
+    login: {
+      title: "UniCase-இல் உள்நுழைக",
+      subtitle: "என் உடல்நல அட்டை, என் பதிவுகள் அல்லது மருத்துவக் குழு பக்கத்தைத் திறக்கவும்.",
+      emailLabel: "மின்னஞ்சல் முகவரி",
+      emailPlaceholder: "you@example.com",
+      passwordLabel: "கடவுச்சொல்",
+      passwordPlaceholder: "உங்கள் கடவுச்சொல்லை உள்ளிடவும்",
+      submitButton: "உள்நுழைக",
+      signingIn: "உள்நுழைகிறது...",
+      noAccountYet: "UniCase-இல் புதியவரா?",
+      createCardLink: "என் உடல்நல அட்டை பெறுக",
+      errors: {
+        missingFields: "உங்கள் மின்னஞ்சலையும் கடவுச்சொல்லையும் உள்ளிடவும்.",
+        invalidCredentials:
+          "மின்னஞ்சல் அல்லது கடவுச்சொல் பொருந்தவில்லை. சரிபார்த்து மீண்டும் முயற்சிக்கவும்.",
+        emailNotConfirmed:
+          "உள்நுழைவதற்கு முன் உங்கள் மின்னஞ்சலுக்கு அனுப்பிய இணைப்பை உறுதிப்படுத்தவும்.",
+        rateLimited:
+          "அதிக முறை தவறான முயற்சிகள் செய்யப்பட்டுள்ளன. தயவுசெய்து சில நிமிடங்கள் காத்திருந்து மீண்டும் முயற்சிக்கவும்.",
+        generic:
+          "இப்போது உள்நுழைய முடியவில்லை. சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.",
+      },
+    },
+    healthCard: {
+      pageTitle: "என் உடல்நல அட்டை",
+      pageSubtitle: "மருத்துவமனையில் இந்த அட்டையைக் காட்டுங்கள் அல்லது அச்சிட்டு எடுத்துச் செல்லுங்கள்.",
+      cardHeading: "UniCase உடல்நல அட்டை",
+      cardNumberLabel: "உடல்நல அட்டை எண்",
+      dobLabel: "பிறந்த தேதி",
+      bloodGroupLabel: "இரத்த வகை",
+      genderLabel: "பாலினம்",
+      clinicLabel: "வழக்கமான மருத்துவமனை",
+      doctorLabel: "வழக்கமான மருத்துவர்",
+      minorLabel: "18 வயதுக்குட்பட்ட குழந்தை",
+      notSet: "இன்னும் சேர்க்கப்படவில்லை",
+      qrCaption: "மருத்துவருடன் பகிரும்போது இந்த QR குறியீட்டைக் காட்டுங்கள்",
+      printCard: "அட்டையை அச்சிடுக",
+      copyNumber: "அட்டை எண்ணை நகலெடு",
+      copiedNumber: "அட்டை எண் நகலெடுக்கப்பட்டது",
+      updateDetails: "விவரங்களை மாற்று",
+      addAnotherCard: "குடும்ப அட்டை சேர்",
+      selectCardLabel: "பார்க்கும் அட்டை",
+      noCardTitle: "உங்களிடம் இன்னும் உடல்நல அட்டை இல்லை",
+      noCardBody:
+        "உங்கள் அதிகாரப்பூர்வ உடல்நல அட்டை எண்ணையும் QR குறியீட்டையும் பெற சில எளிய கேள்விகளுக்குப் பதிலளிக்கவும்.",
+      createCardAction: "என் உடல்நல அட்டையை உருவாக்கு",
+      editTitle: "உடல்நல அட்டை விவரங்களை மாற்று",
+      editSuccess: "உங்கள் உடல்நல அட்டை விவரங்கள் புதுப்பிக்கப்பட்டன.",
+      recordsTabTitle: "என் பதிவுகள்",
+      recordsTabBody:
+        "உங்கள் மருந்துச் சீட்டுகள், அறிக்கைகள், குடும்ப வரலாறு மற்றும் உயிர் அளவீடுகளை ஒரே இடத்தில் வைத்திருங்கள்.",
+      shareTabTitle: "மருத்துவருடன் பகிர்",
+      shareTabBody:
+        "மருத்துவர் அனுமதி கோரிக்கைகளும் உங்கள் \"ஆம், அனுமதி\" / \"இல்லை, அனுமதிக்காதே\" விருப்பங்களும் அடுத்த கட்டத்தில் இங்கே இணைக்கப்படும்.",
+      helpTabTitle: "உதவி & தனியுரிமை",
+      helpTabBody: "UniCase உங்கள் உடல்நல விவரங்களைப் பாதுகாக்கும் எளிய முறை.",
+      helpHowCardWorksTitle: "என் உடல்நல அட்டை எப்படி செயல்படுகிறது",
+      helpHowCardWorksBody:
+        "உங்கள் உடல்நல அட்டை எண் சர்வரால் பாதுகாப்பாக உருவாக்கப்படுகிறது. இந்தப் பக்கத்தை அச்சிடலாம் அல்லது கைபேசியில் QR குறியீட்டைக் காட்டலாம்.",
+      helpConsentTitle: "யார் பார்க்கலாம் என்பதை நீங்களே முடிவு செய்கிறீர்கள்",
+      helpConsentBody:
+        "நீங்கள் \"ஆம், அனுமதி\" என்று தேர்ந்தெடுத்தால் மட்டுமே மருத்துவர்கள் பார்க்க முடியும். UniCase தகவல்களை ஒழுங்குபடுத்துகிறது; மருத்துவ முடிவுகள் அனைத்தும் மருத்துவரின் கையில்.",
+      goToMyCard: "என் உடல்நல அட்டையைப் பார்",
+    },
+    records: {
+      pageTitle: "என் பதிவுகள்",
+      pageSubtitle: "உங்கள் மருந்துச் சீட்டுகள், ஆய்வக அறிக்கைகள் மற்றும் ஸ்கேன்கள் — தனிப்பட்ட முறையில் சேமிக்கப்படுகின்றன.",
+      addReportButton: "அறிக்கை சேர்",
+      familyHistoryButton: "குடும்ப வரலாறு",
+      vitalsButton: "உயிர் அளவீடுகள்",
+      searchPlaceholder: "அறிக்கை பெயர், மருத்துவர் அல்லது குறிப்பு மூலம் தேடுக",
+      filterTypeLabel: "வகை",
+      filterAllTypes: "எல்லா வகைகளும்",
+      filterDateLabel: "தேதி",
+      filterHospitalLabel: "மருத்துவமனை",
+      filterAllHospitals: "எல்லா மருத்துவமனைகளும்",
+      clearFilters: "வடிகட்டிகளை நீக்கு",
+      addedByYou: "நீங்கள் சேர்த்தது",
+      addedByDoctor: "மருத்துவர் {name} சேர்த்தது",
+      addedByFamily: "குடும்ப உதவியாளர் சேர்த்தது",
+      addedByClinic: "மருத்துவக் குழு சேர்த்தது",
+      viewFile: "திற",
+      zoomIn: "பெரிதாக்கு",
+      zoomOut: "சிறிதாக்கு",
+      zoomReset: "இயல்பு",
+      downloadFile: "கோப்பைப் பதிவிறக்கு",
+      openInNewTab: "முழுப் பார்வையில் திற",
+      signedUrlNote: "தனிப்பட்ட இணைப்பு {seconds} வினாடிகளில் தானாக முடியும்",
+      signedUrlExpired: "உங்கள் தனியுரிமையைப் பாதுகாக்க இணைப்பு நேரம் முடிந்தது.",
+      refreshLink: "இணைப்பைப் புதுப்பி",
+      loadingFile: "தனிப்பட்ட முன்னோட்டம் திறக்கப்படுகிறது...",
+      fileLoadError:
+        "இந்தக் கோப்பை இப்போது திறக்க முடியவில்லை. இணைப்பைப் புதுப்பி தட்டவும்.",
+      noRecordsTitle: "இன்னும் அறிக்கைகள் சேர்க்கப்படவில்லை",
+      noRecordsBody:
+        "புகைப்படம் சேர்ப்பது போல எளிமையானது. உங்கள் முதல் மருந்துச் சீட்டு அல்லது அறிக்கையைச் சேர்க்க \"அறிக்கை சேர்\" தட்டவும்.",
+      noFilterMatchTitle: "பொருந்தும் அறிக்கைகள் இல்லை",
+      noFilterMatchBody:
+        "வடிகட்டிகளை நீக்கிவிட்டு வேறொரு சொல்லால் தேடிப் பாருங்கள்.",
+      categories: {
+        prescription: "மருந்துச் சீட்டு",
+        lab_report: "ஆய்வக அறிக்கை",
+        scan_xray: "எக்ஸ்-ரே / ஸ்கேன்",
+        discharge_summary: "மருத்துவமனை வெளியேற்றம்",
+        vaccination: "தடுப்பூசி",
+        surgery_record: "அறுவை சிகிச்சை",
+        allergy_record: "ஒவ்வாமை குறிப்பு",
+        insurance: "காப்பீடு",
+        other: "மற்றவை",
+      },
+      upload: {
+        title: "அறிக்கை சேர்",
+        subtitle: "புகைப்படம் சேர்ப்பது போல — வகையைத் தேர்ந்தெடுத்து கோப்பைச் சேமிக்கவும்.",
+        step1Title: "இது எந்த வகை அறிக்கை?",
+        step1Help: "பொருத்தமான கட்டத்தைத் தேர்ந்தெடுக்கவும்.",
+        step2Title: "புகைப்படம் எடுக்கவும் அல்லது கோப்புகளைத் தேர்ந்தெடுக்கவும்",
+        step2Help: "ஒன்று அல்லது பல புகைப்படங்கள், PDF அல்லது ஸ்கேன்களைச் சேர்க்கலாம்.",
+        takePhotoButton: "புகைப்படம் எடு",
+        chooseFilesButton: "கோப்புகளைத் தேர்ந்தெடு",
+        dropHereText: "அல்லது கணினியில் கோப்புகளை இங்கே இழுத்து விடவும்",
+        supportedFormatsHint:
+          "JPG, PNG, HEIC, PDF, DOC/DOCX, DICOM (.dcm), மற்றும் ஆடியோ (அதிகபட்சம் 50 MB).",
+        selectedFilesTitle: "சேமிக்கத் தயாராக உள்ள கோப்புகள்",
+        step3Title: "அறிக்கைக்குப் பெயரும் தேதியும் கொடுக்கவும்",
+        step3Help: "எளிமையான பெயர் பின்னர் விரைவில் தேட உதவும்.",
+        reportTitleLabel: "அறிக்கை தலைப்பு",
+        reportTitlePlaceholder: "எ.கா. சர்க்கரை பரிசோதனை அல்லது காய்ச்சல் மருந்துச் சீட்டு",
+        reportDateLabel: "அறிக்கை தேதி",
+        moreDetailsToggle: "கூடுதல் விவரங்கள் (மருத்துவமனை, மருத்துவர், குறிப்புகள்)",
+        hospitalLabel: "மருத்துவமனை அல்லது கிளினிக்",
+        hospitalNone: "பட்டியலில் இல்லை / தவிர்",
+        doctorLabel: "மருத்துவர் பெயர்",
+        doctorPlaceholder: "எ.கா. மரு. பிரியா நாயர்",
+        tagsLabel: "குறிச்சொற்கள் (காற்புள்ளியால் பிரிக்கவும்)",
+        tagsPlaceholder: "எ.கா. இரத்தப் பரிசோதனை, பரிசோதனை",
+        notesLabel: "உங்களுக்கான குறிப்புகள்",
+        notesPlaceholder: "இந்த வருகையைப் பற்றி நினைவில் கொள்ள வேண்டியவை",
+        uploadButton: "அறிக்கையைச் சேமி",
+        uploadingLabel: "சேமிக்கப்படுகிறது...",
+        progressWaiting: "காத்திருக்கிறது",
+        progressUploading: "பதிவேற்றப்படுகிறது...",
+        progressDone: "சேமிக்கப்பட்டது",
+        progressError: "சேமிக்க முடியவில்லை",
+        successTitle: "உங்கள் அறிக்கை பாதுகாப்பாகச் சேமிக்கப்பட்டது",
+        successBody: "நீங்களும் நீங்கள் அனுமதிக்கும் நபர்களும் மட்டுமே இதைத் திறக்க முடியும்.",
+        viewMyRecords: "என் பதிவுகளைப் பார்",
+        addAnotherReport: "மற்றொரு அறிக்கை சேர்",
+        errors: {
+          tooLarge:
+            "\"{name}\" {size} MB அளவுள்ளது; இது 50 MB வரம்பை விடப் பெரியது. சிறிய கோப்பைத் தேர்ந்தெடுக்கவும்.",
+          unsupportedType:
+            "\"{name}\" கோப்பு வகையைப் பாதுகாப்பாகத் திறக்க முடியாது. JPG, PNG, HEIC, PDF, DOC/DOCX, DICOM (.dcm) அல்லது ஆடியோ தேர்ந்தெடுக்கவும்.",
+          emptyFile: "\"{name}\" காலியாக உள்ளது. வேறொரு கோப்பைத் தேர்ந்தெடுக்கவும்.",
+          noFilesSelected: "முதலில் குறைந்தது ஒரு புகைப்படம் அல்லது கோப்பைத் தேர்ந்தெடுக்கவும்.",
+          titleRequired: "இந்த அறிக்கைக்கு ஒரு சிறிய தலைப்பை உள்ளிடவும்.",
+          uploadFailed:
+            "\"{name}\" இப்போது சேமிக்க முடியவில்லை. இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.",
+        },
+      },
+    },
+    familyHistory: {
+      pageTitle: "குடும்ப உடல்நல வரலாறு",
+      pageSubtitle: "தேவைப்படும்போது மருத்துவருடன் பகிர உதவும் குடும்ப விவரங்கள்.",
+      promptHeading: "உங்கள் குடும்பத்தில் யாருக்கெல்லாம் இது இருந்துள்ளது...?",
+      quickChipsLabel: "தொடங்க ஒரு பொதுவான நிலையைத் தட்டவும்",
+      chips: {
+        diabetes: "சர்க்கரை நோய்",
+        heartDisease: "இதய நோய்",
+        bloodPressure: "இரத்த அழுத்தம்",
+        cancer: "புற்றுநோய்",
+        asthma: "ஆஸ்துமா",
+        other: "மற்றவை",
+      },
+      conditionLabel: "உடல்நல நிலை",
+      conditionPlaceholder: "உடல்நல நிலையின் பெயரை உள்ளிடவும்",
+      relationLabel: "குடும்ப உறுப்பினர்",
+      relations: {
+        mother: "அம்மா",
+        father: "அப்பா",
+        sister: "சகோதரி",
+        brother: "சகோதரர்",
+        grandmother: "பாட்டி",
+        grandfather: "தாத்தா",
+        auntUncle: "அத்தை / மாமா",
+        other: "மற்ற உறவினர்",
+      },
+      onsetAgeLabel: "கண்டறியப்பட்ட வயது",
+      onsetAgePlaceholder: "எ.கா. 52",
+      notesLabel: "குறிப்புகள்",
+      notesPlaceholder: "நினைவில் உள்ள விவரங்கள்",
+      addButton: "குடும்ப வரலாற்றில் சேர்",
+      savingButton: "சேமிக்கப்படுகிறது...",
+      hereditaryLabel: "பரம்பரை",
+      hereditaryHint: "குடும்பத்தில் ஒன்றுக்கு மேற்பட்டவர்களுக்கு உள்ளது",
+      ageYears: "சுமார் {age} வயதில் கண்டறியப்பட்டது",
+      emptyTitle: "குடும்ப வரலாறு இன்னும் சேர்க்கப்படவில்லை",
+      emptyBody:
+        "உங்கள் குடும்பத்தில் உள்ள உடல்நல நிலைகளைக் குறிக்க மேலே உள்ள ஒன்றைத் தட்டவும்.",
+      errorRequired: "குடும்ப உறுப்பினரைத் தேர்ந்தெடுத்து நிலையை உள்ளிடவும்.",
+      errorInvalidAge: "0 முதல் 120 வரை சரியான வயதை உள்ளிடவும்.",
+      errorSave: "இப்போது இதைச் சேமிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
+      backToRecords: "என் பதிவுகளுக்குத் திரும்பு",
+    },
+    vitals: {
+      pageTitle: "உயிர் அளவீடுகள்",
+      pageSubtitle: "இரத்த அழுத்தம், நாடித்துடிப்பு, வெப்பநிலை அல்லது எடையை எப்போது வேண்டுமானாலும் பதிவு செய்யுங்கள்.",
+      formTitle: "இன்றைய அளவீட்டைச் சேர்",
+      dateLabel: "தேதி",
+      bpSystolicLabel: "மேல் இரத்த அழுத்தம்",
+      bpDiastolicLabel: "கீழ் இரத்த அழுத்தம்",
+      pulseLabel: "நாடித்துடிப்பு (bpm)",
+      temperatureLabel: "வெப்பநிலை (°C)",
+      heightLabel: "உயரம் (செ.மீ)",
+      weightLabel: "எடை (கி.கி)",
+      saveButton: "அளவீட்டைச் சேமி",
+      savingButton: "சேமிக்கப்படுகிறது...",
+      chartTitle: "சமீபத்திய போக்கு",
+      chartSubtitle: "உங்கள் சமீபத்திய இரத்த அழுத்தம் மற்றும் நாடித்துடிப்பு",
+      chartEmpty: "போக்கு வரைபடத்தைப் பார்க்க குறைந்தது ஒரு அளவீட்டைச் சேர்க்கவும்.",
+      bpLabel: "இரத்த அழுத்தம்",
+      pulseUnit: "bpm",
+      tempUnit: "°C",
+      heightUnit: "செ.மீ",
+      weightUnit: "கி.கி",
+      historyTitle: "சேமிக்கப்பட்ட அளவீடுகள்",
+      emptyTitle: "இன்னும் அளவீடுகள் இல்லை",
+      emptyBody:
+        "காலப்போக்கில் கண்காணிக்க மேலே இரத்த அழுத்தம், நாடித்துடிப்பு அல்லது எடையைச் சேர்க்கவும்.",
+      errorAtLeastOne: "சேமிப்பதற்கு முன் குறைந்தது ஒரு அளவீட்டை உள்ளிடவும்.",
+      errorOutOfRange: "எண்கள் இயல்பான மருத்துவ வரம்பிற்குள் உள்ளதா எனச் சரிபார்க்கவும்.",
+      errorSave: "இந்த அளவீட்டை இப்போது சேமிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
+      backToRecords: "என் பதிவுகளுக்குத் திரும்பு",
+    },
+    share: {
+      pageTitle: "மருத்துவருடன் பகிர்",
+      pageSubtitle:
+        "நீங்கள் \"ஆம், அனுமதி\" என்று தட்டினால் மட்டுமே மருத்துவர்களும் செவிலியர்களும் என் பதிவுகளைப் பார்க்க முடியும்.",
+      pendingTitle: "உங்கள் பதிலுக்காகக் காத்திருக்கிறது",
+      pendingEmpty: "தற்போது எந்த மருத்துவரும் அனுமதி கேட்கவில்லை.",
+      requestPrompt: "{hospital} மருத்துவமனையைச் சேர்ந்த {name} உங்கள் பதிவுகளைப் பார்க்க அனுமதி கேட்கிறார்.",
+      clinicRequestPrompt: "{hospital} செவிலியர் குழு உங்கள் அட்டை மற்றும் உயிர் அளவீடுகளைப் பார்க்க அனுமதி கேட்கிறது.",
+      reasonLabel: "காரணம்",
+      durationLabel: "எவ்வளவு நேரம் பகிர வேண்டும்",
+      durationToday: "1 நாள் (24 மணி நேரம்)",
+      durationWeek: "7 நாட்களுக்கு",
+      durationMonth: "30 நாட்களுக்கு",
+      durationUntilStop: "நான் நிறுத்தும் வரை",
+      scopeLabel: "எதைப் பகிர வேண்டும்",
+      scopeAll: "எல்லாம் (அனைத்துப் பதிவுகள், குடும்ப வரலாறு & அளவீடுகள்)",
+      scopePick: "தேவைப்படும் வகைகளை மட்டும் தேர்வு செய்",
+      scopeNurseLimited: "வரையறுக்கப்பட்ட வருகை & உயிர் அளவீடுகள் மட்டும்",
+      scopeSummaryAll: "எல்லாம்",
+      scopeSummaryLimited: "வருகை & உயிர் அளவீடுகள் மட்டும்",
+      passwordLabel: "உங்கள் கடவுச்சொல்லால் உறுதிப்படுத்தவும்",
+      passwordPlaceholder: "உங்கள் கணக்கு கடவுச்சொல்லை உள்ளிடவும்",
+      passwordHint: "உங்கள் கைபேசியில் வேறொருவர் அனுமதி வழங்காமல் தடுக்க கடவுச்சொல் கேட்கப்படுகிறது.",
+      passwordWrong: "கடவுச்சொல் தவறாக உள்ளது. எதுவும் பகிரப்படவில்லை.",
+      activeTitle: "தற்போது பகிரப்பட்டுள்ளவர்கள்",
+      activeEmptyTitle: "உங்கள் பதிவுகள் உங்களிடம் மட்டுமே உள்ளன",
+      activeEmptyBody:
+        "தற்போது குடும்பத்திற்கு வெளியே யாருக்கும் அனுமதி இல்லை. கீழே மருத்துவருடன் பகிரலாம்.",
+      stopSharing: "பகிர்வதை நிறுத்து",
+      sharedSince: "பகிரப்பட்ட தேதி: {date}",
+      expiresOn: "முடியும் தேதி: {date}",
+      noExpiry: "நீங்கள் நிறுத்தும் வரை செயல்பாட்டில் இருக்கும்",
+      proactiveTitle: "மருத்துவருடன் பகிர்",
+      proactiveHelp:
+        "வருகைக்கு முன் அல்லது மருத்துவமனையில் சரிபார்க்கப்பட்ட மருத்துவரைத் தேர்ந்தெடுக்கவும்.",
+      selectDoctorLabel: "சரிபார்க்கப்பட்ட மருத்துவரைத் தேர்ந்தெடு",
+      selectDoctorPlaceholder: "மருத்துவரைத் தேர்ந்தெடுக்கவும்...",
+      shareNowButton: "ஆம், அனுமதி",
+      sharingSaved: "இந்த மருத்துவருக்குப் பகிர்வு தொடங்கப்பட்டது.",
+      sharingStopped: "பகிர்வு நிறுத்தப்பட்டது. இனி இந்த மருத்துவர் பார்க்க முடியாது.",
+      sharingDenied: "கோரிக்கை மறுக்கப்பட்டது. எதுவும் பகிரப்படவில்லை.",
+      errorLoad: "பகிர்வு விவரங்களை இப்போது ஏற்ற முடியவில்லை.",
+      errorAction: "பகிர்வை இப்போது மாற்ற முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
+      extraCategories: {
+        allergies: "ஒவ்வாமைகள்",
+        conditions: "நீண்டகால நோய்கள்",
+        medicines: "மருந்துகள்",
+        surgeries: "அறுவை சிகிச்சைகள்",
+        vaccinations: "தடுப்பூசிகள்",
+        visits: "மருத்துவர் வருகைகள்",
+        clinical_notes: "மருத்துவக் குறிப்புகள்",
+      },
+    },
+    doctor: {
+      title: "மருத்துவர் பக்கம்",
+      subtitle: "நோயாளியின் உடல்நல அட்டை எண்ணை உள்ளிடவும் அல்லது QR ஸ்கேன் செய்யவும்.",
+      searchLabel: "நோயாளியின் உடல்நல அட்டை எண்ணை உள்ளிடவும்",
+      searchPlaceholder: "நோயாளியின் உடல்நல அட்டை எண் (UCN-XXXX-XXXX-C)",
+      searchButton: "அட்டையைத் தேடு",
+      scanQrButton: "QR ஸ்கேன்",
+      onboardingTitle: "மருத்துவர் கணக்கிற்கு விண்ணப்பிக்கவும்",
+      onboardingSubtitle:
+        "நிர்வாகி உங்கள் தகுதிகளைச் சரிபார்க்க மருத்துவப் பதிவு எண் மற்றும் சான்றிதழ்களைச் சமர்ப்பிக்கவும்.",
+      applyTitle: "மருத்துவர் கணக்கு விண்ணப்பம்",
+      applySubtitle:
+        "சரிபார்ப்பிற்காக உங்கள் அடையாள அட்டை மற்றும் பயிற்சி சான்றிதழைப் பதிவேற்றவும்.",
+      applyActionLink: "மருத்துவராக விண்ணப்பி",
+      nurseApplyTitle: "செவிலியர் கணக்கு விண்ணப்பம்",
+      nurseApplySubtitle:
+        "மருத்துவமனை நிர்வாகி ஒப்புதலுக்கு உங்கள் அடையாள அட்டை மற்றும் சான்றிதழைப் பதிவேற்றவும்.",
+      displayNameLabel: "முழுப் பெயர்",
+      displayNamePlaceholder: "மரு. பிரியா நாயர்",
+      regNoLabel: "மருத்துவப் பதிவு எண்",
+      regNoPlaceholder: "எ.கா. TNMC-12345",
+      councilLabel: "மருத்துவ / செவிலியர் கவுன்சில்",
+      councilPlaceholder: "எ.கா. தமிழ்நாடு மருத்துவக் கவுன்சில்",
+      specialtyLabel: "சிறப்புப் பிரிவு",
+      hospitalLabel: "மருத்துவமனை அல்லது கிளினிக்",
+      selectHospitalPlaceholder: "மருத்துவமனையைத் தேர்ந்தெடுக்கவும்...",
+      officialEmailLabel: "அதிகாரப்பூர்வ மின்னஞ்சல்",
+      officialEmailPlaceholder: "doctor@hospital.org",
+      phoneLabel: "தொலைபேசி எண்",
+      phonePlaceholder: "10 இலக்க எண்",
+      idDocLabel: "அடையாள அட்டை (PDF, JPG, PNG)",
+      certDocLabel: "பயிற்சி / பதிவு சான்றிதழ் (PDF, JPG, PNG)",
+      docHelpHint: "உங்களுக்கும் சரிபார்ப்பாளருக்கும் மட்டுமே தெரியும் பாதுகாப்பான பெட்டகத்தில் சேமிக்கப்படும்.",
+      missingDocsError: "அடையாள அட்டை மற்றும் சான்றிதழ் இரண்டையும் தேர்ந்தெடுக்கவும்.",
+      submitCredentialsButton: "விண்ணப்பத்தைச் சமர்ப்பி",
+      submittingCredentials: "அனுப்பப்படுகிறது...",
+      pendingTitle: "உங்கள் சான்றிதழ்களைச் சரிபார்க்கிறோம்.",
+      pendingBody:
+        "உங்கள் சான்றிதழ்களைச் சரிபார்க்கிறோம். ஒப்புதல் கிடைத்ததும் மின்னஞ்சல் வரும்.",
+      rejectedTitle: "விண்ணப்பம் ஏற்கப்படவில்லை",
+      rejectedReasonLabel: "காரணம்",
+      suspendedTitle: "கணக்கு இடைநிறுத்தப்பட்டது",
+      suspendedBody:
+        "உங்கள் மருத்துவர் அணுகல் தற்போது நிறுத்தப்பட்டுள்ளது. நிர்வாகியைத் தொடர்பு கொள்ளவும்.",
+      notDoctorTitle: "மருத்துவர் பக்கம்",
+      notDoctorBody:
+        "இந்தப் பக்கம் சரிபார்க்கப்பட்ட மருத்துவர்களுக்கானது. மருத்துவர் கணக்கில் உள்நுழையவும் அல்லது விண்ணப்பிக்கவும்.",
+      sharedPatientsTitle: "உங்களுடன் பகிர்ந்த நோயாளிகள்",
+      sharedPatientsEmptyTitle: "பகிரப்பட்ட நோயாளிகள் இன்னும் இல்லை",
+      sharedPatientsEmptyBody:
+        "நோயாளி \"ஆம், அனுமதி\" என்று தட்டியதும் அவர்கள் விவரம் இங்கே தோன்றும்.",
+      pendingRequestsTitle: "நோயாளி பதிலுக்காகக் காத்திருப்பவை",
+      pendingRequestItem: "நோயாளி பதிலுக்காகக் காத்திருக்கிறது",
+      openPatientButton: "பகிரப்பட்ட பதிவுகளைத் திற",
+      backToList: "நோயாளி பட்டியலுக்குத் திரும்பு",
+      requestAccessTitle: "சரியான உடல்நல அட்டை கிடைத்தது",
+      cardExistsNoPiiNote:
+        "தனியுரிமைக்காக நோயாளி \"ஆம், அனுமதி\" தட்டும் வரை பெயரும் பதிவுகளும் மறைந்திருக்கும்.",
+      askPermissionButton: "அனுமதி கோரு",
+      requestReasonLabel: "வருகையின் சுருக்கமான காரணம்",
+      requestReasonPlaceholder: "எ.கா. இன்றைய மருத்துவ ஆலோசனை",
+      sendRequestButton: "பகிர்வு கோரிக்கை அனுப்பு",
+      requestSentMessage:
+        "கோரிக்கை அனுப்பப்பட்டது. நோயாளி தனது கைபேசியில் \"ஆம், அனுமதி\" தட்டச் சொல்லவும்.",
+      rateLimitedMessage:
+        "குறுகிய நேரத்தில் அதிக அட்டைத் தேடல்கள் செய்யப்பட்டுள்ளன. சில நிமிடங்கள் கழித்து முயற்சிக்கவும்.",
+      noCardMatchTitle: "பொருந்தும் உடல்நல அட்டை இல்லை",
+      noCardMatchBody:
+        "முழு அட்டை எண்ணையும் (UCN-XXXX-XXXX-C) சரிபார்க்கவும் அல்லது QR ஸ்கேன் செய்யவும்.",
+      allergySectionTitle: "ஒவ்வாமை எச்சரிக்கைகள்",
+      noAllergiesNoted: "நோயாளி இன்னும் ஒவ்வாமை எதுவும் சேர்க்கவில்லை.",
+      recordsSectionTitle: "பகிரப்பட்ட அறிக்கைகள் (என் பதிவுகள்)",
+      familySectionTitle: "குடும்ப உடல்நல வரலாறு",
+      vitalsSectionTitle: "சமீபத்திய உயிர் அளவீடுகள்",
+      viewReportButton: "அறிக்கையைத் திற",
+      clinicalNoteDisclaimer:
+        "UniCase பகிரப்பட்ட பதிவுகளை ஒழுங்குபடுத்துகிறது. மருத்துவ முடிவுகள் அனைத்தும் உங்கள் கையில்.",
+    },
+    nurse: {
+      title: "செவிலியர் மேசை",
+      subtitle: "நோயாளியின் அட்டையை ஸ்கேன் செய்து வருகை & உயிர் அளவீடு பகிர்வைக் கோருங்கள்.",
+      notNurseTitle: "செவிலியர் மேசை",
+      notNurseBody:
+        "இந்தப் பக்கம் மருத்துவமனை நிர்வாகி ஒப்புதல் அளித்த செவிலியர்களுக்கானது.",
+      applyActionLink: "செவிலியராக விண்ணப்பி",
+      pendingBody:
+        "உங்கள் சான்றிதழ்களைச் சரிபார்க்கிறோம். ஒப்புதல் கிடைத்ததும் மின்னஞ்சல் வரும்.",
+      limitedScopeNote:
+        "செவிலியர் அணுகல் வருகை அட்டை, ஒவ்வாமை மற்றும் உயிர் அளவீடுகளுக்கு மட்டுமே.",
+      sharedQueueTitle: "பகிரப்பட்ட நோயாளிகள்",
+      sharedQueueEmptyTitle: "பகிரப்பட்ட நோயாளிகள் யாரும் இல்லை",
+      sharedQueueEmptyBody:
+        "நோயாளி வரும்போது QR ஸ்கேன் தட்டி அவர்களிடம் \"ஆம், அனுமதி\" பெறவும்.",
+      waitingLabel: "மருத்துவமனை வருகை & உயிர் அளவீடுகள்",
+      scanQrButton: "QR ஸ்கேன்",
+      openPatientButton: "அட்டை & அளவீடுகளைப் பார்",
+    },
+    admin: {
+      title: "மருத்துவமனை & சரிபார்ப்பு நிர்வாகம்",
+      subtitle: "விண்ணப்பங்களைச் சரிபார்த்து மருத்துவர்களையும் செவிலியர்களையும் ஒப்புதல் அளிக்கவும்.",
+      notAdminTitle: "நிர்வாகப் பக்கம்",
+      notAdminBody:
+        "இந்தப் பக்கம் மருத்துவமனை மற்றும் முதன்மை நிர்வாகிகளுக்கானது.",
+      doctorQueueLink: "மருத்துவர் சரிபார்ப்பு வரிசை",
+      pendingDoctorsTitle: "சரிபார்ப்புக்காகக் காத்திருக்கும் மருத்துவர்கள்",
+      pendingDoctorsEmpty: "காத்திருக்கும் மருத்துவர் விண்ணப்பங்கள் இல்லை.",
+      pendingNursesTitle: "ஒப்புதலுக்காகக் காத்திருக்கும் செவிலியர்கள்",
+      pendingNursesEmpty: "காத்திருக்கும் செவிலியர் விண்ணப்பங்கள் இல்லை.",
+      verifiedDoctorsTitle: "சரிபார்க்கப்பட்ட மருத்துவர்கள்",
+      viewIdDoc: "அடையாள அட்டை பார் (60s)",
+      viewCertificate: "சான்றிதழ் பார் (60s)",
+      approveButton: "ஒப்புதல் அளி",
+      rejectButton: "நிராகரி",
+      rejectReasonLabel: "நிராகரிப்புக் காரணம் (கட்டாயம்)",
+      rejectReasonPlaceholder: "எந்த ஆவணம் அல்லது விவரம் திருத்தப்பட வேண்டும் என எழுதுங்கள்",
+      rejectReasonRequired: "நிராகரிப்பதற்கு முன் காரணத்தை உள்ளிடவும்.",
+      verifyButton: "மருத்துவரைச் சரிபார்",
+      suspendButton: "அணுகலை நிறுத்து",
+      rolesSectionTitle: "பயனர் பங்கு & மருத்துவமனை ஒதுக்கீடு",
+      rolesHelp: "முதன்மை நிர்வாகி மட்டுமே மருத்துவர், செவிலியர் பங்குகளை வழங்க முடியும்.",
+      roleLabel: "பங்கு",
+      hospitalLabel: "மருத்துவமனை",
+      noHospital: "இல்லை",
+      saveRoleButton: "பங்கைச் சேமி",
+      roleUpdatedMessage: "பயனர் பங்கு புதுப்பிக்கப்பட்டது.",
+      linkDoctorTitle: "மருத்துவரை மருத்துவமனையுடன் இணை",
+      selectDoctorLabel: "மருத்துவர்",
+      linkHospitalButton: "மருத்துவமனையுடன் இணை",
+      linkedMessage: "மருத்துவர் மருத்துவமனையுடன் இணைக்கப்பட்டார்.",
+    },
+    scan: {
+      title: "மருந்துச் சீட்டு அல்லது உடல்நல அட்டை ஸ்கேன்",
+      subtitle:
+        "மருந்துச் சீட்டைத் திறக்க (/rx/...) கேமரா அல்லது USB பார்கோடு ஸ்கேனரைப் பயன்படுத்தவும்; அல்லது உடல்நல அட்டையைத் தேட மருத்துவக் குழு உள்நுழையவும்.",
+      publicBadge: "பொது மருந்துச் சீட்டு ஸ்கேனர் (உள்நுழைவு தேவையில்லை)",
+      cameraButton: "கேமரா ஸ்கேன் தொடங்கு",
+      stopCameraButton: "கேமராவை நிறுத்து",
+      cameraNotSupported:
+        "கேமரா ஸ்கேன் இப்போது கிடைக்கவில்லை. USB ஸ்கேனர் அல்லது கீழே உள்ள உள்ளீட்டைப் பயன்படுத்தவும்.",
+      cameraPermissionHint:
+        "கேமரா அனுமதி கிடைக்கவில்லை. USB பார்கோடு ஸ்கேனர் அல்லது கீழே உள்ள உள்ளீட்டைப் பயன்படுத்தலாம்.",
+      usbScannerLabel: "USB பார்கோடு ஸ்கேனர் அல்லது குறியீடு",
+      usbScannerHint:
+        "USB ஸ்கேனர் பயன்படுத்த இந்தப் பெட்டியைத் திறந்து வைக்கவும் — ஸ்கேன் செய்ததும் தானாகத் திறக்கும்.",
+      usbScannerPlaceholder: "/rx/... பார்கோடை ஸ்கேன் செய்யவும் அல்லது UCN-XXXX-XXXX-C",
+      manualLabel: "மருந்துச் சீட்டு இணைப்பு அல்லது உடல்நல அட்டை எண்",
+      manualPlaceholder: "/rx/rx_... அல்லது UCN-XXXX-XXXX-C",
+      findCardButton: "திற / கண்டுபிடி",
+      openingPrescription: "மருந்துச் சீட்டு திறக்கப்படுகிறது...",
+      staffCardLoginRequired:
+        "உடல்நல அட்டைத் தேடலுக்கு மருத்துவர் அல்லது செவிலியர் உள்நுழைவு தேவை. மருந்துச் சீட்டு பார்கோடுகள் (/rx/...) உள்நுழைவின்றி திறக்கும்.",
+      invalidCodeError:
+        "இந்த பார்கோடு அல்லது அட்டை எண்ணை அடையாளம் காண முடியவில்லை. மருந்துச் சீட்டு (/rx/...) அல்லது அட்டை எண்ணை (UCN-XXXX-XXXX-C) சரிபார்க்கவும்.",
+      notFoundError:
+        "இந்த எண்ணில் செயலில் உள்ள உடல்நல அட்டை கிடைக்கவில்லை.",
+      foundPatientTitle: "சரியான உடல்நல அட்டை கிடைத்தது",
+      requestReasonLabel: "வருகையின் காரணம்",
+      requestReasonPlaceholder: "எ.கா. மருத்துவமனை பதிவு",
+      sendRequestButton: "அனுமதி கோரு",
+      requestSentTitle: "கோரிக்கை அனுப்பப்பட்டது",
+      requestSentBody:
+        "நோயாளி தனது UniCase செயலியில் பகிர் திறந்து \"ஆம், அனுமதி\" தட்டச் சொல்லவும்.",
+      notAuthorizedTitle: "மருத்துவக் குழு 2-படி சரிபார்ப்பு தேவை",
+      notAuthorizedBody:
+        "2-படி சரிபார்ப்பு (TOTP) முடித்த சரிபார்க்கப்பட்ட மருத்துவர்களும் செவிலியர்களும் மட்டுமே அனுமதி கோர முடியும்.",
+      backToDoctor: "மருத்துவர் பக்கத்திற்குத் திரும்பு",
+    },
+    mfa: {
+      setupTitle: "2-படி பாதுகாப்பு செயலியை அமைக்கவும்",
+      setupSubtitle:
+        "நோயாளி பதிவுகளைப் பாதுகாக்க மருத்துவர்களும் செவிலியர்களும் TOTP செயலியை அமைக்க வேண்டும்.",
+      step1Qr: "Google Authenticator அல்லது Authy செயலியில் இந்த QR குறியீட்டை ஸ்கேன் செய்யவும்:",
+      manualSecretLabel: "அல்லது இந்த ரகசியக் குறியீட்டை உள்ளிடவும்:",
+      codeLabel: "உங்கள் செயலியில் உள்ள 6 இலக்க எண்",
+      codePlaceholder: "123456",
+      verifyButton: "சரிபார்த்துத் தொடர்க",
+      verifyingButton: "சரிபார்க்கப்படுகிறது...",
+      challengeTitle: "2-படி சரிபார்ப்பு எண்ணை உள்ளிடவும்",
+      challengeSubtitle:
+        "உங்கள் பணியிடத்தைத் திறக்க அங்கீகார செயலியில் உள்ள 6 இலக்க எண்ணை உள்ளிடவும்.",
+      invalidCode: "அந்த 6 இலக்க எண் பொருந்தவில்லை. மீண்டும் சரிபார்த்து உள்ளிடவும்.",
+      loadError: "2-படி சரிபார்ப்பைத் தொடங்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
+      verifiedSuccess: "2-படி சரிபார்ப்பு முடிந்தது.",
+    },
+    inactivity: {
+      title: "நீங்கள் இன்னும் இருக்கிறீர்களா?",
+      body: "15 நிமிடங்களாக செயல்பாடு இல்லாததால் பாதுகாப்பிற்காக {seconds} வினாடிகளில் தானாக வெளியேற்றப்படுவீர்கள்.",
+      staySignedIn: "தொடர்ந்து உள்நுழைந்திரு",
+      signOutNow: "இப்போது வெளியேறு",
+    },
+    clinicalChart: {
+      noPermissionTitle: "உங்களுக்கு இன்னும் அனுமதி இல்லை",
+      noPermissionBody:
+        "இந்த நோயாளி இன்னும் தனது பதிவுகளைப் பகிரவில்லை அல்லது பகிர்வு நேரம் முடிந்துவிட்டது.",
+      askPermissionButton: "அனுமதி கோரு",
+      requestSentNotice:
+        "அனுமதி கோரிக்கை அனுப்பப்பட்டது. நோயாளி தனது கைபேசியில் \"ஆம், அனுமதி\" தட்டச் சொல்லவும்.",
+      quickSummaryTitle: "விரைவுச் சுருக்கம்",
+      quickSummarySubtitle: "முக்கிய எச்சரிக்கைகள், நோய்கள் மற்றும் சமீபத்திய வருகைகள்",
+      coralStripTitle: "பாதுகாப்பு & முக்கியச் சுருக்கம்",
+      noAllergiesLabel: "ஒவ்வாமை எதுவும் இல்லை",
+      noConditionsLabel: "நீண்டகால நோய்கள் இல்லை",
+      noCurrentMedicinesLabel: "தற்போதைய மருந்துகள் இல்லை",
+      familyFlagsTitle: "குடும்ப வரலாறு குறிப்புகள்",
+      recentVisitsTitle: "கடைசி 3 வருகைகள்",
+      recentReportsTitle: "சமீபத்திய அறிக்கைகள்",
+      noVisitsYet: "மருத்துவமனை வருகைகள் இன்னும் இல்லை.",
+      noReportsYet: "அறிக்கைகள் இன்னும் இல்லை.",
+      nurseRestrictedBanner:
+        "செவிலியர் அணுகல்: உடல்நல அட்டை விவரங்கள், ஒவ்வாமை எச்சரிக்கைகள் மற்றும் உயிர் அளவீடுகளுக்கு மட்டுமே.",
+      tabs: {
+        timeline: "காலவரிசை",
+        familyHistory: "குடும்ப வரலாறு",
+        files: "கோப்புகள்",
+        medicines: "மருந்துகள்",
+        vitals: "உயிர் அளவீடுகள்",
+        longTermCare: "நீண்டகாலப் பராமரிப்பு",
+        notes: "குறிப்புகள்",
+      },
+      actions: {
+        addVisitNote: "வருகைக் குறிப்பு சேர்",
+        addVitals: "உயிர் அளவீடு சேர்",
+        uploadFile: "கோப்பு பதிவேற்று",
+        addMedicine: "மருந்து சேர்",
+        addCondition: "நோய் நிலை சேர்",
+        addAllergy: "ஒவ்வாமை சேர்",
+      },
+      timelineFilterAll: "அனைத்தும்",
+      timelineFilterVisits: "வருகைகள்",
+      timelineFilterTreatments: "சிகிச்சைகள்",
+      timelineFilterTests: "பரிசோதனைகள்",
+      timelineFilterPrescriptions: "மருந்துச் சீட்டுகள்",
+      timelineFilterNotes: "குறிப்புகள்",
+      timelineEmpty: "காலவரிசை பதிவுகள் இன்னும் இல்லை.",
+      visitForm: {
+        title: "வருகைக் குறிப்பு சேர்",
+        visitDate: "வருகை தேதி",
+        complaint: "வருகைக்கான முக்கியக் காரணம்",
+        complaintPlaceholder: "எ.கா. சர்க்கரை அளவு மற்றும் சோர்வு பரிசோதனை",
+        diagnosis: "மருத்துவர் மதிப்பீடு",
+        diagnosisPlaceholder: "மருத்துவரின் கண்டறிதல்",
+        treatment: "சிகிச்சைத் திட்டம்",
+        treatmentPlaceholder: "பராமரிப்பு வழிமுறைகள்",
+        followUpDate: "அடுத்த வருகை தேதி",
+        linkedCondition: "நீண்டகால நோயுடன் இணைக்கவும்",
+        noConditionLink: "குறிப்பிட்ட நோயுடன் இணைக்கவில்லை",
+        initialNote: "பகிரப்பட்ட மருத்துவக் குறிப்பு (விருப்பம்)",
+        initialNotePlaceholder: "எழுதியவர் பெயருடன் சேமிக்கப்படும் குறிப்பு",
+        saveVisit: "வருகைக் குறிப்பைச் சேமி",
+        savedSuccess: "வருகைக் குறிப்பு சேமிக்கப்பட்டது.",
+      },
+      vitalsForm: {
+        title: "உயிர் அளவீடு சேர்",
+        savedSuccess: "உயிர் அளவீடு சேமிக்கப்பட்டது.",
+      },
+      uploadForm: {
+        title: "மருத்துவக் கோப்பு பதிவேற்று",
+        cannotDeleteNotice:
+          "நோயாளியின் பதிவில் சேர்க்கப்பட்ட கோப்புகள் நோயாளிக்கு மட்டுமே சொந்தம்; மருத்துவரால் நீக்க முடியாது.",
+        savedSuccess: "கோப்பு பாதுகாப்பாகச் சேமிக்கப்பட்டது.",
+      },
+      medicineForm: {
+        title: "மருந்து சேர்",
+        nameLabel: "மருந்து பெயர்",
+        namePlaceholder: "எ.கா. Metformin",
+        dosageLabel: "அளவு",
+        dosagePlaceholder: "எ.கா. 500 mg",
+        frequencyLabel: "எத்தனை முறை",
+        frequencyPlaceholder: "எ.கா. உணவுக்குப் பின் தினமும் இருமுறை",
+        startedDateLabel: "தொடங்கிய தேதி",
+        conditionLabel: "தொடர்புடைய நோய்",
+        isCurrentLabel: "நோயாளி தற்போது இந்த மருந்தை எடுத்துக்கொள்கிறார்",
+        saveButton: "மருந்தைச் சேமி",
+        savedSuccess: "மருந்து சேர்க்கப்பட்டது.",
+        currentBadge: "தற்போதையது",
+        pastBadge: "முந்தையது",
+        emptyTitle: "மருந்துகள் இன்னும் சேர்க்கப்படவில்லை",
+      },
+      longTermCare: {
+        title: "நீண்டகாலப் பராமரிப்பு",
+        chooseCondition: "ஒரு நோயைத் தேர்ந்தெடு",
+        addConditionTitle: "நீண்டகால நோய் சேர்",
+        conditionNameLabel: "நோயின் பெயர்",
+        conditionNamePlaceholder: "எ.கா. சர்க்கரை நோய்",
+        conditionStatusLabel: "நிலை",
+        statusActive: "செயலில்",
+        statusControlled: "கட்டுப்பாட்டில்",
+        statusResolved: "குணமானது",
+        saveCondition: "நோயைச் சேமி",
+        emptyTitle: "நீண்டகால நோய்கள் இன்னும் இல்லை",
+        emptyBody: "காலப்போக்கில் சிகிச்சை மற்றும் மருந்துகளைக் கண்காணிக்க ஒரு நோயைச் சேர்க்கவும்.",
+        visitsHeading: "இந்த நோய்க்கான வருகைகள்",
+        medicinesHeading: "மருந்து வரலாறு",
+        notesHeading: "மருத்துவக் குறிப்புகள்",
+      },
+      notesSection: {
+        title: "பகிரப்பட்ட மருத்துவக் குறிப்புகள்",
+        subtitle: "ஒரே பகிரப்பட்ட பதிவு. யார் எழுதினார்கள் என்பது தெரியும். திருத்தங்கள் புதிய பதிப்பாகச் சேமிக்கப்படும்.",
+        newNoteLabel: "மருத்துவக் குறிப்பு எழுதுக",
+        newNotePlaceholder: "ஆலோசனை விவரங்கள் அல்லது வழிகாட்டுதல்கள்...",
+        saveNote: "குறிப்பைச் சேமி",
+        editVersionButton: "திருத்து (புதிய பதிப்பு)",
+        saveNewVersionButton: "புதிய பதிப்பைச் சேமி",
+        versionLabel: "பதிப்பு {version}",
+        previousVersionsToggle: "முந்தைய பதிப்புகளைக் காட்டு ({count})",
+        otherAuthorReadOnly: "{author} எழுதியது — எழுதியவர் மட்டுமே புதிய பதிப்பைச் சேர்க்க முடியும்.",
+        emptyTitle: "மருத்துவக் குறிப்புகள் இன்னும் இல்லை",
+        savedSuccess: "மருத்துவக் குறிப்பு சேமிக்கப்பட்டது.",
+      },
+      allergiesSection: {
+        title: "ஒவ்வாமைகள்",
+        addTitle: "ஒவ்வாமை எச்சரிக்கை சேர்",
+        allergenLabel: "ஒவ்வாமை காரணி",
+        allergenPlaceholder: "எ.கா. பெனிசிலின்",
+        reactionLabel: "எதிர்வினை",
+        reactionPlaceholder: "எ.கா. தோல் அரிப்பு",
+        severityLabel: "தீவிரம்",
+        severityMild: "லேசானது",
+        severityModerate: "மிதமானது",
+        severitySevere: "கடுமையானது",
+        saveAllergy: "ஒவ்வாமையைச் சேமி",
+      },
+      cannotDeletePatientItemsNotice:
+        "நோயாளி பதிவுகளை மருத்துவரால் நீக்க முடியாது.",
+    },
+    audit: {
+      pageTitle: "என் பதிவுகளை யார் பார்த்தார்கள்",
+      pageSubtitle:
+        "மருத்துவர் அல்லது செவிலியர் உங்கள் பதிவைத் திறக்கும்போதும் கோப்பைப் பார்க்கும்போதும் இங்கே பதிவாகும்.",
+      viewAuditLink: "என் பதிவுகளை யார் பார்த்தார்கள்",
+      stopSharingShortcut: "பகிர்வதை நிறுத்து",
+      emptyTitle: "இதுவரை பதிவுகள் திறக்கப்படவில்லை",
+      emptyBody:
+        "நீங்கள் பதிவுகளைப் பகிரும்போது அல்லது மருத்துவர் பார்க்கும்போது ஒவ்வொரு நிகழ்வும் இங்கே எளிய தமிழில் தோன்றும்.",
+      ipLabel: "இணைய IP",
+      actions: {
+        opened_patient_chart: "{actor}{hospital} {time} அன்று உங்கள் பதிவுகளைத் திறந்தார்",
+        viewed_file: "{actor}{hospital} {time} அன்று {file} கோப்பைப் பார்த்தார்",
+        downloaded_file: "{actor}{hospital} {time} அன்று {file} கோப்பைப் பதிவிறக்கினார்",
+        added_visit_note: "{actor}{hospital} {time} அன்று வருகைக் குறிப்பு சேர்த்தார்",
+        added_clinical_note: "{actor}{hospital} {time} அன்று மருத்துவக் குறிப்பு எழுதினார்",
+        edited_clinical_note: "{actor}{hospital} {time} அன்று புதிய குறிப்பு பதிப்பைச் சேர்த்தார்",
+        added_vitals: "{actor}{hospital} {time} அன்று உயிர் அளவீடு சேர்த்தார்",
+        uploaded_clinical_file: "{actor}{hospital} {time} அன்று {file} கோப்பைப் பதிவேற்றினார்",
+        added_medicine: "{actor}{hospital} {time} அன்று {file} மருந்தைச் சேர்த்தார்",
+        added_condition: "{actor}{hospital} {time} அன்று {file} நோயைச் சேர்த்தார்",
+        added_allergy: "{actor}{hospital} {time} அன்று {file} ஒவ்வாமையைச் சேர்த்தார்",
+        card_lookup: "{actor}{hospital} {time} அன்று உங்கள் அட்டை எண்ணைச் சரிபார்த்தார்",
+        access_requested_by_doctor: "{actor}{hospital} {time} அன்று உங்கள் பதிவுகளைப் பார்க்க அனுமதி கேட்டார்",
+        access_requested_by_doctor_scan: "{actor}{hospital} {time} அன்று உங்கள் QR அட்டையை ஸ்கேன் செய்து அனுமதி கேட்டார்",
+        access_requested_by_nurse_scan: "{actor}{hospital} {time} அன்று உங்கள் QR அட்டையை ஸ்கேன் செய்தார்",
+        access_grant_approved: "{time} அன்று {actor} உடன் பகிர அனுமதித்தீர்கள்",
+        access_grant_proactive: "{time} அன்று {actor} உடன் உங்கள் பதிவுகளைப் பகிர்ந்தீர்கள்",
+        access_request_denied: "{time} அன்று பகிர்வு கோரிக்கையை மறுத்தீர்கள்",
+        access_grant_revoked: "{time} அன்று {actor} உடனான பகிர்வை நிறுத்தினீர்கள்",
+        consent_password_failed: "{time} அன்று பகிர்வு பக்கத்தில் தவறான கடவுச்சொல் உள்ளிடப்பட்டது",
+        transfer_requested: "{actor}{hospital} {time} அன்று மருத்துவமனை இடமாற்றக் கோரிக்கை அனுப்பினார்",
+        transfer_summary_added: "{actor}{hospital} {time} அன்று விருப்ப இடமாற்றச் சுருக்கம் சேர்த்தார் (உங்கள் அனுமதிக்காகக் காத்திருக்கிறது)",
+        transfer_request_approved: "{time} அன்று {actor} உடன் இடமாற்றப் பகிர்வை அனுமதித்தீர்கள்",
+        transfer_request_denied: "{time} அன்று இடமாற்றக் கோரிக்கையை மறுத்தீர்கள்",
+        emergency_helper_enabled: "{time} அன்று {file} க்கு அவசர உதவியாளர் அனுமதியை இயக்கினீர்கள்",
+        emergency_helper_disabled: "{time} அன்று அவசர உதவியாளர் அனுமதியை நிறுத்தினீர்கள்",
+        emergency_helper_approved_access: "அவசர உதவியாளர் {actor} {time} அன்று உங்கள் சார்பாக {file} உடன் பகிர அனுமதித்தார்",
+        emergency_helper_approved_transfer: "அவசர உதவியாளர் {actor} {time} அன்று உங்கள் சார்பாக {file} இடமாற்றத்தை அனுமதித்தார்",
+        emergency_helper_denied_access: "அவசர உதவியாளர் {actor} {time} அன்று {file} பகிர்வு கோரிக்கையை மறுத்தார்",
+        emergency_helper_denied_transfer: "அவசர உதவியாளர் {actor} {time} அன்று {file} இடமாற்றக் கோரிக்கையை மறுத்தார்",
+        prescription_created: "{actor}{hospital} {time} அன்று மருந்துச் சீட்டு வழங்கினார்",
+        prescription_disabled: "{actor} {time} அன்று மருந்துச் சீட்டை முடக்கினார்",
+        prescription_public_lookup: "{time} அன்று உங்கள் மருந்துச் சீட்டு பார்கோடு ஸ்கேன் செய்யப்பட்டது",
+        defaultAction: "{actor}{hospital} {time} அன்று \"{raw}\" பதிவு செய்தது",
+      },
+      emergencyHelperTag: "அவசர உதவியாளர் அனுமதித்தது",
+    },
+    transfers: {
+      pageTitle: "மருத்துவமனை இடமாற்றங்கள்",
+      pageSubtitle:
+        "வேறொரு மருத்துவமனையிலிருந்து பதிவுகளைக் கோருங்கள் அல்லது விருப்பச் சுருக்கத்தைச் சேர்க்கவும். நோயாளி \"ஆம், அனுமதி\" என்று தட்டும் வரை எதுவும் பகிரப்படாது.",
+      requestTransferButton: "பதிவுகளைக் கோரு (இடமாற்றம்)",
+      requestModalTitle: "மருத்துவமனை இடமாற்றம் கோரு",
+      requestModalHint:
+        "நோயாளியின் முந்தைய மருத்துவமனையையும் மருத்துவரையும் தேர்ந்தெடுக்கவும். நோயாளி \"ஆம், அனுமதி\" தட்டும் வரை எதுவும் பகிரப்படாது.",
+      previousHospitalLabel: "முந்தைய மருத்துவமனை அல்லது கிளினிக்",
+      previousHospitalPlaceholder: "முந்தைய மருத்துவமனையைத் தேர்ந்தெடு...",
+      previousDoctorLabel: "முந்தைய மருத்துவர்",
+      previousDoctorPlaceholder: "முந்தைய மருத்துவரைத் தேர்ந்தெடு...",
+      reasonLabel: "இடமாற்றக் காரணம்",
+      reasonPlaceholder: "எ.கா. நகரம் மாறியதால் இதய சிகிச்சை தொடர்கிறது",
+      sendTransferButton: "இடமாற்றக் கோரிக்கை அனுப்பு",
+      sendingTransfer: "கோரிக்கை அனுப்பப்படுகிறது...",
+      transferSentMessage:
+        "இடமாற்றக் கோரிக்கை அனுப்பப்பட்டது. முந்தைய மருத்துவருக்கும் நோயாளிக்கும் அறிவிக்கப்பட்டுள்ளது. நோயாளி \"ஆம், அனுமதி\" தட்டினால் மட்டுமே திறக்கும்.",
+      viewTransfersLink: "இடமாற்றங்களைத் திற",
+      filterAll: "அனைத்தும்",
+      filterPending: "காத்திருப்பு",
+      filterApproved: "அனுமதிக்கப்பட்டது",
+      filterDenied: "மறுக்கப்பட்டது",
+      filterExpired: "காலாவதியானது",
+      directionOutgoing: "நீங்கள் கோரியது",
+      directionIncoming: "உங்கள் சிகிச்சையிலிருந்து இடமாற்றம்",
+      cardNumberLabel: "உடல்நல அட்டை",
+      fromHospitalLabel: "முந்தைய மருத்துவமனை",
+      fromDoctorLabel: "முந்தைய மருத்துவர்",
+      toHospitalLabel: "பெறும் மருத்துவமனை",
+      requestingDoctorLabel: "கோரும் மருத்துவர்",
+      expiresLabel: "காலாவதி: {date}",
+      noSummaryNote: "இடமாற்றச் சுருக்கம் இன்னும் சேர்க்கப்படவில்லை.",
+      summaryLockedNotice:
+        "இடமாற்றச் சுருக்கம் நோயாளியின் அனுமதிக்காகக் காத்திருக்கிறது — நோயாளி \"ஆம், அனுமதி\" தட்டும் வரை மறைக்கப்பட்டிருக்கும்.",
+      summaryUnlockedTitle: "முந்தைய மருத்துவரின் இடமாற்றச் சுருக்கம்",
+      addSummaryTitle: "விருப்ப இடமாற்றச் சுருக்கம் சேர்",
+      addSummaryHint:
+        "நோய் கண்டறிதல், சிகிச்சை, தற்போதைய மருந்துகள் மற்றும் ஒவ்வாமைகளை எழுதுங்கள். நோயாளி அனுமதிக்கும் வரை இது எதையும் திறக்காது.",
+      summaryPlaceholder:
+        "நோய் கண்டறிதல்:\nஅளிக்கப்பட்ட சிகிச்சை:\nதற்போதைய மருந்துகள்:\nஒவ்வாமைகள்:",
+      saveSummaryButton: "இடமாற்றச் சுருக்கத்தைச் சேமி",
+      savingSummary: "சேமிக்கப்படுகிறது...",
+      summarySavedMessage:
+        "இடமாற்றச் சுருக்கம் சேமிக்கப்பட்டது. நோயாளி \"ஆம், அனுமதி\" தட்டும் வரை இது பூட்டப்பட்டிருக்கும்.",
+      emptyTitle: "மருத்துவமனை இடமாற்றக் கோரிக்கைகள் இன்னும் இல்லை",
+      emptyBody:
+        "மருத்துவர் பக்கத்தில் உடல்நல அட்டை எண்ணைத் தேடி \"பதிவுகளைக் கோரு (இடமாற்றம்)\" தட்டவும்.",
+      statusLabels: {
+        pending: "காத்திருப்பு",
+        approved: "அனுமதிக்கப்பட்டது",
+        denied: "மறுக்கப்பட்டது",
+        expired: "காலாவதியானது (7 நாட்கள்)",
+      },
+      disclaimer:
+        "UniCase இடமாற்றக் கோரிக்கைகளை ஒழுங்குபடுத்துகிறது. நோயாளி மட்டுமே அணுகலைத் திறக்க முடியும்.",
+      validationError: "முந்தைய மருத்துவமனை, மருத்துவர் மற்றும் காரணத்தை உள்ளிடவும்.",
+      loadError: "மருத்துவமனை இடமாற்றங்களை இப்போது ஏற்ற முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
+    },
+    notifications: {
+      bellLabel: "அறிவிப்புகள்",
+      pageTitle: "அறிவிப்புகள்",
+      pageSubtitle:
+        "உங்கள் பதிவுகளை யார் கேட்டார்கள், மருத்துவமனை இடமாற்றங்கள் மற்றும் குடும்ப அனுமதிகள் பற்றிய எளிய தகவல்கள்.",
+      markAllRead: "அனைத்தையும் படித்ததாகக் குறி",
+      markRead: "படித்ததாகக் குறி",
+      unreadLabel: "புதியது",
+      pendingDecisionsTitle: "உங்கள் பதில் தேவை",
+      pendingDecisionsSubtitle:
+        "நீங்கள் \"ஆம், அனுமதி\" தட்டும் வரை எதுவும் பகிரப்படாது. கோரிக்கைகள் 7 நாட்களில் காலாவதியாகும்.",
+      noPendingDecisions: "தற்போது உங்கள் பதிலுக்காக எந்த மருத்துவரும் காத்திருக்கவில்லை.",
+      transferPrompt:
+        "{toHospital} மருத்துவமனையைச் சேர்ந்த {doctor} மருத்துவமனை இடமாற்றத்திற்காக உங்கள் பதிவுகளைப் பார்க்கக் கேட்கிறார்.",
+      transferFromLine: "இங்கிருந்து மாற்றப்படுகிறது: {fromHospital} ({fromDoctor})",
+      whatTheySeeLabel: "அவர்கள் பார்ப்பவை",
+      whatTheySeeValue: "உங்கள் உடல்நல அட்டை, ஒவ்வாமை எச்சரிக்கைகள், வருகைகள், அறிக்கைகள் மற்றும் இடமாற்றச் சுருக்கம்",
+      durationQuestion: "எவ்வளவு நேரம் பார்க்க அனுமதிக்க வேண்டும்",
+      summaryReadyNote: "முந்தைய மருத்துவர் விருப்ப இடமாற்றச் சுருக்கத்தைத் தயாரித்துள்ளார் (நீங்கள் அனுமதித்தால் மட்டுமே திறக்கும்).",
+      expiresNote: "கோரிக்கை முடியும் தேதி: {date}",
+      delegateBannerTitle: "அவசர உதவியாளர் கோரிக்கை",
+      delegateBannerBody:
+        "{patient} உங்களுக்காக அவசர உதவியாளர் விருப்பத்தை இயக்கியுள்ளதால் நீங்கள் பதிலளிக்கிறீர்கள். இந்த அனுமதி தணிக்கைப் பதிவில் தெளிவாகக் குறிக்கப்படும்.",
+      recentAlertsTitle: "சமீபத்திய அறிவிப்புகள்",
+      emptyTitle: "புதிய அறிவிப்புகள் இல்லை",
+      emptyBody:
+        "மருத்துவர் அனுமதி கேட்கும்போதோ இடமாற்றம் கோரும்போதோ இங்கே தோன்றும்.",
+      openLink: "திற",
+      approvedNotice: "பகிர அனுமதித்தீர்கள். இப்போது மருத்துவர் பார்க்க முடியும்.",
+      deniedNotice: "கோரிக்கை மறுக்கப்பட்டது. எதுவும் பகிரப்படவில்லை.",
+      expiredError: "இந்தக் கோரிக்கை 7 நாட்களுக்கு மேல் ஆகி காலாவதியாகிவிட்டது.",
+    },
+    emergencyHelper: {
+      sectionTitle: "என்னால் முடியாதபோது எனக்காக யார் ஆம் சொல்லலாம்?",
+      sectionSubtitle:
+        "விருப்ப அவசர உதவியாளர் (இயல்பாக நிறுத்தப்பட்டுள்ளது). உங்களால் பதிலளிக்க முடியாத நிலையில் மருத்துவர் அல்லது இடமாற்றக் கோரிக்கைகளுக்கு உதவ நம்பகமான குடும்ப உறுப்பினரைத் தேர்ந்தெடுக்கலாம்.",
+      statusOff: "தற்போது நிறுத்தப்பட்டுள்ளது — நீங்கள் மட்டுமே அனுமதிக்க முடியும்",
+      statusOn: "தற்போது {name} க்கு இயக்கப்பட்டுள்ளது",
+      offDefaultNote:
+        "கோரிக்கை வரும்போது அவர்கள் \"ஆம், அனுமதி\" அல்லது \"இல்லை\" என்று மட்டுமே பதிலளிக்க முடியும். உங்கள் தனிப்பட்ட கோப்புகளை அவர்களால் திறக்க முடியாது; ஒவ்வொரு முடிவும் பதிவில் தெளிவாகக் குறிக்கப்படும்.",
+      emailLabel: "நம்பகமான நபரின் UniCase மின்னஞ்சல்",
+      emailPlaceholder: "family.member@example.com",
+      findPersonButton: "கணக்கைத் தேடு",
+      findingPerson: "தேடுகிறது...",
+      notFoundError:
+        "இந்த மின்னஞ்சலில் UniCase நோயாளி அல்லது குடும்பக் கணக்கு இல்லை. முதலில் இலவச கணக்கு உருவாக்கச் சொல்லவும்.",
+      foundCandidateLabel: "கணக்கு கிடைத்தது",
+      relationLabel: "உறவுமுறை",
+      relationPlaceholder: "எ.கா. மனைவி, கணவர், மகள், மகன்",
+      optInCheckbox:
+        "என்னால் முடியாதபோது மருத்துவர் அல்லது மருத்துவமனை இடமாற்றக் கோரிக்கைகளுக்குப் பதிலளிக்க இவரை என் அவசர உதவியாளராகத் தேர்ந்தெடுக்கிறேன்.",
+      enableButton: "அவசர உதவியாளரை இயக்கு",
+      enabling: "சேமிக்கப்படுகிறது...",
+      disableButton: "ஒரே தட்டில் நிறுத்து",
+      disabling: "நிறுத்தப்படுகிறது...",
+      enabledSuccess: "{name} க்கு அவசர உதவியாளர் இயக்கப்பட்டது. எப்போது வேண்டுமானாலும் நிறுத்தலாம்.",
+      disabledSuccess: "அவசர உதவியாளர் நிறுத்தப்பட்டது.",
+      activeHelperLabel: "நம்பகமான அவசர உதவியாளர்",
+      lastUpdatedLabel: "{date} அன்று இயக்கப்பட்டது",
+    },
+    prescriptions: {
+      sectionTitle: "மருந்துச் சீட்டுகள்",
+      sectionSubtitle:
+        "மருந்தகங்களுக்கான Code128 பார்கோடுடன் கூடிய மருந்துச் சீட்டை உருவாக்குங்கள். நோயாளி அல்லது மருத்துவர் எப்போது வேண்டுமானாலும் இதை நிறுத்தலாம்.",
+      createTitle: "புதிய மருந்துச் சீட்டு எழுதுக",
+      diagnosisLabel: "நோய் கண்டறிதல் / காரணம்",
+      diagnosisPlaceholder: "எ.கா. காய்ச்சல் மற்றும் தொண்டை வலி",
+      expiryLabel: "செல்லுபடியாகும் தேதி (விருப்பம்)",
+      notesLabel: "பொதுவான ஆலோசனை / குறிப்புகள்",
+      notesPlaceholder: "எ.கா. வெந்நீர் அருந்தவும்; 3 நாட்களுக்கு மேல் காய்ச்சல் இருந்தால் வரவும்",
+      medicinesHeading: "மருந்துகள்",
+      medicineNameLabel: "மருந்து",
+      medicineNamePlaceholder: "எ.கா. Paracetamol",
+      strengthLabel: "அளவு",
+      strengthPlaceholder: "எ.கா. 500 mg",
+      doseLabel: "வேளை அளவு",
+      dosePlaceholder: "எ.கா. 1 மாத்திரை",
+      frequencyLabel: "எத்தனை முறை",
+      frequencyPlaceholder: "எ.கா. தினமும் இருமுறை",
+      durationLabel: "கால அளவு",
+      durationPlaceholder: "எ.கா. 5 நாட்கள்",
+      instructionsLabel: "வழிமுறைகள்",
+      instructionsPlaceholder: "எ.கா. உணவுக்குப் பின்",
+      addRowButton: "மற்றொரு மருந்து சேர்",
+      removeRowButton: "நீக்கு",
+      issueButton: "மருந்துச் சீட்டு & பார்கோடு உருவாக்கு",
+      issuingButton: "உருவாக்கப்படுகிறது...",
+      issuedSuccess: "பாதுகாப்பான பார்கோடுடன் மருந்துச் சீட்டு உருவாக்கப்பட்டது.",
+      printButton: "மருந்துச் சீட்டை அச்சிடு",
+      openPublicLink: "பொதுப் பார்வை திற",
+      disableButton: "மருந்துச் சீட்டை நிறுத்து",
+      disablingButton: "நிறுத்தப்படுகிறது...",
+      disabledSuccess: "மருந்துச் சீட்டு நிறுத்தப்பட்டது. இனி பொது இணைப்பும் பார்கோடும் திறக்காது.",
+      statusActive: "செயலில்",
+      statusDisabled: "நிறுத்தப்பட்டது",
+      statusExpired: "காலாவதியானது",
+      regNoLabel: "பதிவு எண்",
+      issuedOnLabel: "வழங்கிய தேதி",
+      validUntilLabel: "செல்லுபடியாகும் தேதி",
+      barcodeCaption: "மருந்தகத்தில் ஸ்கேன் செய்யவும் (Code128)",
+      emptyTitle: "மருந்துச் சீட்டுகள் இன்னும் வழங்கப்படவில்லை",
+      validationError: "குறைந்தது ஒரு மருந்தின் பெயரை உள்ளிடவும்.",
+      saveError: "இப்போது மருந்துச் சீட்டை உருவாக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
+      patientListTitle: "என் டிஜிட்டல் மருந்துச் சீட்டுகள்",
+      patientListSubtitle:
+        "உங்கள் மருத்துவர் வழங்கிய மருந்துச் சீட்டுகள். அச்சிடலாம் அல்லது எப்போது வேண்டுமானாலும் பார்கோடு இணைப்பை நிறுத்தலாம்.",
+    },
+    publicRx: {
+      badge: "சரிபார்க்கப்பட்ட UniCase மருந்துச் சீட்டு",
+      patientHeading: "நோயாளி",
+      yearsOld: "{age} வயது",
+      privacyBanner:
+        "தனியுரிமை பாதுகாப்பு: முதல் பெயர், வயது, மருத்துவர் மற்றும் மருந்துகள் மட்டுமே இங்கே காட்டப்படும். அடையாள எண், முகவரி, தொலைபேசி எதுவும் காட்டப்படாது.",
+      hospitalLabel: "மருத்துவமனை / கிளினிக்",
+      doctorLabel: "வழங்கிய மருத்துவர்",
+      regNoLabel: "பதிவு எண்",
+      issuedLabel: "வழங்கிய தேதி",
+      expiresLabel: "செல்லுபடியாகும் தேதி",
+      diagnosisLabel: "நோய் கண்டறிதல்",
+      notesLabel: "வழிமுறைகள் / ஆலோசனை",
+      medicinesTitle: "பரிந்துரைக்கப்பட்ட மருந்துகள்",
+      colMedicine: "மருந்து",
+      colStrength: "அளவு",
+      colDose: "வேளை",
+      colFrequency: "முறை",
+      colDuration: "நாட்கள்",
+      colInstructions: "குறிப்பு",
+      printButton: "மருந்துச் சீட்டை அச்சிடு",
+      scanAnotherButton: "மற்றொரு மருந்துச் சீட்டை ஸ்கேன் செய்",
+      notFoundTitle: "மருந்துச் சீட்டு கிடைக்கவில்லை",
+      notFoundBody:
+        "இந்த மருந்துச் சீட்டு இணைப்பு தவறாக இருக்கலாம், காலாவதியாகியிருக்கலாம் அல்லது நோயாளி/மருத்துவரால் நிறுத்தப்பட்டிருக்கலாம்.",
+      disabledBody:
+        "இந்த மருந்துச் சீட்டு நோயாளி அல்லது மருத்துவரால் நிறுத்தப்பட்டது; இனி பார்க்க முடியாது.",
+      expiredBody:
+        "இந்த மருந்துச் சீட்டின் செல்லுபடியாகும் காலம் முடிந்துவிட்டது.",
+      rateLimitedTitle: "இந்த இணைப்பிலிருந்து அதிக சோதனைகள்",
+      rateLimitedBody:
+        "சில நிமிடங்கள் கழித்து மீண்டும் முயற்சிக்கவும்.",
+      disclaimer:
+        "மருந்து வழங்குவதற்காக பகிரப்பட்ட சீட்டை UniCase காட்டுகிறது. சந்தேகம் இருந்தால் மருத்துவர் அல்லது மருந்தாளரிடம் சரிபார்க்கவும்.",
+    },
+    pages: {
+      doctor: {
+        title: "மருத்துவர் பக்கம்",
+        description: "அட்டையைப் பகிர்ந்த நோயாளியைத் தேடுங்கள் அல்லது QR குறியீட்டை ஸ்கேன் செய்யுங்கள்.",
+        searchPlaceholder: "நோயாளி பெயர், தொலைபேசி அல்லது அட்டை எண்",
+        searchAction: "தேடு",
+        scanAction: "QR ஸ்கேன்",
+        emptyTitle: "நோயாளி யாரும் இன்னும் திறக்கப்படவில்லை",
+        emptyBody:
+          "இணைக்கப்பட்டதும் நோயாளியின் பகிரப்பட்ட பதிவைப் பார்க்க மேலே உள்ள தேடல் அல்லது QR ஸ்கேன் தட்டவும்.",
+        errorTitle: "தேடல் அடுத்த கட்டத்தில் இணையும்",
+        errorBody:
+          "அடுத்த கட்டத்தில் மருத்துவர் தேடல் செயல்படும். முகப்புக்குத் திரும்பலாம் அல்லது QR ஸ்கேன் பக்கத்தைப் பார்க்கலாம்.",
+      },
+      nurse: {
+        title: "செவிலியர் மேசை",
+        description: "நோயாளிகளைப் பதிவு செய்து காத்திருப்புப் பட்டியலை அமைதியாக நிர்வகிக்கவும்.",
+        waitingPreview: "காத்திருப்பு நிலை உதாரணம் — மருத்துவர் மீனாட்சி வரிசை",
+        emptyTitle: "நோயாளிகள் இன்னும் பதிவு செய்யப்படவில்லை",
+        emptyBody:
+          "மருத்துவமனை தரவுத்தளம் இணைக்கப்பட்டதும் நோயாளி வருகைகளும் குறிப்புகளும் இங்கே தோன்றும்.",
+        actionLabel: "QR ஸ்கேன்",
+      },
+      admin: {
+        title: "மருத்துவமனை நிர்வாகம்",
+        description: "மருத்துவர்கள், செவிலியர்கள் மற்றும் மருத்துவமனை அமைப்புகளை நிர்வகிக்கவும்.",
+        emptyTitle: "மருத்துவமனை அமைப்பு தயாராக உள்ளது",
+        emptyBody: "அடுத்த கட்டத்தில் பணியாளர் பட்டியலும் விவரங்களும் இங்கே வரும்.",
+        actionLabel: "முகப்புக்குச் செல்லவும்",
+      },
+      scan: {
+        title: "QR ஸ்கேன்",
+        description: "அனுமதி கோர நோயாளியின் உடல்நல அட்டைக்கு நேராகக் கேமராவைக் காட்டுங்கள்.",
+        emptyTitle: "கேமரா ஸ்கேனர் அடுத்து வரும்",
+        emptyBody:
+          "பகிர்வுக் கட்டத்தில் QR ஸ்கேன் நோயாளி அனுமதியுடன் இணைக்கப்படும். மருத்துவர் பக்கத்திற்குத் திரும்பலாம்.",
+        actionLabel: "மருத்துவர் பக்கத்திற்குச் செல்லவும்",
+      },
+      notFound: {
+        title: "இந்தப் பக்கத்தைக் காணவில்லை",
+        body: "இணைப்பு மாறியிருக்கலாம் அல்லது தவறாகத் தட்டச்சு செய்யப்பட்டிருக்கலாம். முகப்புப் பக்கத்திற்குத் திரும்புவோம்.",
+        actionLabel: "முகப்புக்குச் செல்லவும்",
+      },
+    },
+  },
+};
+
+export function formatStepLabel(
+  template: string,
+  current: number,
+  total: number
+): string {
+  return template
+    .replace("{current}", String(current))
+    .replace("{total}", String(total));
+}
