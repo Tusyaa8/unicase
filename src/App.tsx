@@ -15,6 +15,7 @@ import { DoctorPage } from "./pages/DoctorPage";
 import { DoctorPatientPage } from "./pages/DoctorPatientPage";
 import { DoctorTransfersPage } from "./pages/DoctorTransfersPage";
 import { NursePage } from "./pages/NursePage";
+import { NursePatientPage } from "./pages/NursePatientPage";
 import { AdminPage } from "./pages/AdminPage";
 import { AdminDoctorsPage } from "./pages/AdminDoctorsPage";
 import { StaffApplyPage } from "./pages/StaffApplyPage";
@@ -63,6 +64,10 @@ export default function App() {
                   element={<StaffApplyPage mode="doctor" />}
                 />
                 <Route path="/nurse" element={<NursePage />} />
+                <Route
+                  path="/nurse/patient/:id"
+                  element={<NursePatientPage />}
+                />
                 <Route
                   path="/nurse/apply"
                   element={<StaffApplyPage mode="nurse" />}

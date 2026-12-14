@@ -501,12 +501,51 @@ export interface TranslationDictionary {
     applyActionLink: string;
     pendingBody: string;
     limitedScopeNote: string;
+    noPrescribeRule: string;
+    workspaceBadge: string;
+    backToDesk: string;
+    searchLabel: string;
+    searchPlaceholder: string;
+    searchButton: string;
+    requestAccessTitle: string;
+    askPermissionButton: string;
+    requestSentMessage: string;
     sharedQueueTitle: string;
     sharedQueueEmptyTitle: string;
     sharedQueueEmptyBody: string;
     waitingLabel: string;
     scanQrButton: string;
     openPatientButton: string;
+    tabs: {
+      intake: string;
+      vitals: string;
+    };
+    intakeSection: {
+      title: string;
+      subtitle: string;
+      cardSummaryTitle: string;
+      allergyAlertsTitle: string;
+      latestVitalsTitle: string;
+      noVitalsYet: string;
+      recordVitalsNow: string;
+      checklistTitle: string;
+      checklistSubtitle: string;
+      readinessNote: string;
+      checklistItems: {
+        complaint: string;
+        treatments: string;
+        surgeries: string;
+        allergies: string;
+        accidents: string;
+        communicable: string;
+        medicines: string;
+      };
+    };
+    vitalsSection: {
+      title: string;
+      subtitle: string;
+      historyTitle: string;
+    };
   };
   admin: {
     title: string;
@@ -1526,7 +1565,7 @@ export const translations: Record<Language, TranslationDictionary> = {
     },
     nurse: {
       title: "Nurse Desk",
-      subtitle: "Scan a patient's Health Card to request intake and vitals sharing.",
+      subtitle: "Guided intake and vitals only, for patients who granted access.",
       notNurseTitle: "Nurse Desk",
       notNurseBody:
         "This desk is for verified clinic nurses approved by a hospital administrator.",
@@ -1534,14 +1573,59 @@ export const translations: Record<Language, TranslationDictionary> = {
       pendingBody:
         "We are checking your credentials. You'll get an email when you're approved.",
       limitedScopeNote:
-        "Nurse access is always limited to intake card details, allergy warnings, and vitals.",
-      sharedQueueTitle: "Checked-in & shared patients",
+        "Nurse access is strictly limited to guided intake, allergy warnings, and vitals for patients who granted access.",
+      noPrescribeRule:
+        "Nurses cannot prescribe medicines, issue prescriptions, or write doctor diagnosis notes.",
+      workspaceBadge: "Guided intake & vitals only · Nurses cannot prescribe",
+      backToDesk: "Back to Nurse Desk",
+      searchLabel: "Look up patient by Health Card number",
+      searchPlaceholder: "UCN-XXXX-XXXX-C",
+      searchButton: "Find card",
+      requestAccessTitle: "Valid Health Card found — request intake & vitals",
+      askPermissionButton: "Request intake & vitals access",
+      requestSentMessage:
+        "Intake & vitals request sent. Ask the patient to tap \"Yes, allow\" under Share.",
+      sharedQueueTitle: "Patients who granted access",
       sharedQueueEmptyTitle: "No shared patients right now",
       sharedQueueEmptyBody:
-        "Tap Scan QR when a patient arrives so they can tap \"Yes, allow\" for intake & vitals.",
-      waitingLabel: "Clinic check-in (intake & vitals)",
+        "Tap Scan QR or look up a Health Card number when a patient arrives so they can tap \"Yes, allow\" for intake & vitals.",
+      waitingLabel: "Active intake & vitals grant",
       scanQrButton: "Scan QR",
-      openPatientButton: "View card & vitals",
+      openPatientButton: "Open intake & vitals",
+      tabs: {
+        intake: "Guided Intake",
+        vitals: "Vitals",
+      },
+      intakeSection: {
+        title: "Guided Intake Check-In",
+        subtitle:
+          "Verify patient identity, review allergy warnings, and check intake readiness before consultation.",
+        cardSummaryTitle: "Patient Health Card Details",
+        allergyAlertsTitle: "Allergy Safety Warnings",
+        latestVitalsTitle: "Latest Vitals Snapshot",
+        noVitalsYet: "No vitals recorded yet for this patient.",
+        recordVitalsNow: "Record vitals now",
+        checklistTitle: "Check-In Intake Areas",
+        checklistSubtitle:
+          "Review allergies and capture vitals below. Doctors handle clinical diagnosis and prescribing.",
+        readinessNote:
+          "Structured pre-filled patient intake forms integrate directly with this nurse check-in desk.",
+        checklistItems: {
+          complaint: "Main complaint & reason for today's visit",
+          treatments: "Past treatments & procedures",
+          surgeries: "Surgeries",
+          allergies: "Allergies & reactions",
+          accidents: "Accidents in the past year",
+          communicable: "Communicable diseases",
+          medicines: "Current medicines",
+        },
+      },
+      vitalsSection: {
+        title: "Vitals Recording & Trends",
+        subtitle:
+          "Record blood pressure, pulse, temperature, and weight for patients who granted access.",
+        historyTitle: "Recorded Vitals History",
+      },
     },
     admin: {
       title: "Hospital & Verification Admin",
@@ -2607,7 +2691,7 @@ export const translations: Record<Language, TranslationDictionary> = {
     },
     nurse: {
       title: "செவிலியர் மேசை",
-      subtitle: "நோயாளியின் அட்டையை ஸ்கேன் செய்து வருகை & உயிர் அளவீடு பகிர்வைக் கோருங்கள்.",
+      subtitle: "அனுமதி அளித்த நோயாளிகளுக்கான வழிகாட்டப்பட்ட வருகை மற்றும் உயிர் அளவீடுகள் மட்டுமே.",
       notNurseTitle: "செவிலியர் மேசை",
       notNurseBody:
         "இந்தப் பக்கம் மருத்துவமனை நிர்வாகி ஒப்புதல் அளித்த செவிலியர்களுக்கானது.",
@@ -2615,14 +2699,59 @@ export const translations: Record<Language, TranslationDictionary> = {
       pendingBody:
         "உங்கள் சான்றிதழ்களைச் சரிபார்க்கிறோம். ஒப்புதல் கிடைத்ததும் மின்னஞ்சல் வரும்.",
       limitedScopeNote:
-        "செவிலியர் அணுகல் வருகை அட்டை, ஒவ்வாமை மற்றும் உயிர் அளவீடுகளுக்கு மட்டுமே.",
-      sharedQueueTitle: "பகிரப்பட்ட நோயாளிகள்",
+        "செவிலியர் அணுகல் அனுமதி பெற்ற நோயாளிகளின் வருகை விவரம், ஒவ்வாமை எச்சரிக்கை மற்றும் உயிர் அளவீடுகளுக்கு மட்டுமே.",
+      noPrescribeRule:
+        "செவிலியர்கள் மருந்துகளைப் பரிந்துரைக்கவோ மருந்துச் சீட்டு வழங்கவோ முடியாது.",
+      workspaceBadge: "வழிகாட்டப்பட்ட வருகை & உயிர் அளவீடுகள் மட்டும் · மருந்துப் பரிந்துரை இல்லை",
+      backToDesk: "செவிலியர் மேசைக்குத் திரும்பு",
+      searchLabel: "உடல்நல அட்டை எண்ணால் நோயாளியைத் தேடுங்கள்",
+      searchPlaceholder: "UCN-XXXX-XXXX-C",
+      searchButton: "அட்டை தேடு",
+      requestAccessTitle: "சரியான அட்டை கிடைத்தது — வருகை & உயிர் அளவீடு அனுமதி கோருங்கள்",
+      askPermissionButton: "வருகை & உயிர் அளவீடு அனுமதி கோரு",
+      requestSentMessage:
+        "வருகை & உயிர் அளவீடு கோரிக்கை அனுப்பப்பட்டது. நோயாளி பகிர் பக்கத்தில் \"ஆம், அனுமதி\" தட்டச் சொல்லவும்.",
+      sharedQueueTitle: "அனுமதி அளித்த நோயாளிகள்",
       sharedQueueEmptyTitle: "பகிரப்பட்ட நோயாளிகள் யாரும் இல்லை",
       sharedQueueEmptyBody:
-        "நோயாளி வரும்போது QR ஸ்கேன் தட்டி அவர்களிடம் \"ஆம், அனுமதி\" பெறவும்.",
-      waitingLabel: "மருத்துவமனை வருகை & உயிர் அளவீடுகள்",
+        "நோயாளி வரும்போது QR ஸ்கேன் அல்லது அட்டை எண் மூலம் \"ஆம், அனுமதி\" பெறவும்.",
+      waitingLabel: "செயலில் உள்ள வருகை & உயிர் அளவீடு அனுமதி",
       scanQrButton: "QR ஸ்கேன்",
-      openPatientButton: "அட்டை & அளவீடுகளைப் பார்",
+      openPatientButton: "வருகை & அளவீடுகளைத் திற",
+      tabs: {
+        intake: "வழிகாட்டப்பட்ட வருகை",
+        vitals: "உயிர் அளவீடுகள்",
+      },
+      intakeSection: {
+        title: "வழிகாட்டப்பட்ட வருகை சரிபார்ப்பு",
+        subtitle:
+          "மருத்துவர் சந்திப்பதற்கு முன் நோயாளி அட்டை விவரங்கள் மற்றும் ஒவ்வாமை எச்சரிக்கைகளைச் சரிபார்க்கவும்.",
+        cardSummaryTitle: "நோயாளி அட்டை விவரங்கள்",
+        allergyAlertsTitle: "ஒவ்வாமை பாதுகாப்பு எச்சரிக்கைகள்",
+        latestVitalsTitle: "சமீபத்திய உயிர் அளவீடுகள்",
+        noVitalsYet: "இந்த நோயாளிக்கு உயிர் அளவீடுகள் இன்னும் பதிவு செய்யப்படவில்லை.",
+        recordVitalsNow: "இப்போது உயிர் அளவீடு பதிவு செய்",
+        checklistTitle: "வருகை முன் சரிபார்ப்புப் பகுதிகள்",
+        checklistSubtitle:
+          "கீழே ஒவ்வாமையைச் சரிபார்த்து உயிர் அளவீடுகளைப் பதிவு செய்யவும். மருந்துப் பரிந்துரையை மருத்துவர் செய்வார்.",
+        readinessNote:
+          "நோயாளிகள் முன்பே நிரப்பும் வழிகாட்டப்பட்ட வருகைப் படிவம் இந்தச் செவிலியர் சரிபார்ப்பு மேசையுடன் இணையும்.",
+        checklistItems: {
+          complaint: "இன்றைய முக்கியப் புகார் & வருகை காரணம்",
+          treatments: "முந்தைய சிகிச்சைகள்",
+          surgeries: "அறுவை சிகிச்சைகள்",
+          allergies: "ஒவ்வாமைகள் & எதிர்வினைகள்",
+          accidents: "கடந்த ஆண்டில் ஏற்பட்ட விபத்துகள்",
+          communicable: "தொற்று நோய்கள்",
+          medicines: "தற்போது எடுக்கும் மருந்துகள்",
+        },
+      },
+      vitalsSection: {
+        title: "உயிர் அளவீடு பதிவு & போக்கு",
+        subtitle:
+          "அனுமதி அளித்த நோயாளிகளுக்கு இரத்த அழுத்தம், நாடித் துடிப்பு, வெப்பநிலை மற்றும் எடையைப் பதிவு செய்யவும்.",
+        historyTitle: "பதிவு செய்யப்பட்ட உயிர் அளவீடுகள்",
+      },
     },
     admin: {
       title: "மருத்துவமனை & சரிபார்ப்பு நிர்வாகம்",

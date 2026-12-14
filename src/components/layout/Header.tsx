@@ -254,6 +254,9 @@ export function Header() {
     ) {
       return true;
     }
+    if (to === "/nurse" && pathname.startsWith("/nurse")) {
+      return true;
+    }
     return currentFull === to;
   };
 

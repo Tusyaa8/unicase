@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
   CheckCircle2,
@@ -344,6 +344,10 @@ export function DoctorPatientPage() {
         />
       </div>
     );
+  }
+
+  if (nurseRow && !doctorRow) {
+    return <Navigate to={`/nurse/patient/${id}`} replace />;
   }
 
   return (
