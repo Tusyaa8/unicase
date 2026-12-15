@@ -10,6 +10,7 @@ import {
   X,
   XCircle,
 } from "lucide-react";
+import { MfaGate } from "@/src/components/security/MfaGate";
 import { BigButton } from "@/src/components/ui/big-button";
 import { Card, CardContent } from "@/src/components/ui/card";
 import { PageContainer } from "@/src/components/ui/page-container";
@@ -263,7 +264,8 @@ export function AdminDoctorsPage() {
   const reviewedDoctors = doctors.filter((d) => d.status !== "pending");
 
   return (
-    <PageContainer className="space-y-8">
+    <MfaGate>
+      <PageContainer className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-4 min-w-0">
         <div className="min-w-0 flex-1 space-y-1">
           <h1 className="text-[1.6rem] sm:text-[1.8rem] font-bold text-[#0B2E22] break-words">
@@ -271,12 +273,20 @@ export function AdminDoctorsPage() {
           </h1>
           <p className="text-[1rem] text-[#1B4838] break-words">{t.admin.subtitle}</p>
         </div>
-        <BigButton asChild variant="outline">
-          <Link to="/admin">
-            <ArrowLeft aria-hidden="true" />
-            <span>{t.admin.title}</span>
-          </Link>
-        </BigButton>
+        <div className="flex flex-wrap gap-3">
+          <BigButton asChild variant="outline">
+            <Link to="/admin/hospital-applications">
+              <ArrowLeft aria-hidden="true" />
+              <span>{t.nav.hospitalApplications}</span>
+            </Link>
+          </BigButton>
+          <BigButton asChild variant="outline">
+            <Link to="/admin">
+              <ArrowLeft aria-hidden="true" />
+              <span>{t.admin.title}</span>
+            </Link>
+          </BigButton>
+        </div>
       </div>
 
       {errorMsg && <KindError title={t.common.needHelp} description={errorMsg} />}
@@ -560,6 +570,7 @@ export function AdminDoctorsPage() {
           </div>
         </div>
       )}
-    </PageContainer>
+      </PageContainer>
+    </MfaGate>
   );
 }

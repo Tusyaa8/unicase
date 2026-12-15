@@ -277,7 +277,7 @@ export function Header() {
             icon: <ShieldCheck className="size-4 shrink-0" aria-hidden="true" />,
           },
           {
-            to: "/admin/hospitals",
+            to: "/admin/hospital-applications",
             label: t.nav.hospitalApplications,
             icon: <ClipboardCheck className="size-4 shrink-0" aria-hidden="true" />,
           },
@@ -329,24 +329,81 @@ export function Header() {
     if (to === "/nurse") {
       return pathname === "/nurse" || pathname.startsWith("/nurse/patient/");
     }
+    if (to === "/admin/hospital-applications") {
+      return (
+        pathname === "/admin/hospital-applications" ||
+        pathname === "/admin/hospitals"
+      );
+    }
     return currentFull === to || pathname === to;
   };
 
   return (
-    <header className="no-print sticky top-0 z-40 w-full bg-[#17724B] text-white border-b-2 border-[#0B2E22]/25 pt-[env(safe-area-inset-top)]">
-      {/* Reading comfort bar: A- A A+, Language */}
-      <div
-        role="region"
-        aria-label={t.accessibility.toolbarLabel}
-        className="border-b border-white/20 bg-[#11593A]"
-      >
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 sm:px-6 lg:px-8 py-2">
-          <div className="flex flex-wrap items-center gap-2 min-w-0">
-            {/* A- A A+ text-size control */}
+    <header className="no-print sticky top-0 z-40 w-full bg-[#17724B] text-white border-b border-[#0B2E22]/25 pt-[env(safe-area-inset-top)]">
+      {/* Main unified header bar */}
+      <div className="mx-auto flex w-full max-w-[1440px] flex-wrap xl:flex-nowrap items-center justify-between gap-3 px-4 sm:px-6 lg:px-8 py-2.5 min-w-0">
+        {/* Left zone: UniCase home button + primary navigation */}
+        <div className="flex items-center gap-5 xl:gap-7 min-w-0">
+          <Link
+            to="/"
+            onClick={() => setMobileMenuOpen(false)}
+            className="flex items-center gap-2 shrink-0 rounded-xl px-1.5 py-1 font-medium text-white hover:bg-white/10 focus-visible:ring-white transition-colors"
+          >
+            <UniCaseBrandMark />
+            <span className="font-[var(--font-display)] text-[1.15rem] font-semibold tracking-tight">
+              {t.brand.name}
+            </span>
+          </Link>
+
+          <nav
+            aria-label="Primary navigation"
+            className="hidden lg:flex items-center gap-4 xl:gap-5 min-w-0"
+          >
+            {navItems.map((item) => {
+              const active = isActiveItem(item.to);
+              return (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "inline-flex items-center gap-1.5 py-2 text-[0.9rem] xl:text-[0.95rem] font-medium text-white whitespace-nowrap shrink-0 transition-opacity underline-offset-8",
+                    active
+                      ? "underline decoration-2 decoration-white"
+                      : "opacity-90 hover:opacity-100 hover:underline decoration-white/80"
+                  )}
+                >
+                  {item.icon}
+                  <span>{item.label}</span>
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+
+        {/* Mobile Menu button (top-right on phones/tablets) */}
+        <button
+          type="button"
+          onClick={() => setMobileMenuOpen(true)}
+          aria-expanded={mobileMenuOpen}
+          aria-label={t.nav.openMenu}
+          className="lg:hidden inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-white bg-white px-4 py-1.5 text-[0.9rem] font-medium text-[#0B2E22] hover:bg-[#E3F2EA] cursor-pointer shrink-0"
+        >
+          <Menu className="size-5 shrink-0" aria-hidden="true" />
+          <span>{t.nav.menuShort}</span>
+        </button>
+
+        {/* Right zone: Text-size, Language switch, and signed-in Account menu */}
+        <div className="flex w-full lg:w-auto items-center justify-between lg:justify-end gap-2.5 pt-2 lg:pt-0 border-t border-white/15 lg:border-t-0 shrink-0 min-w-0">
+          <div
+            role="region"
+            aria-label={t.accessibility.toolbarLabel}
+            className="flex w-full lg:w-auto flex-wrap items-center justify-between lg:justify-end gap-2 min-w-0"
+          >
             <div
               role="group"
               aria-label={t.accessibility.textSizeLabel}
-              className="inline-flex items-center rounded-xl bg-[#0B2E22]/45 p-1"
+              className="inline-flex items-center rounded-xl bg-[#0B2E22]/35 p-0.5 shrink-0"
             >
               <button
                 type="button"
@@ -354,7 +411,7 @@ export function Header() {
                 aria-pressed={textSize === "sm"}
                 aria-label={t.accessibility.decreaseText}
                 className={cn(
-                  "min-h-[40px] min-w-[44px] rounded-lg px-2.5 py-1 text-[0.8rem] font-medium transition-colors cursor-pointer",
+                  "min-h-[36px] min-w-[36px] rounded-lg px-2 py-1 text-[0.8rem] font-medium transition-colors cursor-pointer",
                   textSize === "sm"
                     ? "bg-white text-[#0B2E22]"
                     : "text-white hover:bg-white/15"
@@ -368,7 +425,7 @@ export function Header() {
                 aria-pressed={textSize === "md"}
                 aria-label={t.accessibility.normalText}
                 className={cn(
-                  "min-h-[40px] min-w-[44px] rounded-lg px-2.5 py-1 text-[0.85rem] font-medium transition-colors cursor-pointer",
+                  "min-h-[36px] min-w-[36px] rounded-lg px-2 py-1 text-[0.85rem] font-medium transition-colors cursor-pointer",
                   textSize === "md"
                     ? "bg-white text-[#0B2E22]"
                     : "text-white hover:bg-white/15"
@@ -382,7 +439,7 @@ export function Header() {
                 aria-pressed={textSize === "lg"}
                 aria-label={t.accessibility.increaseText}
                 className={cn(
-                  "min-h-[40px] min-w-[44px] rounded-lg px-2.5 py-1 text-[0.95rem] font-medium transition-colors cursor-pointer",
+                  "min-h-[36px] min-w-[36px] rounded-lg px-2 py-1 text-[0.95rem] font-medium transition-colors cursor-pointer",
                   textSize === "lg"
                     ? "bg-white text-[#0B2E22]"
                     : "text-white hover:bg-white/15"
@@ -391,102 +448,49 @@ export function Header() {
                 A+
               </button>
             </div>
-          </div>
 
-          {/* Language switch */}
-          <div
-            role="group"
-            aria-label={t.languageSwitch.label}
-            className="inline-flex items-center rounded-xl bg-[#0B2E22]/45 p-1"
-          >
-            <button
-              type="button"
-              onClick={() => setLanguage("en")}
-              aria-pressed={language === "en"}
-              className={cn(
-                "min-h-[40px] rounded-lg px-3 py-1 text-[0.8rem] font-medium transition-colors cursor-pointer",
-                language === "en"
-                  ? "bg-white text-[#0B2E22]"
-                  : "text-white hover:bg-white/15"
-              )}
+            <div
+              role="group"
+              aria-label={t.languageSwitch.label}
+              className="inline-flex items-center rounded-xl bg-[#0B2E22]/35 p-0.5 shrink-0"
             >
-              {t.languageSwitch.english}
-            </button>
-            <button
-              type="button"
-              onClick={() => setLanguage("ta")}
-              aria-pressed={language === "ta"}
-              className={cn(
-                "min-h-[40px] rounded-lg px-3 py-1 text-[0.8rem] font-medium transition-colors cursor-pointer",
-                language === "ta"
-                  ? "bg-white text-[#0B2E22]"
-                  : "text-white hover:bg-white/15"
-              )}
-            >
-              {t.languageSwitch.tamil}
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Main header bar */}
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 sm:px-6 lg:px-8 py-2.5 min-w-0">
-        {/* Brand mark */}
-        <Link
-          to="/"
-          onClick={() => setMobileMenuOpen(false)}
-          className="flex items-center gap-2.5 shrink-0 rounded-xl px-1 py-1 font-medium text-white hover:opacity-95 focus-visible:ring-white"
-        >
-          <UniCaseBrandMark />
-          <span className="font-[var(--font-display)] text-[1.1rem] font-medium tracking-tight">
-            {t.brand.name}
-          </span>
-        </Link>
-
-        {/* Desktop navigation links */}
-        <nav
-          aria-label="Primary navigation"
-          className="hidden md:flex flex-wrap items-center gap-4 min-w-0"
-        >
-          {navItems.map((item) => {
-            const active = isActiveItem(item.to);
-            return (
-              <Link
-                key={item.to}
-                to={item.to}
-                aria-current={active ? "page" : undefined}
+              <button
+                type="button"
+                onClick={() => setLanguage("en")}
+                aria-pressed={language === "en"}
                 className={cn(
-                  "inline-flex items-center gap-1.5 py-2 text-[0.9rem] font-medium text-white transition-opacity underline-offset-8",
-                  active
-                    ? "underline decoration-2 decoration-white"
-                    : "opacity-95 hover:opacity-100 hover:underline decoration-white/80"
+                  "min-h-[36px] rounded-lg px-2.5 py-1 text-[0.8rem] font-medium whitespace-nowrap transition-colors cursor-pointer",
+                  language === "en"
+                    ? "bg-white text-[#0B2E22]"
+                    : "text-white hover:bg-white/15"
                 )}
               >
-                {item.icon}
-                <span>{item.label}</span>
-              </Link>
-            );
-          })}
-        </nav>
+                {t.languageSwitch.english}
+              </button>
+              <button
+                type="button"
+                onClick={() => setLanguage("ta")}
+                aria-pressed={language === "ta"}
+                className={cn(
+                  "min-h-[36px] rounded-lg px-2.5 py-1 text-[0.8rem] font-medium whitespace-nowrap transition-colors cursor-pointer",
+                  language === "ta"
+                    ? "bg-white text-[#0B2E22]"
+                    : "text-white hover:bg-white/15"
+                )}
+              >
+                {t.languageSwitch.tamil}
+              </button>
+            </div>
+          </div>
 
-        {/* Right zone: Sign in (logged out desktop), Account menu (logged in desktop), ONE Menu button (phones) */}
-        <div className="flex items-center gap-2 shrink-0">
-          {!user ? (
-            <Link
-              to="/login"
-              className="hidden md:inline-flex min-h-[48px] items-center gap-2 rounded-xl border-2 border-white bg-white px-4 py-2 text-[0.9rem] font-medium text-[#0B2E22] hover:bg-[#E3F2EA]"
-            >
-              <LogIn className="size-4 shrink-0" aria-hidden="true" />
-              <span>{t.nav.signIn}</span>
-            </Link>
-          ) : (
-            <div ref={accountMenuRef} className="hidden md:block relative">
+          {user && (
+            <div ref={accountMenuRef} className="hidden lg:block relative shrink-0">
               <button
                 type="button"
                 onClick={() => setAccountMenuOpen((prev) => !prev)}
                 aria-expanded={accountMenuOpen}
                 aria-haspopup="menu"
-                className="inline-flex min-h-[48px] max-w-[220px] items-center gap-2 rounded-xl border-2 border-white bg-white px-3.5 py-2 text-[0.85rem] font-medium text-[#0B2E22] hover:bg-[#E3F2EA] cursor-pointer"
+                className="inline-flex min-h-[40px] max-w-[190px] items-center gap-2 rounded-xl border border-white bg-white px-3.5 py-1.5 text-[0.85rem] font-medium text-[#0B2E22] hover:bg-[#E3F2EA] cursor-pointer"
               >
                 <UserRound className="size-4 shrink-0" aria-hidden="true" />
                 <span className="truncate">{displayName}</span>
@@ -555,18 +559,6 @@ export function Header() {
               )}
             </div>
           )}
-
-          {/* On phones show ONE button labelled "Menu" */}
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen(true)}
-            aria-expanded={mobileMenuOpen}
-            aria-label={t.nav.openMenu}
-            className="md:hidden inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border-2 border-white bg-white px-4 py-2 text-[0.9rem] font-medium text-[#0B2E22] hover:bg-[#E3F2EA] cursor-pointer"
-          >
-            <Menu className="size-5 shrink-0" aria-hidden="true" />
-            <span>{t.nav.menuShort}</span>
-          </button>
         </div>
       </div>
 
@@ -576,7 +568,7 @@ export function Header() {
           role="dialog"
           aria-modal="true"
           aria-label="Mobile navigation"
-          className="md:hidden fixed inset-0 z-50 flex flex-col bg-white text-[#0B2E22] overflow-y-auto pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
+          className="lg:hidden fixed inset-0 z-50 flex flex-col bg-white text-[#0B2E22] overflow-y-auto pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
         >
           <div className="flex items-center justify-between gap-3 border-b-2 border-[#76B292] bg-[#17724B] px-4 py-3 text-white">
             <Link

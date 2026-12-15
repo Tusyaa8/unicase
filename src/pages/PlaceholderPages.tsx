@@ -4,7 +4,6 @@ import {
   ArrowRightLeft,
   Building2,
   CheckCircle2,
-  ClipboardCheck,
   ClipboardList,
   ClipboardPlus,
   CreditCard,
@@ -94,24 +93,6 @@ export function NotFoundPage() {
       primaryLabel={t.pages.notFound.actionLabel}
       primaryTo="/"
       primaryIcon={<ArrowLeft aria-hidden="true" />}
-    />
-  );
-}
-
-export function HospitalRegisterPage() {
-  const { t } = useTranslation();
-
-  return (
-    <SimpleActionPage
-      icon={<Building2 className="size-8 text-[#17724B]" aria-hidden="true" />}
-      title={t.pages.hospitalRegister.title}
-      description={t.pages.hospitalRegister.body}
-      primaryLabel={t.pages.hospitalRegister.primaryCta}
-      primaryTo="/login"
-      primaryIcon={<LogIn aria-hidden="true" />}
-      secondaryLabel={t.pages.hospitalRegister.secondaryCta}
-      secondaryTo="/for-hospitals"
-      secondaryIcon={<ArrowLeft aria-hidden="true" />}
     />
   );
 }
@@ -468,20 +449,6 @@ export function AdminHospitalDetailsPage() {
       primaryLabel={t.pages.adminHospital.primaryCta}
       primaryTo="/admin"
       primaryIcon={<LayoutDashboard aria-hidden="true" />}
-    />
-  );
-}
-
-export function SuperAdminHospitalsPage() {
-  const { t } = useTranslation();
-  return (
-    <SimpleActionPage
-      icon={<ClipboardCheck className="size-8 text-[#17724B]" aria-hidden="true" />}
-      title={t.pages.superAdminHospitals.title}
-      description={t.pages.superAdminHospitals.body}
-      primaryLabel={t.pages.superAdminHospitals.primaryCta}
-      primaryTo="/admin/doctors"
-      primaryIcon={<ShieldCheck aria-hidden="true" />}
     />
   );
 }

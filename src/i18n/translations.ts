@@ -1139,9 +1139,52 @@ export interface TranslationDictionary {
     };
     hospitalRegister: {
       title: string;
+      subtitle: string;
       body: string;
       primaryCta: string;
       secondaryCta: string;
+      signInPrompt: string;
+      pendingBanner: string;
+      approvedTitle: string;
+      approvedBody: string;
+      openAdminCta: string;
+      rejectedTitle: string;
+      rejectedReasonLabel: string;
+      reapplyHint: string;
+      step1Title: string;
+      step2Title: string;
+      step3Title: string;
+      hospitalChoiceLabel: string;
+      hospitalChoicePlaceholder: string;
+      notListedOption: string;
+      newHospitalNameLabel: string;
+      newHospitalNamePlaceholder: string;
+      cityLabel: string;
+      cityPlaceholder: string;
+      registrationNoLabel: string;
+      registrationNoPlaceholder: string;
+      contactPersonLabel: string;
+      contactPersonPlaceholder: string;
+      contactPhoneLabel: string;
+      contactPhonePlaceholder: string;
+      contactEmailLabel: string;
+      contactEmailPlaceholder: string;
+      documentLabel: string;
+      documentHint: string;
+      documentSelected: string;
+      submitButton: string;
+      submittingButton: string;
+      errors: {
+        chooseHospital: string;
+        newHospitalRequired: string;
+        cityRequired: string;
+        regNoRequired: string;
+        contactPersonRequired: string;
+        contactPhoneRequired: string;
+        contactEmailRequired: string;
+        documentRequired: string;
+        submitFailed: string;
+      };
     };
     privacy: {
       title: string;
@@ -1210,8 +1253,34 @@ export interface TranslationDictionary {
     };
     superAdminHospitals: {
       title: string;
+      subtitle: string;
       body: string;
       primaryCta: string;
+      pendingTitle: string;
+      pendingEmpty: string;
+      reviewedTitle: string;
+      reviewedEmpty: string;
+      listedHospitalBadge: string;
+      newHospitalBadge: string;
+      regNoLabel: string;
+      cityLabel: string;
+      contactPersonLabel: string;
+      contactPhoneLabel: string;
+      contactEmailLabel: string;
+      viewDocumentButton: string;
+      approveButton: string;
+      rejectButton: string;
+      confirmRejectButton: string;
+      rejectReasonLabel: string;
+      rejectReasonPlaceholder: string;
+      rejectReasonRequired: string;
+      statusPending: string;
+      statusApproved: string;
+      statusRejected: string;
+      approvedToast: string;
+      rejectedToast: string;
+      confirmRejectTitle: string;
+      confirmRejectBody: string;
     };
   };
 }
@@ -1489,10 +1558,10 @@ export const translations: Record<Language, TranslationDictionary> = {
       searchLabel: "Search hospital, area, or doctor",
       searchPlaceholder: "Type hospital name, area, doctor, or specialty",
       clearSearch: "Clear search",
-      coimbatoreHeading: "Hospitals in Coimbatore",
+      coimbatoreHeading: "Hospitals in & around Coimbatore",
       allCitiesHeading: "All active hospitals",
       showOtherCities: "Show other cities",
-      showCoimbatoreOnly: "Show Coimbatore only",
+      showCoimbatoreOnly: "Show Coimbatore & nearby",
       doctorsAtHospitalTitle: "Doctors at this hospital",
       noHospitalsFound: "No matching active hospitals found. Try clearing the search or checking other cities.",
       noDoctorsAtHospital: "No verified doctors are listed for this hospital yet.",
@@ -2527,9 +2596,52 @@ export const translations: Record<Language, TranslationDictionary> = {
       },
       hospitalRegister: {
         title: "Register your hospital",
-        body: "Hospital registration is coming soon. You can still sign in if your hospital account is already set up.",
+        subtitle: "Apply for a Hospital Admin account in 3 simple steps.",
+        body: "Sign in first to link your hospital and upload its registration document.",
         primaryCta: "Sign in",
         secondaryCta: "Back to Hospital page",
+        signInPrompt: "Sign in with your account first. Your role stays as it is until an administrator approves your hospital.",
+        pendingBanner: "We are checking your hospital. You will see the result here when you sign in.",
+        approvedTitle: "Your hospital account is approved",
+        approvedBody: "You can now open your Hospital Admin workspace after completing two-step verification.",
+        openAdminCta: "Open Hospital Admin",
+        rejectedTitle: "Your hospital application was not approved",
+        rejectedReasonLabel: "Reason",
+        reapplyHint: "You can update the details below and submit a new application.",
+        step1Title: "Choose your hospital",
+        step2Title: "Contact person and official details",
+        step3Title: "Upload hospital registration document",
+        hospitalChoiceLabel: "Select your hospital",
+        hospitalChoicePlaceholder: "Choose a hospital from the list",
+        notListedOption: "My hospital is not listed",
+        newHospitalNameLabel: "Hospital name",
+        newHospitalNamePlaceholder: "Enter the full hospital name",
+        cityLabel: "City or town",
+        cityPlaceholder: "e.g. Coimbatore, Pollachi, Tiruppur",
+        registrationNoLabel: "Hospital registration number",
+        registrationNoPlaceholder: "Official clinic or hospital registration number",
+        contactPersonLabel: "Contact person name",
+        contactPersonPlaceholder: "Full name of the hospital coordinator",
+        contactPhoneLabel: "Contact phone number",
+        contactPhonePlaceholder: "+91 98765 43210",
+        contactEmailLabel: "Official hospital email",
+        contactEmailPlaceholder: "admin@hospital.org",
+        documentLabel: "Hospital registration certificate (PDF, JPG, PNG)",
+        documentHint: "Upload a clear scan or photo of the hospital registration certificate (max 20 MB).",
+        documentSelected: "Selected file",
+        submitButton: "Submit hospital application",
+        submittingButton: "Submitting...",
+        errors: {
+          chooseHospital: "Please choose your hospital or select 'My hospital is not listed'.",
+          newHospitalRequired: "Please enter your hospital name.",
+          cityRequired: "Please enter the hospital city or town.",
+          regNoRequired: "Please enter the hospital registration number.",
+          contactPersonRequired: "Please enter the contact person's name.",
+          contactPhoneRequired: "Please enter a valid contact phone number.",
+          contactEmailRequired: "Please enter a valid official email address.",
+          documentRequired: "Please upload the hospital registration document.",
+          submitFailed: "Could not submit your hospital application. Please check the details and try again.",
+        },
       },
       privacy: {
         title: "Privacy and consent",
@@ -2607,8 +2719,34 @@ export const translations: Record<Language, TranslationDictionary> = {
       },
       superAdminHospitals: {
         title: "Hospital applications",
+        subtitle: "Review hospital registration requests and decide who becomes a Hospital Admin.",
         body: "Review pending hospital applications alongside doctor verification checks.",
         primaryCta: "Open Doctor checks",
+        pendingTitle: "Pending hospital applications",
+        pendingEmpty: "No pending hospital applications right now.",
+        reviewedTitle: "Reviewed hospital applications",
+        reviewedEmpty: "No reviewed hospital applications yet.",
+        listedHospitalBadge: "Listed hospital",
+        newHospitalBadge: "New hospital",
+        regNoLabel: "Registration No.",
+        cityLabel: "City / Town",
+        contactPersonLabel: "Contact person",
+        contactPhoneLabel: "Phone",
+        contactEmailLabel: "Official email",
+        viewDocumentButton: "View registration document",
+        approveButton: "Approve",
+        rejectButton: "Reject",
+        confirmRejectButton: "Confirm reject",
+        rejectReasonLabel: "Reason for rejection (required)",
+        rejectReasonPlaceholder: "Explain clearly what is missing or invalid",
+        rejectReasonRequired: "Please enter a clear rejection reason before rejecting.",
+        statusPending: "Pending",
+        statusApproved: "Approved",
+        statusRejected: "Rejected",
+        approvedToast: "Hospital approved and Hospital Admin role granted.",
+        rejectedToast: "Hospital application rejected.",
+        confirmRejectTitle: "Reject this hospital application?",
+        confirmRejectBody: "Are you sure you want to reject the application for {name}? The applicant's role will not change.",
       },
     },
   },
@@ -2885,10 +3023,10 @@ export const translations: Record<Language, TranslationDictionary> = {
       searchLabel: "மருத்துவமனை, பகுதி அல்லது மருத்துவரைத் தேடுங்கள்",
       searchPlaceholder: "மருத்துவமனை, பகுதி, மருத்துவர் அல்லது பிரிவு பெயரைத் தட்டச்சு செய்யவும்",
       clearSearch: "தேடலை அழி",
-      coimbatoreHeading: "கோயம்புத்தூரில் உள்ள மருத்துவமனைகள்",
+      coimbatoreHeading: "கோயம்புத்தூர் மற்றும் சுற்றுவட்டார மருத்துவமனைகள்",
       allCitiesHeading: "செயலில் உள்ள அனைத்து மருத்துவமனைகள்",
       showOtherCities: "மற்ற நகரங்களைக் காட்டு",
-      showCoimbatoreOnly: "கோயம்புத்தூர் மட்டும் காட்டு",
+      showCoimbatoreOnly: "கோயம்புத்தூர் & அருகிலுள்ளவை மட்டும்",
       doctorsAtHospitalTitle: "இந்த மருத்துவமனையில் உள்ள மருத்துவர்கள்",
       noHospitalsFound: "பொருந்தும் மருத்துவமனைகள் இல்லை. தேடலை அழிக்கவும் அல்லது மற்ற நகரங்களைப் பார்க்கவும்.",
       noDoctorsAtHospital: "இந்த மருத்துவமனையில் சரிபார்க்கப்பட்ட மருத்துவர்கள் இன்னும் பட்டியலிடப்படவில்லை.",
@@ -3922,9 +4060,52 @@ export const translations: Record<Language, TranslationDictionary> = {
       },
       hospitalRegister: {
         title: "உங்கள் மருத்துவமனையைப் பதிவு செய்யுங்கள்",
-        body: "மருத்துவமனைப் பதிவு வசதி விரைவில் வருகிறது. உங்கள் மருத்துவமனை கணக்கு ஏற்கனவே இருந்தால் இப்போது உள்நுழையலாம்.",
+        subtitle: "3 எளிய படிகளில் மருத்துவமனை நிர்வாகி கணக்கிற்கு விண்ணப்பிக்கவும்.",
+        body: "முதலில் உள்நுழைந்து உங்கள் மருத்துவமனையைத் தேர்ந்தெடுத்து பதிவு ஆவணத்தைப் பதிவேற்றுங்கள்.",
         primaryCta: "உள்நுழைக",
         secondaryCta: "மருத்துவமனை பக்கத்திற்குத் திரும்புக",
+        signInPrompt: "முதலில் உங்கள் கணக்கில் உள்நுழைக. நிர்வாகி ஒப்புதல் அளிக்கும் வரை உங்கள் தற்போதைய பங்கு மாறாது.",
+        pendingBanner: "உங்கள் மருத்துவமனை விண்ணப்பத்தைச் சரிபார்க்கிறோம். மீண்டும் உள்நுழையும்போது முடிவை இங்கே பார்க்கலாம்.",
+        approvedTitle: "உங்கள் மருத்துவமனை கணக்கு அங்கீகரிக்கப்பட்டது",
+        approvedBody: "இரு-படி சரிபார்ப்பை முடித்த பிறகு மருத்துவமனை நிர்வாகப் பக்கத்தைத் திறக்கலாம்.",
+        openAdminCta: "மருத்துவமனை நிர்வாகப் பக்கத்தைத் திற",
+        rejectedTitle: "உங்கள் மருத்துவமனை விண்ணப்பம் ஏற்கப்படவில்லை",
+        rejectedReasonLabel: "காரணம்",
+        reapplyHint: "கீழே உள்ள விவரங்களைத் திருத்தி புதிய விண்ணப்பத்தை அனுப்பலாம்.",
+        step1Title: "உங்கள் மருத்துவமனையைத் தேர்ந்தெடுக்கவும்",
+        step2Title: "தொடர்பாளர் மற்றும் அலுவலக விவரங்கள்",
+        step3Title: "மருத்துவமனை பதிவு ஆவணத்தைப் பதிவேற்றவும்",
+        hospitalChoiceLabel: "மருத்துவமனையைத் தேர்ந்தெடுக்கவும்",
+        hospitalChoicePlaceholder: "பட்டியலில் இருந்து மருத்துவமனையைத் தேர்வுசெய்க",
+        notListedOption: "என் மருத்துவமனை பட்டியலில் இல்லை",
+        newHospitalNameLabel: "மருத்துவமனை பெயர்",
+        newHospitalNamePlaceholder: "மருத்துவமனையின் முழுப் பெயரை உள்ளிடவும்",
+        cityLabel: "நகரம் அல்லது ஊர்",
+        cityPlaceholder: "எ.கா. கோயம்புத்தூர், பொள்ளாச்சி, திருப்பூர்",
+        registrationNoLabel: "மருத்துவமனை பதிவு எண்",
+        registrationNoPlaceholder: "அதிகாரப்பூர்வ மருத்துவமனை பதிவு எண்",
+        contactPersonLabel: "தொடர்பாளர் பெயர்",
+        contactPersonPlaceholder: "மருத்துவமனை ஒருங்கிணைப்பாளர் பெயர்",
+        contactPhoneLabel: "தொலைபேசி எண்",
+        contactPhonePlaceholder: "+91 98765 43210",
+        contactEmailLabel: "அலுவலக மின்னஞ்சல்",
+        contactEmailPlaceholder: "admin@hospital.org",
+        documentLabel: "மருத்துவமனை பதிவுச் சான்றிதழ் (PDF, JPG, PNG)",
+        documentHint: "மருத்துவமனை பதிவுச் சான்றிதழின் தெளிவான நகலைப் பதிவேற்றவும் (அதிகபட்சம் 20 MB).",
+        documentSelected: "தேர்ந்தெடுத்த கோப்பு",
+        submitButton: "விண்ணப்பத்தைச் சமர்ப்பி",
+        submittingButton: "சமர்ப்பிக்கிறது...",
+        errors: {
+          chooseHospital: "பட்டியலில் இருந்து மருத்துவமனையைத் தேர்ந்தெடுக்கவும் அல்லது 'என் மருத்துவமனை பட்டியலில் இல்லை' என்பதைத் தேர்வுசெய்யவும்.",
+          newHospitalRequired: "மருத்துவமனையின் பெயரை உள்ளிடவும்.",
+          cityRequired: "நகரம் அல்லது ஊரின் பெயரை உள்ளிடவும்.",
+          regNoRequired: "மருத்துவமனை பதிவு எண்ணை உள்ளிடவும்.",
+          contactPersonRequired: "தொடர்பாளர் பெயரை உள்ளிடவும்.",
+          contactPhoneRequired: "சரியான தொலைபேசி எண்ணை உள்ளிடவும்.",
+          contactEmailRequired: "சரியான அலுவலக மின்னஞ்சலை உள்ளிடவும்.",
+          documentRequired: "மருத்துவமனை பதிவு ஆவணத்தைப் பதிவேற்றவும்.",
+          submitFailed: "விண்ணப்பத்தைச் சமர்ப்பிக்க முடியவில்லை. விவரங்களைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.",
+        },
       },
       privacy: {
         title: "தனியுரிமை மற்றும் அனுமதி",
@@ -4002,8 +4183,34 @@ export const translations: Record<Language, TranslationDictionary> = {
       },
       superAdminHospitals: {
         title: "மருத்துவமனை விண்ணப்பங்கள்",
+        subtitle: "மருத்துவமனை பதிவு விண்ணப்பங்களைச் சரிபார்த்து மருத்துவமனை நிர்வாகி அனுமதியை வழங்கவும்.",
         body: "மருத்துவர் சரிபார்ப்புடன் காத்திருக்கும் மருத்துவமனை விண்ணப்பங்களைப் பார்க்கவும்.",
         primaryCta: "மருத்துவர் சரிபார்ப்பைத் திற",
+        pendingTitle: "நிலுவையில் உள்ள மருத்துவமனை விண்ணப்பங்கள்",
+        pendingEmpty: "தற்போது நிலுவையில் உள்ள மருத்துவமனை விண்ணப்பங்கள் இல்லை.",
+        reviewedTitle: "பரிசீலிக்கப்பட்ட மருத்துவமனை விண்ணப்பங்கள்",
+        reviewedEmpty: "இதுவரை பரிசீலிக்கப்பட்ட மருத்துவமனை விண்ணப்பங்கள் இல்லை.",
+        listedHospitalBadge: "பட்டியலில் உள்ள மருத்துவமனை",
+        newHospitalBadge: "புதிய மருத்துவமனை",
+        regNoLabel: "பதிவு எண்",
+        cityLabel: "நகரம் / ஊர்",
+        contactPersonLabel: "தொடர்பாளர்",
+        contactPhoneLabel: "தொலைபேசி",
+        contactEmailLabel: "அலுவலக மின்னஞ்சல்",
+        viewDocumentButton: "பதிவு ஆவணத்தைப் பார்",
+        approveButton: "அனுமதி",
+        rejectButton: "நிராகரி",
+        confirmRejectButton: "நிராகரிப்பை உறுதிசெய்",
+        rejectReasonLabel: "நிராகரிப்பதற்கான காரணம் (கட்டாயம்)",
+        rejectReasonPlaceholder: "என்ன தகவல் இல்லை அல்லது தவறு என்பதைத் தெளிவாகக் குறிப்பிடவும்",
+        rejectReasonRequired: "நிராகரிப்பதற்கு முன் தெளிவான காரணத்தை உள்ளிடவும்.",
+        statusPending: "நிலுவையில்",
+        statusApproved: "அங்கீகரிக்கப்பட்டது",
+        statusRejected: "நிராகரிக்கப்பட்டது",
+        approvedToast: "மருத்துவமனை அங்கீகரிக்கப்பட்டு மருத்துவமனை நிர்வாகி பங்கு வழங்கப்பட்டது.",
+        rejectedToast: "மருத்துவமனை விண்ணப்பம் நிராகரிக்கப்பட்டது.",
+        confirmRejectTitle: "இந்த மருத்துவமனை விண்ணப்பத்தை நிராகரிக்கவா?",
+        confirmRejectBody: "{name} விண்ணப்பத்தை நிராகரிக்க விரும்புகிறீர்களா? விண்ணப்பதாரரின் தற்போதைய பங்கு மாறாது.",
       },
     },
   },

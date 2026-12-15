@@ -8,6 +8,7 @@ export type UserRole =
 
 export type DoctorStatus = "pending" | "verified" | "suspended" | "rejected";
 export type NurseStatus = "pending" | "verified" | "suspended" | "rejected";
+export type HospitalApplicationStatus = "pending" | "approved" | "rejected";
 export type LinkStatus = "pending" | "approved" | "revoked";
 export type ConsentStatus =
   | "pending"
@@ -571,3 +572,43 @@ export interface PublicPrescriptionResult {
   patient_age_years?: number | null;
   items?: PublicPrescriptionItem[];
 }
+
+export interface HospitalAdminRow {
+  id: string;
+  user_id: string;
+  hospital_id: string;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface HospitalApplicationRow {
+  id: string;
+  applicant_user_id: string;
+  hospital_id: string | null;
+  new_hospital_name: string | null;
+  city: string;
+  registration_no: string;
+  contact_person: string;
+  contact_phone: string;
+  contact_email: string;
+  document_path: string;
+  status: HospitalApplicationStatus;
+  rejection_reason: string | null;
+  decided_by: string | null;
+  decided_at: string | null;
+  created_at: string;
+  updated_at: string;
+  hospitals?: {
+    name: string;
+    city: string;
+    area?: string | null;
+    state?: string | null;
+  } | null;
+  profiles?: {
+    full_name: string;
+    phone: string | null;
+    role: UserRole;
+  } | null;
+}
+

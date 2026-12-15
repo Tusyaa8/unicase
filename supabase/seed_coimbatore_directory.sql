@@ -1,5 +1,5 @@
 -- ============================================================================
--- UniCase Idempotent Coimbatore Directory Seed (Safe to re-run anytime)
+-- UniCase Idempotent Coimbatore & Region Directory Seed (Safe to re-run anytime)
 -- ============================================================================
 
 UPDATE public.hospitals
@@ -25,7 +25,17 @@ WITH coimbatore_hospitals (name, area, city, state, registration_no) AS (
     ('Kongunadu Hospital', 'Tatabad', 'Coimbatore', 'Tamil Nadu', 'DEMO-CBE-09'),
     ('Green Valley Clinic (Demo)', 'R.S. Puram', 'Coimbatore', 'Tamil Nadu', 'DEMO-CBE-10'),
     ('Race Course Family Clinic (Demo)', 'Race Course', 'Coimbatore', 'Tamil Nadu', 'DEMO-CBE-11'),
-    ('Gandhipuram Community Hospital (Demo)', 'Gandhipuram', 'Coimbatore', 'Tamil Nadu', 'DEMO-CBE-12')
+    ('Gandhipuram Community Hospital (Demo)', 'Gandhipuram', 'Coimbatore', 'Tamil Nadu', 'DEMO-CBE-12'),
+    ('KMCH Sulur Hospital (Demo)', 'Sulur', 'Sulur', 'Tamil Nadu', 'DEMO-CBE-13'),
+    ('Pollachi Government Hospital', 'Pollachi Town', 'Pollachi', 'Tamil Nadu', 'DEMO-CBE-14'),
+    ('Nallamuthu Care Clinic (Demo)', 'Mahalingapuram', 'Pollachi', 'Tamil Nadu', 'DEMO-CBE-15'),
+    ('Mettupalayam Government Hospital', 'Mettupalayam', 'Mettupalayam', 'Tamil Nadu', 'DEMO-CBE-16'),
+    ('Nilgiri Foothills Clinic (Demo)', 'Ooty Main Road', 'Mettupalayam', 'Tamil Nadu', 'DEMO-CBE-17'),
+    ('Tiruppur Medical College Hospital', 'Tiruppur', 'Tiruppur', 'Tamil Nadu', 'DEMO-CBE-18'),
+    ('Revathi Medical Center', 'Avinashi Road', 'Tiruppur', 'Tamil Nadu', 'DEMO-CBE-19'),
+    ('Avinashi Highway Clinic (Demo)', 'Avinashi', 'Avinashi', 'Tamil Nadu', 'DEMO-CBE-20'),
+    ('Aravind Eye Hospital Coimbatore', 'Avinashi Road, Peelamedu', 'Coimbatore', 'Tamil Nadu', 'DEMO-CBE-21'),
+    ('Sankara Eye Hospital Coimbatore', 'Sathy Road, Saravanampatti', 'Coimbatore', 'Tamil Nadu', 'DEMO-CBE-22')
 ),
 upserted_hospitals AS (
   INSERT INTO public.hospitals (name, area, city, state, address, phone, registration_no, is_demo, is_active)
@@ -79,7 +89,37 @@ doctor_seed (display_name, registration_no, council, specialty, hospital_reg) AS
     ('Dr. Demo Ramya (Demo)', 'DEMO-0048', 'Demo Medical Council', 'Ophthalmology', 'DEMO-CBE-11'),
     ('Dr. Demo Venkatesh (Demo)', 'DEMO-0049', 'Demo Medical Council', 'General Medicine', 'DEMO-CBE-12'),
     ('Dr. Demo Malini (Demo)', 'DEMO-0050', 'Demo Medical Council', 'Gynecology', 'DEMO-CBE-12'),
-    ('Dr. Demo Gokul (Demo)', 'DEMO-0051', 'Demo Medical Council', 'Cardiology', 'DEMO-CBE-12')
+    ('Dr. Demo Gokul (Demo)', 'DEMO-0051', 'Demo Medical Council', 'Cardiology', 'DEMO-CBE-12'),
+    ('Dr. Demo Elango (Demo)', 'DEMO-0052', 'Demo Medical Council', 'General Medicine', 'DEMO-CBE-13'),
+    ('Dr. Demo Priya (Demo)', 'DEMO-0053', 'Demo Medical Council', 'Pediatrics', 'DEMO-CBE-13'),
+    ('Dr. Demo Sridhar (Demo)', 'DEMO-0054', 'Demo Medical Council', 'Orthopedics', 'DEMO-CBE-13'),
+    ('Dr. Demo Kanmani (Demo)', 'DEMO-0055', 'Demo Medical Council', 'General Medicine', 'DEMO-CBE-14'),
+    ('Dr. Demo Saravana (Demo)', 'DEMO-0056', 'Demo Medical Council', 'Gynecology', 'DEMO-CBE-14'),
+    ('Dr. Demo Thirumalai (Demo)', 'DEMO-0057', 'Demo Medical Council', 'ENT', 'DEMO-CBE-14'),
+    ('Dr. Demo Geetha (Demo)', 'DEMO-0058', 'Demo Medical Council', 'Diabetology', 'DEMO-CBE-15'),
+    ('Dr. Demo Murugan (Demo)', 'DEMO-0059', 'Demo Medical Council', 'Cardiology', 'DEMO-CBE-15'),
+    ('Dr. Demo Anitha (Demo)', 'DEMO-0060', 'Demo Medical Council', 'Dermatology', 'DEMO-CBE-15'),
+    ('Dr. Demo Natarajan (Demo)', 'DEMO-0061', 'Demo Medical Council', 'General Medicine', 'DEMO-CBE-16'),
+    ('Dr. Demo Revathi (Demo)', 'DEMO-0062', 'Demo Medical Council', 'Pediatrics', 'DEMO-CBE-16'),
+    ('Dr. Demo Kavin (Demo)', 'DEMO-0063', 'Demo Medical Council', 'Orthopedics', 'DEMO-CBE-16'),
+    ('Dr. Demo Shalini (Demo)', 'DEMO-0064', 'Demo Medical Council', 'ENT', 'DEMO-CBE-17'),
+    ('Dr. Demo Mohan (Demo)', 'DEMO-0065', 'Demo Medical Council', 'Dermatology', 'DEMO-CBE-17'),
+    ('Dr. Demo Vidya (Demo)', 'DEMO-0066', 'Demo Medical Council', 'General Medicine', 'DEMO-CBE-17'),
+    ('Dr. Demo Kumaran (Demo)', 'DEMO-0067', 'Demo Medical Council', 'General Medicine', 'DEMO-CBE-18'),
+    ('Dr. Demo Mythili (Demo)', 'DEMO-0068', 'Demo Medical Council', 'Gynecology', 'DEMO-CBE-18'),
+    ('Dr. Demo Prabhu (Demo)', 'DEMO-0069', 'Demo Medical Council', 'Neurology', 'DEMO-CBE-18'),
+    ('Dr. Demo Swathi (Demo)', 'DEMO-0070', 'Demo Medical Council', 'Cardiology', 'DEMO-CBE-19'),
+    ('Dr. Demo Deepak (Demo)', 'DEMO-0071', 'Demo Medical Council', 'Orthopedics', 'DEMO-CBE-19'),
+    ('Dr. Demo Bhavani (Demo)', 'DEMO-0072', 'Demo Medical Council', 'Diabetology', 'DEMO-CBE-19'),
+    ('Dr. Demo Vivek (Demo)', 'DEMO-0073', 'Demo Medical Council', 'General Medicine', 'DEMO-CBE-20'),
+    ('Dr. Demo Nithya (Demo)', 'DEMO-0074', 'Demo Medical Council', 'Pediatrics', 'DEMO-CBE-20'),
+    ('Dr. Demo Suresh (Demo)', 'DEMO-0075', 'Demo Medical Council', 'ENT', 'DEMO-CBE-20'),
+    ('Dr. Demo Meenakshi (Demo)', 'DEMO-0076', 'Demo Medical Council', 'Ophthalmology', 'DEMO-CBE-21'),
+    ('Dr. Demo Rajesh (Demo)', 'DEMO-0077', 'Demo Medical Council', 'Ophthalmology', 'DEMO-CBE-21'),
+    ('Dr. Demo Kavitha (Demo)', 'DEMO-0078', 'Demo Medical Council', 'Ophthalmology', 'DEMO-CBE-21'),
+    ('Dr. Demo Sundar (Demo)', 'DEMO-0079', 'Demo Medical Council', 'Ophthalmology', 'DEMO-CBE-22'),
+    ('Dr. Demo Lavanya (Demo)', 'DEMO-0080', 'Demo Medical Council', 'Ophthalmology', 'DEMO-CBE-22'),
+    ('Dr. Demo Karthik (Demo)', 'DEMO-0081', 'Demo Medical Council', 'Ophthalmology', 'DEMO-CBE-22')
 ),
 upserted_doctors AS (
   INSERT INTO public.doctors (

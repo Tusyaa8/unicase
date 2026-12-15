@@ -15,6 +15,28 @@ export interface DirectoryResult {
   doctors: VerifiedDoctorViewRow[];
 }
 
+export const COIMBATORE_REGION_CITIES = new Set([
+  "coimbatore",
+  "pollachi",
+  "mettupalayam",
+  "sulur",
+  "tiruppur",
+  "avinashi",
+]);
+
+function matchesCityFilter(cityValue: string | null | undefined, cleanCity: string): boolean {
+  if (!cleanCity) return true;
+  const normalized = (cityValue ?? "").trim().toLowerCase();
+  if (
+    cleanCity === "coimbatore_region" ||
+    cleanCity === "coimbatore-region" ||
+    cleanCity === "in-and-around-coimbatore"
+  ) {
+    return COIMBATORE_REGION_CITIES.has(normalized);
+  }
+  return normalized === cleanCity;
+}
+
 export function filterDirectoryData(
   rawHospitals: HospitalRow[],
   rawDoctors: DirectoryDoctorItem[],
@@ -41,10 +63,7 @@ export function filterDirectoryData(
   });
 
   const doctorsMatchingQuery = verifiedActiveDoctors.filter((doc) => {
-    if (cleanCity) {
-      const docCity = (doc.hospital_city ?? "").trim().toLowerCase();
-      if (docCity !== cleanCity) return false;
-    }
+    if (!matchesCityFilter(doc.hospital_city, cleanCity)) return false;
     if (cleanQ) {
       const haystack = [
         doc.display_name,
@@ -73,7 +92,7 @@ export function filterDirectoryData(
 
   const hospitals = activeHospitals
     .filter((h) => {
-      if (cleanCity && h.city.trim().toLowerCase() !== cleanCity) {
+      if (!matchesCityFilter(h.city, cleanCity)) {
         return false;
       }
       if (!cleanQ) return true;

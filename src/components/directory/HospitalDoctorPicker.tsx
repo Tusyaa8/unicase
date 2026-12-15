@@ -61,7 +61,7 @@ export function HospitalDoctorPicker({
       setLoading(true);
       try {
         const result = await fetchDirectory({
-          city: showAllCities ? null : "Coimbatore",
+          city: showAllCities ? null : "coimbatore_region",
           q: searchQuery.trim() || null,
         });
         if (!cancelled) {
@@ -192,8 +192,10 @@ export function HospitalDoctorPicker({
           >
             {hospitals.map((hospital) => {
               const selected = hospital.id === selectedHospitalId;
+              const isSurroundingTown =
+                hospital.city.trim().toLowerCase() !== "coimbatore";
               const areaText = hospital.area
-                ? showAllCities
+                ? showAllCities || isSurroundingTown
                   ? `${hospital.area} · ${hospital.city}`
                   : hospital.area
                 : hospital.city;

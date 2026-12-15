@@ -381,3 +381,98 @@ test("city and q search filter hospitals and doctors across name, area, specialt
     )
   );
 });
+
+test("migration 000010 adds 10 hospitals and 30 demo doctors in and around Coimbatore and supports coimbatore_region", () => {
+  const aroundPath = path.resolve(
+    process.cwd(),
+    "supabase/migrations/20261215000010_phase9_around_coimbatore_directory.sql"
+  );
+  const seedPath = path.resolve(
+    process.cwd(),
+    "supabase/seed_coimbatore_directory.sql"
+  );
+  const aroundSql = fs.readFileSync(aroundPath, "utf8");
+  const seedSql = fs.readFileSync(seedPath, "utf8");
+
+  const tupleRegex =
+    /\('([^']+)',\s*'([^']+)',\s*'([^']+)',\s*'Tamil Nadu',\s*'(DEMO-CBE-\d+)'\)/g;
+
+  const addedHospitals: HospitalRow[] = [];
+  const addedDoctors: DirectoryDoctorItem[] = [];
+  const regMap = new Map<string, HospitalRow>();
+
+  for (const match of aroundSql.matchAll(tupleRegex)) {
+    const [, name, area, city, regNo] = match;
+    const h: HospitalRow = {
+      id: `cbe-${regNo.toLowerCase()}`,
+      name,
+      area,
+      city,
+      state: "Tamil Nadu",
+      address: null,
+      phone: null,
+      registration_no: regNo,
+      is_demo: true,
+      is_active: true,
+    };
+    addedHospitals.push(h);
+    regMap.set(regNo, h);
+    assert.ok(seedSql.includes(`'${name}'`), `Seed SQL missing ${name}`);
+  }
+
+  assert.equal(addedHospitals.length, 10);
+
+  const docTupleRegex =
+    /\('([^']+)',\s*'(DEMO-\d+)',\s*'([^']+)',\s*'([^']+)',\s*'(DEMO-CBE-\d+)'\)/g;
+  for (const match of aroundSql.matchAll(docTupleRegex)) {
+    const [, displayName, regNo, _council, specialty, hospReg] = match;
+    const hosp = regMap.get(hospReg);
+    assert.ok(hosp, `Doctor ${regNo} must map to hospital ${hospReg}`);
+    addedDoctors.push({
+      doctor_id: `doc-${regNo.toLowerCase()}`,
+      display_name: displayName,
+      specialty,
+      is_demo: true,
+      hospital_id: hosp.id,
+      hospital_name: hosp.name,
+      hospital_area: hosp.area ?? null,
+      hospital_city: hosp.city,
+      hospital_state: hosp.state,
+      doctor_user_id: null,
+      status: "verified",
+    });
+  }
+
+  assert.equal(addedDoctors.length, 30);
+
+  const outsideChennai: HospitalRow = {
+    id: "chn-1",
+    name: "Chennai Metro Hospital",
+    area: "T. Nagar",
+    city: "Chennai",
+    state: "Tamil Nadu",
+    address: null,
+    phone: null,
+    registration_no: "ACT-CHN-99",
+    is_demo: false,
+    is_active: true,
+  };
+
+  const regionRes = filterDirectoryData(
+    [...addedHospitals, outsideChennai],
+    addedDoctors,
+    { city: "coimbatore_region" }
+  );
+
+  assert.equal(regionRes.hospitals.length, 10);
+  assert.equal(
+    regionRes.hospitals.some((h) => h.city === "Chennai"),
+    false
+  );
+  assert.ok(regionRes.hospitals.some((h) => h.city === "Pollachi"));
+  assert.ok(regionRes.hospitals.some((h) => h.city === "Sulur"));
+  assert.ok(regionRes.hospitals.some((h) => h.city === "Mettupalayam"));
+  assert.ok(regionRes.hospitals.some((h) => h.city === "Tiruppur"));
+  assert.ok(regionRes.hospitals.some((h) => h.city === "Avinashi"));
+});
+

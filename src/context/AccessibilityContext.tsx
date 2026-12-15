@@ -12,9 +12,9 @@ export type TextSizeStep = "sm" | "md" | "lg";
 const TEXT_SIZE_STORAGE_KEY = "unicase_text_size";
 
 const TEXT_SIZE_PX: Record<TextSizeStep, number> = {
-  sm: 18,
-  md: 20,
-  lg: 24,
+  sm: 15,
+  md: 16,
+  lg: 19,
 };
 
 interface AccessibilityContextValue {

@@ -27,6 +27,8 @@ import { NursePage } from "./pages/NursePage";
 import { NursePatientPage } from "./pages/NursePatientPage";
 import { AdminPage } from "./pages/AdminPage";
 import { AdminDoctorsPage } from "./pages/AdminDoctorsPage";
+import { AdminHospitalApplicationsPage } from "./pages/AdminHospitalApplicationsPage";
+import { HospitalRegisterPage } from "./pages/HospitalRegisterPage";
 import { StaffApplyPage } from "./pages/StaffApplyPage";
 import { ScanPage } from "./pages/ScanPage";
 import { PublicPrescriptionPage } from "./pages/PublicPrescriptionPage";
@@ -40,13 +42,11 @@ import {
   DoctorHospitalsPage,
   DoctorPatientsPage,
   DoctorPrescribePage,
-  HospitalRegisterPage,
   NotFoundPage,
   NurseIntakePage,
   PatientMedicinesPage,
   PrivacyPage,
   PublicHelpPage,
-  SuperAdminHospitalsPage,
 } from "./pages/PlaceholderPages";
 
 export default function App() {
@@ -142,8 +142,12 @@ export default function App() {
                       />
                       <Route path="/admin/doctors" element={<AdminDoctorsPage />} />
                       <Route
+                        path="/admin/hospital-applications"
+                        element={<AdminHospitalApplicationsPage />}
+                      />
+                      <Route
                         path="/admin/hospitals"
-                        element={<SuperAdminHospitalsPage />}
+                        element={<AdminHospitalApplicationsPage />}
                       />
                       <Route path="/scan" element={<ScanPage />} />
                       <Route path="/rx/:token" element={<PublicPrescriptionPage />} />

@@ -13,6 +13,7 @@ import {
   X,
   XCircle,
 } from "lucide-react";
+import { MfaGate } from "@/src/components/security/MfaGate";
 import { BigButton } from "@/src/components/ui/big-button";
 import { Card, CardContent } from "@/src/components/ui/card";
 import { InfoCard } from "@/src/components/ui/info-card";
@@ -431,27 +432,36 @@ export function AdminPage() {
     : null;
 
   return (
-    <PageContainer className="space-y-8">
-      <div className="flex flex-wrap items-end justify-between gap-4 min-w-0">
-        <div className="min-w-0 flex-1 space-y-2">
-          <h1 className="text-[1.6rem] sm:text-[1.8rem] font-bold text-[#0B2E22] break-words">
-            {t.admin.title}
-          </h1>
-          <p className="text-[1rem] text-[#1B4838] break-words">
-            {myHospital ? `${myHospital.name} (${myHospital.city}) — ` : ""}
-            {t.admin.subtitle}
-          </p>
-        </div>
+    <MfaGate>
+      <PageContainer className="space-y-8">
+        <div className="flex flex-wrap items-end justify-between gap-4 min-w-0">
+          <div className="min-w-0 flex-1 space-y-2">
+            <h1 className="text-[1.6rem] sm:text-[1.8rem] font-bold text-[#0B2E22] break-words">
+              {t.admin.title}
+            </h1>
+            <p className="text-[1rem] text-[#1B4838] break-words">
+              {myHospital ? `${myHospital.name} (${myHospital.city}) — ` : ""}
+              {t.admin.subtitle}
+            </p>
+          </div>
 
-        {isSuperAdmin && (
-          <BigButton asChild variant="outline">
-            <Link to="/admin/doctors">
-              <ShieldCheck aria-hidden="true" />
-              <span>{t.admin.doctorQueueLink}</span>
-            </Link>
-          </BigButton>
-        )}
-      </div>
+          {isSuperAdmin && (
+            <div className="flex flex-wrap gap-3">
+              <BigButton asChild variant="outline">
+                <Link to="/admin/doctors">
+                  <ShieldCheck aria-hidden="true" />
+                  <span>{t.admin.doctorQueueLink}</span>
+                </Link>
+              </BigButton>
+              <BigButton asChild variant="outline">
+                <Link to="/admin/hospital-applications">
+                  <Building2 aria-hidden="true" />
+                  <span>{t.nav.hospitalApplications}</span>
+                </Link>
+              </BigButton>
+            </div>
+          )}
+        </div>
 
       {errorMsg && <KindError title={t.common.needHelp} description={errorMsg} />}
 
@@ -826,6 +836,7 @@ export function AdminPage() {
           </div>
         </div>
       )}
-    </PageContainer>
+      </PageContainer>
+    </MfaGate>
   );
 }
