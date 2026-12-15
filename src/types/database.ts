@@ -65,10 +65,12 @@ export interface HospitalRow {
   name: string;
   city: string;
   state: string;
+  area?: string | null;
   address: string | null;
   phone: string | null;
   registration_no: string | null;
   is_demo: boolean;
+  is_active?: boolean;
 }
 
 export interface DoctorRow {
@@ -125,6 +127,7 @@ export interface VerifiedDoctorViewRow {
   is_demo: boolean;
   hospital_id: string | null;
   hospital_name: string | null;
+  hospital_area?: string | null;
   hospital_city: string | null;
   hospital_state: string | null;
   doctor_user_id: string | null;

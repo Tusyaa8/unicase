@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   Clock,
@@ -25,6 +25,7 @@ import { EmptyState } from "@/src/components/ui/empty-state";
 import { KindError } from "@/src/components/ui/kind-error";
 import { WaitingStatus } from "@/src/components/ui/status-banner";
 import { EmergencyHelperSettings } from "@/src/components/share/EmergencyHelperSettings";
+import { HospitalDoctorPicker } from "@/src/components/directory/HospitalDoctorPicker";
 import { useAuth } from "@/src/context/AuthContext";
 import { useTranslation } from "@/src/i18n/LanguageContext";
 import { emitNotificationsUpdated, triggerNotificationEmail } from "@/src/lib/notifications";
@@ -96,9 +97,6 @@ export function ShareWithDoctorView({
 
   const [requests, setRequests] = useState<AccessRequestRow[]>([]);
   const [grants, setGrants] = useState<AccessGrantRow[]>([]);
-  const [verifiedDoctors, setVerifiedDoctors] = useState<VerifiedDoctorViewRow[]>(
-    []
-  );
   const [loading, setLoading] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -117,7 +115,10 @@ export function ShareWithDoctorView({
   const [approvePassword, setApprovePassword] = useState("");
 
   // Proactive sharing controls
+  const [selectedHospitalId, setSelectedHospitalId] = useState("");
   const [selectedDoctorUserId, setSelectedDoctorUserId] = useState("");
+  const [selectedDoctorRow, setSelectedDoctorRow] =
+    useState<VerifiedDoctorViewRow | null>(null);
   const [proactiveMode, setProactiveMode] = useState<"all" | "categories">("all");
   const [proactiveCategories, setProactiveCategories] = useState<ShareScopeCategory[]>([
     "prescription",
@@ -136,7 +137,7 @@ export function ShareWithDoctorView({
     setErrorMsg(null);
     try {
       await supabase.rpc("expire_stale_requests");
-      const [reqsRes, grantsRes, docsRes] = await Promise.all([
+      const [reqsRes, grantsRes] = await Promise.all([
         supabase
           .from("access_requests")
           .select("*")
@@ -147,12 +148,6 @@ export function ShareWithDoctorView({
           .select("*")
           .eq("patient_id", activePatient.id)
           .order("created_at", { ascending: false }),
-        supabase
-          .from("verified_doctors_view")
-          .select(
-            "doctor_id, display_name, specialty, is_demo, hospital_id, hospital_name, hospital_city, hospital_state, doctor_user_id"
-          )
-          .order("display_name"),
       ]);
 
       if (reqsRes.error || grantsRes.error) {
@@ -162,7 +157,6 @@ export function ShareWithDoctorView({
 
       setRequests((reqsRes.data as AccessRequestRow[]) ?? []);
       setGrants((grantsRes.data as AccessGrantRow[]) ?? []);
-      setVerifiedDoctors((docsRes.data as VerifiedDoctorViewRow[]) ?? []);
     } finally {
       setLoading(false);
     }
@@ -176,16 +170,6 @@ export function ShareWithDoctorView({
       setGrants([]);
     }
   }, [user, activePatient, loadShareData]);
-
-  const realVerifiedDoctors = useMemo(() => {
-    const map = new Map<string, VerifiedDoctorViewRow>();
-    for (const row of verifiedDoctors) {
-      if (row.doctor_user_id && !map.has(row.doctor_user_id)) {
-        map.set(row.doctor_user_id, row);
-      }
-    }
-    return Array.from(map.values());
-  }, [verifiedDoctors]);
 
   const nowMs = Date.now();
   const pendingRequests = requests.filter(
@@ -398,9 +382,7 @@ export function ShareWithDoctorView({
         return;
       }
 
-      const chosenDoc = realVerifiedDoctors.find(
-        (d) => d.doctor_user_id === selectedDoctorUserId
-      );
+      const chosenDoc = selectedDoctorRow;
       const scope: GrantScope =
         proactiveMode === "all"
           ? { mode: "all", categories: [], nurse_limited: false }
@@ -415,7 +397,7 @@ export function ShareWithDoctorView({
         patient_id: activePatient.id,
         grantee_user_id: selectedDoctorUserId,
         grantee_role: "doctor",
-        hospital_id: chosenDoc?.hospital_id ?? null,
+        hospital_id: chosenDoc?.hospital_id ?? (selectedHospitalId || null),
         grantee_name: chosenDoc?.display_name ?? null,
         hospital_name: chosenDoc?.hospital_name ?? null,
         scope,
@@ -440,7 +422,9 @@ export function ShareWithDoctorView({
         },
       });
 
+      setSelectedHospitalId("");
       setSelectedDoctorUserId("");
+      setSelectedDoctorRow(null);
       setProactivePassword("");
       showToast(t.share.sharingSaved, "success");
       await loadShareData();
@@ -774,35 +758,28 @@ export function ShareWithDoctorView({
         )}
       </section>
 
-      {/* 3. Proactive sharing with verified doctors (One-column) */}
+      {/* 3. Proactive sharing with verified doctors */}
       <InfoCard
         title={t.share.proactiveTitle}
         description={t.share.proactiveHelp}
       >
         <form onSubmit={handleProactiveShare} className="space-y-5">
-          <FormField
-            id="proactive-doctor-select"
-            label={t.share.selectDoctorLabel}
-            required
-          >
-            <select
-              id="proactive-doctor-select"
-              value={selectedDoctorUserId}
-              onChange={(e) => setSelectedDoctorUserId(e.target.value)}
-              className="flex min-h-[56px] w-full min-w-0 rounded-xl border-2 border-[#5C9D7B] bg-white px-4 py-3 text-[1rem] text-[#0B2E22]"
-            >
-              <option value="">{t.share.selectDoctorPlaceholder}</option>
-              {realVerifiedDoctors.map((doc) => (
-                <option
-                  key={doc.doctor_user_id!}
-                  value={doc.doctor_user_id!}
-                >
-                  {doc.display_name} — {doc.specialty}
-                  {doc.hospital_name ? ` (${doc.hospital_name})` : ""}
-                </option>
-              ))}
-            </select>
-          </FormField>
+          <div className="space-y-2">
+            <p className="text-[1rem] font-bold text-[#0B2E22]">
+              {t.share.selectDoctorLabel} <span className="text-[#B5301B]">*</span>
+            </p>
+            <HospitalDoctorPicker
+              idPrefix="share"
+              selectedHospitalId={selectedHospitalId}
+              selectedDoctorId={selectedDoctorUserId}
+              requireDoctorUserId
+              onSelectHospital={(h) => setSelectedHospitalId(h?.id ?? "")}
+              onSelectDoctor={(d) => {
+                setSelectedDoctorRow(d);
+                setSelectedDoctorUserId(d?.doctor_user_id ?? "");
+              }}
+            />
+          </div>
 
           <FormField
             id="proactive-duration-select"

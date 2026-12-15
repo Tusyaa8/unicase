@@ -1,5 +1,4 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
 import { useAuth } from "./AuthContext";
 import type { UserRole as DbUserRole } from "@/src/types/database";
 
@@ -12,28 +11,37 @@ interface RoleContextValue {
 
 const RoleContext = createContext<RoleContextValue | undefined>(undefined);
 
-function deriveRoleFromPath(pathname: string): UserRole {
-  if (pathname.startsWith("/app")) return "patient";
-  if (pathname.startsWith("/doctor") || pathname.startsWith("/scan")) {
-    return "doctor";
+export function getHomePathForRole(role: UserRole | null | undefined): string {
+  switch (role) {
+    case "patient":
+    case "guardian":
+      return "/app";
+    case "doctor":
+      return "/doctor";
+    case "nurse":
+      return "/nurse";
+    case "hospital_admin":
+      return "/admin";
+    case "super_admin":
+      return "/admin/doctors";
+    default:
+      return "/";
   }
-  if (pathname.startsWith("/nurse")) return "nurse";
-  if (pathname.startsWith("/admin")) return "hospital_admin";
-  return "guest";
 }
 
 export function RoleProvider({ children }: { children: React.ReactNode }) {
-  const { pathname } = useLocation();
-  const { profile } = useAuth();
-  const [role, setRole] = useState<UserRole>(() => deriveRoleFromPath(pathname));
+  const { user, profile } = useAuth();
+  const [role, setRole] = useState<UserRole>(() =>
+    user ? (profile?.role ?? "patient") : "guest"
+  );
 
   useEffect(() => {
-    if (profile?.role) {
-      setRole(profile.role);
-    } else {
-      setRole(deriveRoleFromPath(pathname));
+    if (!user) {
+      setRole("guest");
+      return;
     }
-  }, [pathname, profile?.role]);
+    setRole(profile?.role ?? "patient");
+  }, [user, profile?.role]);
 
   return (
     <RoleContext.Provider value={{ role, setRole }}>

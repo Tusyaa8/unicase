@@ -14,7 +14,7 @@ export const BigButton = React.forwardRef<HTMLButtonElement, BigButtonProps>(
         variant={variant}
         size={size}
         className={cn(
-          "min-h-[56px] text-[1rem] font-bold",
+          "min-h-[56px] text-[1rem] font-medium",
           fullWidthMobile && "w-full sm:w-auto",
           className
         )}

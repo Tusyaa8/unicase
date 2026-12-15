@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
 import { ArrowRightLeft, Send, X } from "lucide-react";
+import { HospitalDoctorPicker } from "@/src/components/directory/HospitalDoctorPicker";
 import { BigButton } from "@/src/components/ui/big-button";
 import { FormField } from "@/src/components/ui/form-field";
 import { KindError } from "@/src/components/ui/kind-error";
@@ -9,7 +10,6 @@ import {
   triggerNotificationEmail,
 } from "@/src/lib/notifications";
 import { supabase } from "@/src/lib/supabase";
-import type { HospitalRow, VerifiedDoctorViewRow } from "@/src/types/database";
 
 interface TransferRequestPanelProps {
   patientId: string;
@@ -26,10 +26,6 @@ export function TransferRequestPanel({
 }: TransferRequestPanelProps) {
   const { t } = useTranslation();
 
-  const [hospitals, setHospitals] = useState<HospitalRow[]>([]);
-  const [doctors, setDoctors] = useState<VerifiedDoctorViewRow[]>([]);
-  const [loadingDirectory, setLoadingDirectory] = useState(true);
-
   const [fromHospitalId, setFromHospitalId] = useState("");
   const [fromDoctorId, setFromDoctorId] = useState("");
   const [reason, setReason] = useState("");
@@ -40,39 +36,6 @@ export function TransferRequestPanel({
     doctor?: string;
     reason?: string;
   }>({});
-
-  useEffect(() => {
-    const client = supabase;
-    if (!client) return;
-    let cancelled = false;
-
-    const loadDirectory = async () => {
-      setLoadingDirectory(true);
-      try {
-        const [hospRes, docRes] = await Promise.all([
-          client.from("hospitals").select("*").order("name"),
-          client.from("verified_doctors_view").select("*").order("display_name"),
-        ]);
-        if (!cancelled) {
-          setHospitals((hospRes.data as HospitalRow[]) ?? []);
-          setDoctors((docRes.data as VerifiedDoctorViewRow[]) ?? []);
-        }
-      } finally {
-        if (!cancelled) setLoadingDirectory(false);
-      }
-    };
-
-    void loadDirectory();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  const filteredDoctors = useMemo(() => {
-    if (!fromHospitalId) return doctors;
-    const matched = doctors.filter((d) => d.hospital_id === fromHospitalId);
-    return matched.length > 0 ? matched : doctors;
-  }, [doctors, fromHospitalId]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -140,58 +103,33 @@ export function TransferRequestPanel({
 
       {errorMsg && <KindError title={t.common.needHelp} description={errorMsg} />}
 
-      <div className="space-y-4">
-        <FormField
-          id={`transfer-hosp-${patientId}`}
-          label={t.transfers.previousHospitalLabel}
-          required
-          error={fieldErrors.hospital}
-        >
-          <select
-            id={`transfer-hosp-${patientId}`}
-            value={fromHospitalId}
-            disabled={loadingDirectory}
-            onChange={(e) => {
-              setFromHospitalId(e.target.value);
+      <div className="space-y-5">
+        <div className="space-y-2">
+          <p className="text-[1rem] font-bold text-[#0B2E22]">
+            {t.transfers.previousHospitalLabel} &amp; {t.transfers.previousDoctorLabel}{" "}
+            <span className="text-[#B5301B]">*</span>
+          </p>
+          <HospitalDoctorPicker
+            idPrefix={`transfer-${patientId}`}
+            selectedHospitalId={fromHospitalId}
+            selectedDoctorId={fromDoctorId}
+            hospitalError={fieldErrors.hospital}
+            doctorError={fieldErrors.doctor}
+            onSelectHospital={(h) => {
+              setFromHospitalId(h?.id ?? "");
               setFromDoctorId("");
-              setFieldErrors((prev) => ({ ...prev, hospital: undefined }));
+              setFieldErrors((prev) => ({
+                ...prev,
+                hospital: undefined,
+                doctor: undefined,
+              }));
             }}
-            className="flex min-h-[56px] w-full rounded-xl border-2 border-[#75B090] bg-white px-4 py-2 text-[1rem] text-[#0B2E22]"
-          >
-            <option value="">{t.transfers.previousHospitalPlaceholder}</option>
-            {hospitals.map((h) => (
-              <option key={h.id} value={h.id}>
-                {h.name} ({h.city})
-              </option>
-            ))}
-          </select>
-        </FormField>
-
-        <FormField
-          id={`transfer-doc-${patientId}`}
-          label={t.transfers.previousDoctorLabel}
-          required
-          error={fieldErrors.doctor}
-        >
-          <select
-            id={`transfer-doc-${patientId}`}
-            value={fromDoctorId}
-            disabled={loadingDirectory}
-            onChange={(e) => {
-              setFromDoctorId(e.target.value);
+            onSelectDoctor={(d) => {
+              setFromDoctorId(d?.doctor_id ?? "");
               setFieldErrors((prev) => ({ ...prev, doctor: undefined }));
             }}
-            className="flex min-h-[56px] w-full rounded-xl border-2 border-[#75B090] bg-white px-4 py-2 text-[1rem] text-[#0B2E22]"
-          >
-            <option value="">{t.transfers.previousDoctorPlaceholder}</option>
-            {filteredDoctors.map((d) => (
-              <option key={d.doctor_id} value={d.doctor_id}>
-                {d.display_name} ({d.specialty})
-                {!fromHospitalId && d.hospital_name ? ` — ${d.hospital_name}` : ""}
-              </option>
-            ))}
-          </select>
-        </FormField>
+          />
+        </div>
 
         <FormField
           id={`transfer-reason-${patientId}`}
@@ -214,7 +152,7 @@ export function TransferRequestPanel({
       </div>
 
       <div className="flex flex-col sm:flex-row flex-wrap gap-3">
-        <BigButton type="submit" disabled={submitting || loadingDirectory}>
+        <BigButton type="submit" disabled={submitting}>
           <Send aria-hidden="true" />
           <span>
             {submitting

@@ -66,8 +66,8 @@ export function MobileBottomNav() {
               className={cn(
                 "flex min-h-[60px] min-w-0 flex-col items-center justify-center gap-1 px-1 py-2 text-center transition-colors",
                 item.active
-                  ? "bg-[#D5EDE0] text-[#0B2E22] font-bold"
-                  : "text-[#0B2E22] hover:bg-[#E3F2EA] font-semibold"
+                  ? "bg-[#D5EDE0] text-[#0B2E22] font-semibold"
+                  : "text-[#0B2E22] hover:bg-[#E3F2EA] font-normal"
               )}
             >
               <Icon

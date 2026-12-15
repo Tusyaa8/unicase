@@ -10,7 +10,6 @@ import React, {
 export type TextSizeStep = "sm" | "md" | "lg";
 
 const TEXT_SIZE_STORAGE_KEY = "unicase_text_size";
-const HIGH_CONTRAST_STORAGE_KEY = "unicase_high_contrast";
 
 const TEXT_SIZE_PX: Record<TextSizeStep, number> = {
   sm: 18,
@@ -21,9 +20,6 @@ const TEXT_SIZE_PX: Record<TextSizeStep, number> = {
 interface AccessibilityContextValue {
   textSize: TextSizeStep;
   setTextSize: (step: TextSizeStep) => void;
-  highContrast: boolean;
-  setHighContrast: (enabled: boolean) => void;
-  toggleHighContrast: () => void;
 }
 
 const AccessibilityContext = createContext<AccessibilityContextValue | undefined>(
@@ -41,28 +37,17 @@ function readStoredTextSize(): TextSizeStep {
   return "md";
 }
 
-function readStoredHighContrast(): boolean {
-  if (typeof window === "undefined") return false;
-  try {
-    return window.localStorage.getItem(HIGH_CONTRAST_STORAGE_KEY) === "true";
-  } catch {
-    return false;
-  }
-}
-
 export function AccessibilityProvider({
   children,
 }: {
   children: React.ReactNode;
 }) {
   const [textSize, setTextSizeState] = useState<TextSizeStep>(readStoredTextSize);
-  const [highContrast, setHighContrastState] = useState<boolean>(
-    readStoredHighContrast
-  );
 
   useEffect(() => {
     const px = TEXT_SIZE_PX[textSize];
     document.documentElement.style.fontSize = `${px}px`;
+    document.documentElement.classList.remove("high-contrast");
     try {
       window.localStorage.setItem(TEXT_SIZE_STORAGE_KEY, textSize);
     } catch {
@@ -70,39 +55,16 @@ export function AccessibilityProvider({
     }
   }, [textSize]);
 
-  useEffect(() => {
-    document.documentElement.classList.toggle("high-contrast", highContrast);
-    try {
-      window.localStorage.setItem(
-        HIGH_CONTRAST_STORAGE_KEY,
-        highContrast ? "true" : "false"
-      );
-    } catch {
-      // Ignore storage access failures
-    }
-  }, [highContrast]);
-
   const setTextSize = useCallback((step: TextSizeStep) => {
     setTextSizeState(step);
-  }, []);
-
-  const setHighContrast = useCallback((enabled: boolean) => {
-    setHighContrastState(enabled);
-  }, []);
-
-  const toggleHighContrast = useCallback(() => {
-    setHighContrastState((prev) => !prev);
   }, []);
 
   const value = useMemo(
     () => ({
       textSize,
       setTextSize,
-      highContrast,
-      setHighContrast,
-      toggleHighContrast,
     }),
-    [textSize, setTextSize, highContrast, setHighContrast, toggleHighContrast]
+    [textSize, setTextSize]
   );
 
   return (

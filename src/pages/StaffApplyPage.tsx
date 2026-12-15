@@ -26,6 +26,7 @@ import {
   buildCredentialFilePath,
   validateCredentialFile,
 } from "@/src/lib/file-validation";
+import { fetchDirectory } from "@/src/lib/directory";
 import { supabase } from "@/src/lib/supabase";
 import type { DoctorRow, HospitalRow, NurseRow } from "@/src/types/database";
 
@@ -80,11 +81,8 @@ export function StaffApplyPage({ mode }: StaffApplyPageProps) {
     if (!supabase || !user) return;
     setLoading(true);
     try {
-      const [hospitalsRes, existingRes] = await Promise.all([
-        supabase
-          .from("hospitals")
-          .select("id, name, city, state, address, phone, registration_no, is_demo")
-          .order("name"),
+      const [directoryRes, existingRes] = await Promise.all([
+        fetchDirectory(),
         mode === "doctor"
           ? supabase
               .from("doctors")
@@ -98,9 +96,7 @@ export function StaffApplyPage({ mode }: StaffApplyPageProps) {
               .maybeSingle(),
       ]);
 
-      if (hospitalsRes.data) {
-        setHospitals(hospitalsRes.data as HospitalRow[]);
-      }
+      setHospitals(directoryRes.hospitals);
 
       if (mode === "doctor") {
         setExistingDoctor((existingRes.data as DoctorRow | null) ?? null);

@@ -16,7 +16,6 @@ export interface TranslationDictionary {
     decreaseText: string;
     normalText: string;
     increaseText: string;
-    highContrast: string;
   };
   dobSelect: {
     dayLabel: string;
@@ -40,18 +39,39 @@ export interface TranslationDictionary {
   };
   nav: {
     home: string;
+    patient: string;
+    doctors: string;
+    nurse: string;
+    hospital: string;
     forPatients: string;
     forDoctors: string;
     signIn: string;
     signOut: string;
     register: string;
+    myHealthCard: string;
     myRecords: string;
     share: string;
+    medicines: string;
     help: string;
+    privacy: string;
+    scanPrescription: string;
+    findPatient: string;
     searchPatient: string;
     scanQr: string;
     myPatients: string;
+    doctorMyPatients: string;
+    prescribe: string;
     transfers: string;
+    myHospitals: string;
+    patients: string;
+    intake: string;
+    dashboard: string;
+    doctorRequests: string;
+    ourDoctors: string;
+    nurses: string;
+    hospitalDetails: string;
+    doctorChecks: string;
+    hospitalApplications: string;
     notifications: string;
     checkIn: string;
     waitingList: string;
@@ -62,6 +82,8 @@ export interface TranslationDictionary {
     alerts: string;
     menuShort: string;
     closeShort: string;
+    accountLabel: string;
+    signedInAs: string;
   };
   common: {
     backToHome: string;
@@ -89,40 +111,106 @@ export interface TranslationDictionary {
   landing: {
     heroTitle: string;
     heroSubtitle: string;
-    primaryCta: string;
-    secondaryCta: string;
+    heroGenerationalNote: string;
+    heroPrimaryCta: string;
+    heroSecondaryCta: string;
     heroImageAlt: string;
-    heroImageFallbackTitle: string;
-    patientSectionTitle: string;
-    patientSectionSubtitle: string;
-    patientCards: {
-      healthCardTitle: string;
-      healthCardDesc: string;
-      recordsTitle: string;
-      recordsDesc: string;
-      shareTitle: string;
-      shareDesc: string;
+    highlightsTitle: string;
+    healthCardHighlight: {
+      title: string;
+      description: string;
+      points: [string, string, string];
+      imageAlt: string;
     };
-    doctorSectionTitle: string;
-    doctorSectionSubtitle: string;
-    doctorSearchLabel: string;
-    doctorSearchPlaceholder: string;
-    doctorSearchButton: string;
-    doctorScanButton: string;
-    doctorBenefits: {
-      first: string;
-      second: string;
-      third: string;
+    recordsHighlight: {
+      title: string;
+      description: string;
+      points: [string, string, string];
+      imageAlt: string;
     };
-    designSystemTitle: string;
-    consentDemoPrompt: string;
-    consentDemoSelectedAllow: string;
-    consentDemoSelectedDeny: string;
-    allergyDemoText: string;
-    waitingDemoText: string;
-    stepDemoTitle: string;
-    footerNote: string;
-    footerRoutesTitle: string;
+    rolesSectionTitle: string;
+    roleCards: {
+      patientTitle: string;
+      patientDesc: string;
+      patientCta: string;
+      doctorTitle: string;
+      doctorDesc: string;
+      doctorCta: string;
+      nurseTitle: string;
+      nurseDesc: string;
+      nurseCta: string;
+      hospitalTitle: string;
+      hospitalDesc: string;
+      hospitalCta: string;
+    };
+    howItWorksTitle: string;
+    howItWorksSubtitle: string;
+    howItWorksSteps: {
+      step1Number: string;
+      step1Title: string;
+      step1Description: string;
+      step1Points: [string, string, string];
+      step1ImageAlt: string;
+      step2Number: string;
+      step2Title: string;
+      step2Description: string;
+      step2Points: [string, string, string];
+      step2ImageAlt: string;
+      step3Number: string;
+      step3Title: string;
+      step3Description: string;
+      step3Points: [string, string, string];
+      step3ImageAlt: string;
+    };
+    footerDemoNotice: string;
+  };
+  entryPages: {
+    patients: {
+      title: string;
+      subtitle: string;
+      bullets: [string, string, string];
+      primaryCta: string;
+      secondaryCta: string;
+    };
+    doctors: {
+      title: string;
+      subtitle: string;
+      bullets: [string, string, string];
+      primaryCta: string;
+      secondaryCta: string;
+    };
+    nurses: {
+      title: string;
+      subtitle: string;
+      bullets: [string, string, string];
+      primaryCta: string;
+      secondaryCta: string;
+    };
+    hospitals: {
+      title: string;
+      subtitle: string;
+      bullets: [string, string, string];
+      primaryCta: string;
+      secondaryCta: string;
+    };
+  };
+  directoryPicker: {
+    searchLabel: string;
+    searchPlaceholder: string;
+    clearSearch: string;
+    coimbatoreHeading: string;
+    allCitiesHeading: string;
+    showOtherCities: string;
+    showCoimbatoreOnly: string;
+    doctorsAtHospitalTitle: string;
+    noHospitalsFound: string;
+    noDoctorsAtHospital: string;
+    loadingDirectory: string;
+    skipForNow: string;
+    selectedBadge: string;
+    changeHospital: string;
+    demoTestingNote: string;
+    demoDirectoryOnlyBadge: string;
   };
   register: {
     title: string;
@@ -1049,6 +1137,82 @@ export interface TranslationDictionary {
       body: string;
       actionLabel: string;
     };
+    hospitalRegister: {
+      title: string;
+      body: string;
+      primaryCta: string;
+      secondaryCta: string;
+    };
+    privacy: {
+      title: string;
+      subtitle: string;
+      points: [string, string, string];
+      actionLabel: string;
+    };
+    publicHelp: {
+      title: string;
+      subtitle: string;
+      points: [string, string, string];
+      primaryCta: string;
+      secondaryCta: string;
+    };
+    medicines: {
+      title: string;
+      subtitle: string;
+      noCardTitle: string;
+      noCardBody: string;
+      createCardAction: string;
+      viewRecordsAction: string;
+    };
+    doctorPatients: {
+      title: string;
+      body: string;
+      primaryCta: string;
+      secondaryCta: string;
+    };
+    doctorPrescribe: {
+      title: string;
+      body: string;
+      primaryCta: string;
+      secondaryCta: string;
+    };
+    doctorHospitals: {
+      title: string;
+      body: string;
+      primaryCta: string;
+      secondaryCta: string;
+    };
+    nurseIntake: {
+      title: string;
+      body: string;
+      primaryCta: string;
+      secondaryCta: string;
+    };
+    adminDoctorRequests: {
+      title: string;
+      body: string;
+      primaryCta: string;
+    };
+    adminOurDoctors: {
+      title: string;
+      body: string;
+      primaryCta: string;
+    };
+    adminNurses: {
+      title: string;
+      body: string;
+      primaryCta: string;
+    };
+    adminHospital: {
+      title: string;
+      body: string;
+      primaryCta: string;
+    };
+    superAdminHospitals: {
+      title: string;
+      body: string;
+      primaryCta: string;
+    };
   };
 }
 
@@ -1069,7 +1233,6 @@ export const translations: Record<Language, TranslationDictionary> = {
       decreaseText: "Smaller text",
       normalText: "Normal text",
       increaseText: "Larger text",
-      highContrast: "High contrast",
     },
     dobSelect: {
       dayLabel: "Day",
@@ -1111,18 +1274,39 @@ export const translations: Record<Language, TranslationDictionary> = {
     },
     nav: {
       home: "Home",
+      patient: "Patient",
+      doctors: "Doctors",
+      nurse: "Nurse",
+      hospital: "Hospital",
       forPatients: "For Patients",
       forDoctors: "For Doctors",
-      signIn: "Sign In",
-      signOut: "Sign Out",
-      register: "Get My Health Card",
+      signIn: "Sign in",
+      signOut: "Sign out",
+      register: "Get my Health Card",
+      myHealthCard: "My Health Card",
       myRecords: "My Records",
       share: "Share",
+      medicines: "Medicines",
       help: "Help",
-      searchPatient: "Find Patient",
+      privacy: "Privacy",
+      scanPrescription: "Scan prescription",
+      findPatient: "Find patient",
+      searchPatient: "Find patient",
       scanQr: "Scan QR",
       myPatients: "Shared With Me",
+      doctorMyPatients: "My patients",
+      prescribe: "Prescribe",
       transfers: "Transfers",
+      myHospitals: "My hospitals",
+      patients: "Patients",
+      intake: "Intake",
+      dashboard: "Dashboard",
+      doctorRequests: "Doctor requests",
+      ourDoctors: "Our doctors",
+      nurses: "Nurses",
+      hospitalDetails: "Hospital details",
+      doctorChecks: "Doctor checks",
+      hospitalApplications: "Hospital applications",
       notifications: "Notifications",
       checkIn: "Check-In",
       waitingList: "Waiting",
@@ -1133,6 +1317,8 @@ export const translations: Record<Language, TranslationDictionary> = {
       alerts: "Alerts",
       menuShort: "Menu",
       closeShort: "Close",
+      accountLabel: "Account",
+      signedInAs: "Signed in as",
     },
     common: {
       backToHome: "Back to Home",
@@ -1160,50 +1346,162 @@ export const translations: Record<Language, TranslationDictionary> = {
       remove: "Remove",
     },
     landing: {
-      heroTitle: "Your health card and records, safely in your hands.",
+      heroTitle: "All your health records, in one safe place.",
       heroSubtitle:
-        "Keep your prescriptions, test reports, and allergy notes together in one calm place. Share them with your doctor only when you say yes.",
-      primaryCta: "Get My Health Card",
-      secondaryCta: "Doctor & Clinic Portal",
+        "Your doctor always makes the medical decisions. Nothing is shared until you say yes.",
+      heroGenerationalNote:
+        "Easy to read for elders, and fast and organized for younger families and clinics.",
+      heroPrimaryCta: "Get my Health Card",
+      heroSecondaryCta: "Sign in",
       heroImageAlt:
-        "A friendly doctor talking with a patient holding a green health card in a bright clinic",
-      heroImageFallbackTitle: "Patient-owned health records",
-      patientSectionTitle: "Simple for patients and family attenders",
-      patientSectionSubtitle:
-        "Everything uses clear everyday words, large readable text, and your permission first.",
-      patientCards: {
-        healthCardTitle: "01. My Health Card",
-        healthCardDesc:
-          "One card you can carry on your phone or print on paper, so clinics never have to guess your details.",
-        recordsTitle: "02. My Records",
-        recordsDesc:
-          "Keep past prescriptions, lab tests, and important allergy alerts neatly sorted by each visit.",
-        shareTitle: "03. Share with my doctor",
-        shareDesc:
-          "Doctors only see your records when you tap \"Yes, allow\". You can stop sharing whenever you want.",
+        "An older patient smiling and showing a green Health Card to a friendly doctor in a bright clinic",
+      highlightsTitle: "Everything you need, clearly organized",
+      healthCardHighlight: {
+        title: "Your Health Card",
+        description:
+          "A personal Health Card with your own QR code and ID number. Show it on your phone or keep a printed copy in your wallet.",
+        points: [
+          "Works on any smartphone or on printed paper at the clinic desk",
+          "Helps reception and nurses find your card without long forms",
+          "Parents and family members can manage cards for elders or children",
+        ],
+        imageAlt:
+          "A green QR Health Card resting beside a smartphone and printed paper card on a sunlit desk",
       },
-      doctorSectionTitle: "Fast and calm for doctors and nurses",
-      doctorSectionSubtitle:
-        "No complicated menus. Look up a patient by name or phone, or scan their Health Card QR code.",
-      doctorSearchLabel: "Find a patient",
-      doctorSearchPlaceholder: "Enter name, phone number, or card code",
-      doctorSearchButton: "Find Patient",
-      doctorScanButton: "Scan QR",
-      doctorBenefits: {
-        first: "See allergy warnings clearly before writing a prescription.",
-        second: "Review past test reports without repeating unnecessary scans.",
-        third: "Software only organizes the page — the doctor makes every medical decision.",
+      recordsHighlight: {
+        title: "Your Records",
+        description:
+          "Keep lab reports, scan summaries, allergies, vitals, and medicines together in one calm timeline so nothing gets misplaced.",
+        points: [
+          "Save prescriptions, blood tests, and X-rays sorted by visit date",
+          "Read current medicines in plain words: what to take, when, and why",
+          "Track blood pressure, blood sugar, and weight across hospital visits",
+        ],
+        imageAlt:
+          "Organized medical folders, a lab report, a prescription sheet, and a timeline tablet on a bright table",
       },
-      designSystemTitle: "Built to feel clear and reassuring",
-      consentDemoPrompt: "Allow Dr. Priya Nair to view My Records for today's visit?",
-      consentDemoSelectedAllow: "You allowed sharing for this visit.",
-      consentDemoSelectedDeny: "Nothing was shared. Only you can see your records.",
-      allergyDemoText: "Allergy warning: Penicillin — causes skin rash.",
-      waitingDemoText: "Waiting for doctor — checked in at 10:15 AM.",
-      stepDemoTitle: "Step-by-step forms with one small group of questions at a time",
-      footerNote:
-        "UniCase helps organize your health records. Your doctor always makes all clinical decisions.",
-      footerRoutesTitle: "Explore screens",
+      rolesSectionTitle: "Choose how you use UniCase",
+      roleCards: {
+        patientTitle: "I'm a Patient or Family member",
+        patientDesc:
+          "Keep your Health Card, past reports, and prescriptions safe on your phone or paper.",
+        patientCta: "Continue as Patient",
+        doctorTitle: "I'm a Doctor",
+        doctorDesc:
+          "View records a patient chooses to share and write clear digital prescriptions.",
+        doctorCta: "Continue as Doctor",
+        nurseTitle: "I'm a Nurse",
+        nurseDesc:
+          "Help patients check in calmly and record vitals when they grant access.",
+        nurseCta: "Continue as Nurse",
+        hospitalTitle: "I'm a Hospital",
+        hospitalDesc:
+          "Connect your doctors and nurses in one organized clinic workspace.",
+        hospitalCta: "Continue as Hospital",
+      },
+      howItWorksTitle: "How it works",
+      howItWorksSubtitle:
+        "Three simple steps designed for older adults, younger family helpers, and care teams.",
+      howItWorksSteps: {
+        step1Number: "1",
+        step1Title: "Get your Health Card",
+        step1Description:
+          "Create your personal card in a few calm steps, on your own or with a family member helping.",
+        step1Points: [
+          "Add your name, date of birth, and basic blood group",
+          "Pick your usual hospital and doctor, or skip for later",
+          "Use your QR Health Card right away on screen or paper",
+        ],
+        step1ImageAlt:
+          "A younger family member sitting warmly with an older parent looking at a green Health Card together",
+        step2Number: "2",
+        step2Title: "Add your reports",
+        step2Description:
+          "Bring your paper folders and prescriptions together once so you do not have to carry heavy files.",
+        step2Points: [
+          "Upload PDFs or take a clear photo of paper lab reports",
+          "Note allergies and ongoing medicines so doctors see them first",
+          "Check extracted text side-by-side before saving scanned reports",
+        ],
+        step2ImageAlt:
+          "Hands holding a smartphone over a paper lab report to save it into a neat digital folder",
+        step3Number: "3",
+        step3Title: "You choose who can see them",
+        step3Description:
+          "Your records stay private until you tap Allow for a doctor, nurse, or clinic visit.",
+        step3Points: [
+          "Review every access request clearly before approving",
+          "Choose which report categories and how many days to share",
+          "Stop sharing anytime and see every access in your history log",
+        ],
+        step3ImageAlt:
+          "A patient and doctor seated across a table with a green consent shield between them",
+      },
+      footerDemoNotice: "Demo only. Do not enter real patient information.",
+    },
+    entryPages: {
+      patients: {
+        title: "For Patients and Family members",
+        subtitle: "Your Health Card and medical reports stay in your hands.",
+        bullets: [
+          "Get a personal Health Card with a QR code you can show on your phone or print.",
+          "Store test reports, scan summaries, allergies, and prescriptions in one calm place.",
+          "You choose which doctor or clinic can see your records, and you can stop sharing anytime.",
+        ],
+        primaryCta: "Get my Health Card",
+        secondaryCta: "Sign in",
+      },
+      doctors: {
+        title: "For Doctors",
+        subtitle: "Clear patient records with patient permission first.",
+        bullets: [
+          "Find patients who shared their Health Card or scan their QR code in seconds.",
+          "Review allergies, vitals, and past reports before making every medical decision.",
+          "Create clear prescriptions with a pharmacy barcode that patients can easily read.",
+        ],
+        primaryCta: "Sign in",
+        secondaryCta: "Apply to join as a doctor",
+      },
+      nurses: {
+        title: "For Nurses",
+        subtitle: "Calm check-ins and vitals support for your care team.",
+        bullets: [
+          "See patients who checked in and granted permission for today's visit.",
+          "Record vitals like blood pressure, temperature, and weight clearly.",
+          "Keep patient allergies and waiting status easy for doctors to spot.",
+        ],
+        primaryCta: "Sign in",
+        secondaryCta: "Apply as a nurse",
+      },
+      hospitals: {
+        title: "For Hospitals and Clinics",
+        subtitle: "One simple workspace for your verified medical staff.",
+        bullets: [
+          "Review and approve doctors and nurses joining your hospital.",
+          "Keep your hospital details and care team list up to date.",
+          "Every record access stays logged and requires patient approval.",
+        ],
+        primaryCta: "Sign in",
+        secondaryCta: "Register my hospital",
+      },
+    },
+    directoryPicker: {
+      searchLabel: "Search hospital, area, or doctor",
+      searchPlaceholder: "Type hospital name, area, doctor, or specialty",
+      clearSearch: "Clear search",
+      coimbatoreHeading: "Hospitals in Coimbatore",
+      allCitiesHeading: "All active hospitals",
+      showOtherCities: "Show other cities",
+      showCoimbatoreOnly: "Show Coimbatore only",
+      doctorsAtHospitalTitle: "Doctors at this hospital",
+      noHospitalsFound: "No matching active hospitals found. Try clearing the search or checking other cities.",
+      noDoctorsAtHospital: "No verified doctors are listed for this hospital yet.",
+      loadingDirectory: "Loading hospitals and doctors...",
+      skipForNow: "Skip for now",
+      selectedBadge: "Selected",
+      changeHospital: "Choose another hospital",
+      demoTestingNote: "Hospitals and doctors shown here are demo data for testing.",
+      demoDirectoryOnlyBadge: "Demo listing (needs active doctor account for live sharing)",
     },
     register: {
       title: "Get My Health Card",
@@ -2227,6 +2525,91 @@ export const translations: Record<Language, TranslationDictionary> = {
         body: "The link may have changed or been typed wrong. Let us take you back to the home page.",
         actionLabel: "Back to Home",
       },
+      hospitalRegister: {
+        title: "Register your hospital",
+        body: "Hospital registration is coming soon. You can still sign in if your hospital account is already set up.",
+        primaryCta: "Sign in",
+        secondaryCta: "Back to Hospital page",
+      },
+      privacy: {
+        title: "Privacy and consent",
+        subtitle: "You stay in control of your health records.",
+        points: [
+          "Nothing is shared with a doctor, nurse, or hospital until you say yes.",
+          "You can stop sharing access at any time from your Share page.",
+          "Every view and download of your records is logged so you can review who looked at them.",
+        ],
+        actionLabel: "Back to Home",
+      },
+      publicHelp: {
+        title: "Help and guidance",
+        subtitle: "Simple steps to get started with UniCase.",
+        points: [
+          "Patients and family attenders can start on the Patient page to create a Health Card.",
+          "Doctors, nurses, and hospitals can sign in or submit an application from their role page.",
+          "Pharmacists can check a prescription barcode from Scan prescription without creating an account.",
+        ],
+        primaryCta: "Back to Home",
+        secondaryCta: "Scan prescription",
+      },
+      medicines: {
+        title: "My Medicines",
+        subtitle: "Prescriptions shared by your doctors, ready to view or print.",
+        noCardTitle: "No Health Card selected yet",
+        noCardBody:
+          "Create or open your Health Card first to see your medicines and prescriptions.",
+        createCardAction: "Get my Health Card",
+        viewRecordsAction: "Open My Records",
+      },
+      doctorPatients: {
+        title: "My patients",
+        body: "Open Find patient to search or view patients who have shared their records with you.",
+        primaryCta: "Find patient",
+        secondaryCta: "Scan prescription",
+      },
+      doctorPrescribe: {
+        title: "Prescribe",
+        body: "First select a shared patient from Find patient, then add a prescription safely inside their chart.",
+        primaryCta: "Find patient",
+        secondaryCta: "Transfers",
+      },
+      doctorHospitals: {
+        title: "My hospitals",
+        body: "Your clinic memberships and hospital application status are shown in your doctor workspace.",
+        primaryCta: "Find patient",
+        secondaryCta: "Apply to join as a doctor",
+      },
+      nurseIntake: {
+        title: "Patient intake",
+        body: "Choose a patient from the Patients list to check them in and record vitals.",
+        primaryCta: "Open Patients list",
+        secondaryCta: "Scan QR",
+      },
+      adminDoctorRequests: {
+        title: "Doctor requests",
+        body: "Review pending doctor and nurse join requests from your hospital dashboard.",
+        primaryCta: "Open Dashboard",
+      },
+      adminOurDoctors: {
+        title: "Our doctors",
+        body: "View active doctors at your hospital and manage their clinic status on your dashboard.",
+        primaryCta: "Open Dashboard",
+      },
+      adminNurses: {
+        title: "Nurses",
+        body: "Manage nurse requests and active nurses at your hospital from your dashboard.",
+        primaryCta: "Open Dashboard",
+      },
+      adminHospital: {
+        title: "Hospital details",
+        body: "View your hospital name, city, and care team setup from your dashboard.",
+        primaryCta: "Open Dashboard",
+      },
+      superAdminHospitals: {
+        title: "Hospital applications",
+        body: "Review pending hospital applications alongside doctor verification checks.",
+        primaryCta: "Open Doctor checks",
+      },
     },
   },
   ta: {
@@ -2245,7 +2628,6 @@ export const translations: Record<Language, TranslationDictionary> = {
       decreaseText: "சிறிய எழுத்து",
       normalText: "சாதாரண எழுத்து",
       increaseText: "பெரிய எழுத்து",
-      highContrast: "உயர் மாறுபாடு",
     },
     dobSelect: {
       dayLabel: "நாள்",
@@ -2287,18 +2669,39 @@ export const translations: Record<Language, TranslationDictionary> = {
     },
     nav: {
       home: "முகப்பு",
+      patient: "நோயாளி",
+      doctors: "மருத்துவர்கள்",
+      nurse: "செவிலியர்",
+      hospital: "மருத்துவமனை",
       forPatients: "நோயாளிகளுக்கு",
       forDoctors: "மருத்துவர்களுக்கு",
       signIn: "உள்நுழைக",
       signOut: "வெளியேறு",
       register: "என் உடல்நல அட்டை பெறுக",
+      myHealthCard: "என் உடல்நல அட்டை",
       myRecords: "என் பதிவுகள்",
       share: "பகிர்",
+      medicines: "மருந்துகள்",
       help: "உதவி",
+      privacy: "தனியுரிமை",
+      scanPrescription: "மருந்துச் சீட்டு ஸ்கேன்",
+      findPatient: "நோயாளியைத் தேடு",
       searchPatient: "நோயாளியைத் தேடு",
       scanQr: "QR ஸ்கேன்",
       myPatients: "என்னுடன் பகிரப்பட்டவை",
+      doctorMyPatients: "என் நோயாளிகள்",
+      prescribe: "மருந்து எழுது",
       transfers: "இடமாற்றங்கள்",
+      myHospitals: "என் மருத்துவமனைகள்",
+      patients: "நோயாளிகள்",
+      intake: "முதல் பதிவு",
+      dashboard: "முகப்புப் பலகை",
+      doctorRequests: "மருத்துவர் கோரிக்கைகள்",
+      ourDoctors: "எங்கள் மருத்துவர்கள்",
+      nurses: "செவிலியர்கள்",
+      hospitalDetails: "மருத்துவமனை விவரம்",
+      doctorChecks: "மருத்துவர் சரிபார்ப்பு",
+      hospitalApplications: "மருத்துவமனை விண்ணப்பங்கள்",
       notifications: "அறிவிப்புகள்",
       checkIn: "பதிவு",
       waitingList: "காத்திருப்போர்",
@@ -2309,6 +2712,8 @@ export const translations: Record<Language, TranslationDictionary> = {
       alerts: "அறிவிப்பு",
       menuShort: "பட்டியல்",
       closeShort: "மூடு",
+      accountLabel: "கணக்கு",
+      signedInAs: "உள்நுழைந்தவர்",
     },
     common: {
       backToHome: "முகப்புக்குச் செல்லவும்",
@@ -2336,50 +2741,163 @@ export const translations: Record<Language, TranslationDictionary> = {
       remove: "நீக்கு",
     },
     landing: {
-      heroTitle: "உங்கள் உடல்நல அட்டையும் பதிவுகளும் பாதுகாப்பாக உங்கள் கையில்.",
+      heroTitle: "உங்கள் உடல்நலப் பதிவுகள் அனைத்தும் ஒரே பாதுகாப்பான இடத்தில்.",
       heroSubtitle:
-        "மருந்துச் சீட்டுகள், பரிசோதனை அறிக்கைகள் மற்றும் ஒவ்வாமை குறிப்புகளை ஒரே இடத்தில் வைத்திருங்கள். நீங்கள் அனுமதித்தால் மட்டுமே மருத்துவர் பார்க்க முடியும்.",
-      primaryCta: "என் உடல்நல அட்டை பெறுக",
-      secondaryCta: "மருத்துவர் & மருத்துவமனை",
+        "மருத்துவ முடிவுகளை எப்போதும் உங்கள் மருத்துவரே எடுப்பார். நீங்கள் ஆம் என்று சொல்லும் வரை எதுவும் பகிரப்படாது.",
+      heroGenerationalNote:
+        "பெரியவர்களுக்குப் படிக்க எளிமையாகவும், இளைய குடும்பத்தினருக்கும் மருத்துவமனைகளுக்கும் வேகமாகவும் வடிவமைக்கப்பட்டுள்ளது.",
+      heroPrimaryCta: "என் உடல்நல அட்டை பெறுக",
+      heroSecondaryCta: "உள்நுழைக",
       heroImageAlt:
-        "பசுமை நிற உடல்நல அட்டையை வைத்திருக்கும் நோயாளியுடன் பேசும் நட்பான மருத்துவர்",
-      heroImageFallbackTitle: "நோயாளி உரிமையுள்ள உடல்நலப் பதிவுகள்",
-      patientSectionTitle: "நோயாளிகளுக்கும் உதவியாளர்களுக்கும் எளிமையானது",
-      patientSectionSubtitle:
-        "அன்றாட எளிய சொற்கள், பெரிய எழுத்துகள் மற்றும் உங்கள் அனுமதியே முதன்மையானது.",
-      patientCards: {
-        healthCardTitle: "01. என் உடல்நல அட்டை",
-        healthCardDesc:
-          "கைபேசியிலோ காகிதத்திலோ எடுத்துச் செல்லக்கூடிய ஒரே அட்டை. மருத்துவமனையில் விவரங்களைத் தேட வேண்டியதில்லை.",
-        recordsTitle: "02. என் பதிவுகள்",
-        recordsDesc:
-          "பழைய மருந்துச் சீட்டுகள், ஆய்வக அறிக்கைகள் மற்றும் ஒவ்வாமை எச்சரிக்கைகளை வருகை வாரியாக ஒழுங்குபடுத்துங்கள்.",
-        shareTitle: "03. மருத்துவருடன் பகிர்",
-        shareDesc:
-          "நீங்கள் \"ஆம், அனுமதி\" என்று தட்டினால் மட்டுமே மருத்துவர் பார்க்க முடியும். எப்போது வேண்டுமானாலும் நிறுத்தலாம்.",
+        "ஒரு மூத்த நோயாளி புன்னகையுடன் தனது பச்சை உடல்நல அட்டையை மருத்துவரிடம் காட்டும் காட்சி",
+      highlightsTitle: "தேவையான அனைத்தும் தெளிவாக ஒரே இடத்தில்",
+      healthCardHighlight: {
+        title: "உங்கள் உடல்நல அட்டை",
+        description:
+          "உங்கள் தனிப்பட்ட QR குறியீடு மற்றும் அடையாள எண்ணுடன் கூடிய உடல்நல அட்டை. கைபேசியில் காட்டலாம் அல்லது காகிதத்தில் அச்சிட்டு வைத்திருக்கலாம்.",
+        points: [
+          "கைபேசியிலும் சரி, அச்சிட்ட காகித அட்டையிலும் சரி எளிதாகப் பயன்படுத்தலாம்",
+          "மருத்துவமனை வரவேற்பில் நீண்ட படிவங்கள் இல்லாமல் உடனே பதிவு செய்ய உதவும்",
+          "பெற்றோர் மற்றும் குடும்ப உறுப்பினர்களின் அட்டைகளை ஒரே கணக்கில் நிர்வகிக்கலாம்",
+        ],
+        imageAlt:
+          "மேசை மீது QR குறியீட்டுடன் கூடிய பச்சை உடல்நல அட்டை, கைபேசி மற்றும் காகித அட்டை",
       },
-      doctorSectionTitle: "மருத்துவர்களுக்கும் செவிலியர்களுக்கும் எளிதானது",
-      doctorSectionSubtitle:
-        "சிக்கலான மெனுக்கள் இல்லை. பெயர் அல்லது தொலைபேசி மூலம் தேடுங்கள், அல்லது QR அட்டையை ஸ்கேன் செய்யுங்கள்.",
-      doctorSearchLabel: "நோயாளியைத் தேடுங்கள்",
-      doctorSearchPlaceholder: "பெயர், தொலைபேசி அல்லது அட்டை எண்",
-      doctorSearchButton: "நோயாளியைத் தேடு",
-      doctorScanButton: "QR ஸ்கேன்",
-      doctorBenefits: {
-        first: "மருந்து எழுதும் முன் ஒவ்வாமை எச்சரிக்கைகளைத் தெளிவாகப் பாருங்கள்.",
-        second: "தேவையற்ற பரிசோதனைகளைத் தவிர்த்து பழைய அறிக்கைகளை உடனே பாருங்கள்.",
-        third: "மென்பொருள் தகவல்களை ஒழுங்குபடுத்தும் — மருத்துவ முடிவுகள் அனைத்தும் மருத்துவரின் கையில்.",
+      recordsHighlight: {
+        title: "உங்கள் பதிவுகள்",
+        description:
+          "ஆய்வக அறிக்கைகள், ஸ்கேன் சுருக்கங்கள், ஒவ்வாமைகள், உடல்நல அளவுகள் மற்றும் மருந்துகளை தேதி வாரியாகப் பாதுகாப்பாக வைத்திருங்கள்.",
+        points: [
+          "மருந்துச் சீட்டுகள், இரத்தப் பரிசோதனைகள் மற்றும் X-ray பதிவுகளை ஒரே இடத்தில் சேமிக்கலாம்",
+          "எந்த மருந்தை, எப்போது, எதற்காக எடுக்க வேண்டும் என்பதைத் தெளிவான தமிழில் படிக்கலாம்",
+          "இரத்த அழுத்தம், சர்க்கரை அளவு மற்றும் எடையை தொடர்ந்து கண்காணிக்கலாம்",
+        ],
+        imageAlt:
+          "மேசை மீது ஒழுங்காக அடுக்கப்பட்ட மருத்துவ கோப்புகள், ஆய்வக அறிக்கை மற்றும் மருந்துச் சீட்டு",
       },
-      designSystemTitle: "தெளிவான மற்றும் நம்பிக்கையூட்டும் வடிவமைப்பு",
-      consentDemoPrompt: "இன்றைய வருகைக்கு மருத்துவர் பிரியா நாயர் என் பதிவுகளைப் பார்க்க அனுமதிக்கவா?",
-      consentDemoSelectedAllow: "இந்த வருகைக்குப் பகிர அனுமதி வழங்கப்பட்டது.",
-      consentDemoSelectedDeny: "எதுவும் பகிரப்படவில்லை. உங்கள் பதிவுகள் உங்களிடம் மட்டுமே உள்ளன.",
-      allergyDemoText: "ஒவ்வாமை எச்சரிக்கை: பெனிசிலின் — தோல் அரிப்பு ஏற்படும்.",
-      waitingDemoText: "மருத்துவருக்காகக் காத்திருப்பு — காலை 10:15 மணிக்குப் பதிவு செய்யப்பட்டது.",
-      stepDemoTitle: "ஒரு நேரத்தில் ஒரு சிறிய கேள்வித் தொகுப்புடன் படிப்படியான படிவங்கள்",
-      footerNote:
-        "UniCase உங்கள் உடல்நலப் பதிவுகளை ஒழுங்குபடுத்த உதவுகிறது. மருத்துவ முடிவுகள் அனைத்தும் உங்கள் மருத்துவரால் மட்டுமே எடுக்கப்படுகின்றன.",
-      footerRoutesTitle: "பக்கங்களைப் பார்க்கவும்",
+      rolesSectionTitle: "UniCase-ஐ நீங்கள் எப்படிப் பயன்படுத்துகிறீர்கள் என்பதைத் தேர்ந்தெடுக்கவும்",
+      roleCards: {
+        patientTitle: "நான் நோயாளி அல்லது குடும்ப உறுப்பினர்",
+        patientDesc:
+          "உங்கள் உடல்நல அட்டை, பழைய அறிக்கைகள் மற்றும் மருந்துச் சீட்டுகளைப் பாதுகாப்பாக வைத்திருங்கள்.",
+        patientCta: "நோயாளியாகத் தொடர்க",
+        doctorTitle: "நான் மருத்துவர்",
+        doctorDesc:
+          "நோயாளி அனுமதித்த பதிவுகளைப் பார்த்து தெளிவான மருந்துச் சீட்டுகளை வழங்குங்கள்.",
+        doctorCta: "மருத்துவராகத் தொடர்க",
+        nurseTitle: "நான் செவிலியர்",
+        nurseDesc:
+          "நோயாளி அனுமதி அளித்ததும் அமைதியாகப் பதிவு செய்து உடல்நல அளவுகளைக் குறியுங்கள்.",
+        nurseCta: "செவிலியராகத் தொடர்க",
+        hospitalTitle: "நான் மருத்துவமனை",
+        hospitalDesc:
+          "உங்கள் மருத்துவர்களையும் செவிலியர்களையும் ஒரே இடத்தில் இணைத்து நிர்வகியுங்கள்.",
+        hospitalCta: "மருத்துவமனையாகத் தொடர்க",
+      },
+      howItWorksTitle: "இது எப்படி வேலை செய்கிறது",
+      howItWorksSubtitle:
+        "மூத்த குடிமக்கள், குடும்ப உறுப்பினர்கள் மற்றும் மருத்துவக் குழுக்கள் அனைவருக்கும் எளிய மூன்று படிகள்.",
+      howItWorksSteps: {
+        step1Number: "1",
+        step1Title: "உங்கள் உடல்நல அட்டையைப் பெறுங்கள்",
+        step1Description:
+          "நீங்களாகவே அல்லது குடும்பத்தினர் உதவியுடன் சில எளிய படிகளில் உங்கள் அட்டையை உருவாக்குங்கள்.",
+        step1Points: [
+          "பெயர், பிறந்த தேதி மற்றும் இரத்த வகையை உள்ளிடுங்கள்",
+          "உங்கள் வழக்கமான மருத்துவமனை மற்றும் மருத்துவரைத் தேர்வு செய்யுங்கள் அல்லது தவிர்க்கலாம்",
+          "உடனே உங்கள் QR உடல்நல அட்டையைத் திரையிலோ காகிதத்திலோ பெறுங்கள்",
+        ],
+        step1ImageAlt:
+          "ஒரு இளைய குடும்ப உறுப்பினரும் மூத்த பெற்றோரும் இணைந்து பச்சை உடல்நல அட்டையைப் பார்க்கும் காட்சி",
+        step2Number: "2",
+        step2Title: "உங்கள் அறிக்கைகளைச் சேருங்கள்",
+        step2Description:
+          "காகிதக் கோப்புகளை சுமந்து செல்லாமல் பழைய அறிக்கைகளையும் மருந்துச் சீட்டுகளையும் ஒரே இடத்தில் சேமிக்கவும்.",
+        step2Points: [
+          "PDF கோப்புகளைப் பதிவேற்றுங்கள் அல்லது காகித அறிக்கையைப் படம் பிடியுங்கள்",
+          "மருத்துவர்கள் முதலில் பார்க்கும் வகையில் ஒவ்வாமை மற்றும் மருந்துகளைக் குறியுங்கள்",
+          "ஸ்கேன் செய்த உரையைச் சேமிப்பதற்கு முன் அருகருகே சரிபார்க்கலாம்",
+        ],
+        step2ImageAlt:
+          "காகித ஆய்வக அறிக்கையை கைபேசி மூலம் படம் பிடித்து டிஜிட்டல் கோப்பில் சேமிக்கும் காட்சி",
+        step3Number: "3",
+        step3Title: "யார் பார்க்கலாம் என்பதை நீங்களே தேர்வு செய்யுங்கள்",
+        step3Description:
+          "நீங்கள் அனுமதி அளிக்கும் வரை உங்கள் பதிவுகள் எப்போதும் உங்களுடையதாகவே இருக்கும்.",
+        step3Points: [
+          "மருத்துவர் அல்லது செவிலியரின் கோரிக்கையைப் படித்துப் பிறகே அனுமதி அளிக்கலாம்",
+          "எந்தப் பிரிவுகளை, எத்தனை நாட்களுக்குப் பகிர வேண்டும் என்பதைத் தேர்ந்தெடுக்கலாம்",
+          "எப்போது வேண்டுமானாலும் பகிர்வை நிறுத்தலாம்; பார்வை வரலாற்றையும் பார்க்கலாம்",
+        ],
+        step3ImageAlt:
+          "மருத்துவர் மற்றும் நோயாளி நடுவே பாதுகாப்பான பச்சை அனுமதி கேடயத்துடன் உரையாடும் காட்சி",
+      },
+      footerDemoNotice:
+        "மாதிரிக்கு மட்டுமே. உண்மையான நோயாளி தகவல்களை உள்ளிட வேண்டாம்.",
+    },
+    entryPages: {
+      patients: {
+        title: "நோயாளிகள் மற்றும் குடும்ப உறுப்பினர்களுக்கு",
+        subtitle: "உங்கள் உடல்நல அட்டையும் அறிக்கைகளும் எப்போதும் உங்கள் கையில்.",
+        bullets: [
+          "கைபேசியிலோ காகிதத்திலோ காட்டக்கூடிய QR குறியீட்டுடன் கூடிய தனிப்பட்ட உடல்நல அட்டையைப் பெறுங்கள்.",
+          "பரிசோதனை அறிக்கைகள், ஒவ்வாமை குறிப்புகள் மற்றும் மருந்துச் சீட்டுகளை ஒரே இடத்தில் சேமிக்கவும்.",
+          "எந்த மருத்துவர் அல்லது மருத்துவமனை பார்க்கலாம் என்பதை நீங்களே தேர்வு செய்து எப்போது வேண்டுமானாலும் நிறுத்தலாம்.",
+        ],
+        primaryCta: "என் உடல்நல அட்டை பெறுக",
+        secondaryCta: "உள்நுழைக",
+      },
+      doctors: {
+        title: "மருத்துவர்களுக்கு",
+        subtitle: "நோயாளி அனுமதியுடன் தெளிவான மருத்துவப் பதிவுகள்.",
+        bullets: [
+          "உடல்நல அட்டையைப் பகிர்ந்த நோயாளிகளைத் தேடுங்கள் அல்லது QR குறியீட்டை ஸ்கேன் செய்யுங்கள்.",
+          "மருத்துவ முடிவுகளை எடுப்பதற்கு முன் ஒவ்வாமை, உடல்நல அளவுகள் மற்றும் பழைய அறிக்கைகளைப் பாருங்கள்.",
+          "மருந்தக பார்கோடுடன் கூடிய தெளிவான டிஜிட்டல் மருந்துச் சீட்டுகளை வழங்குங்கள்.",
+        ],
+        primaryCta: "உள்நுழைக",
+        secondaryCta: "மருத்துவராக இணைய விண்ணப்பிக்கவும்",
+      },
+      nurses: {
+        title: "செவிலியர்களுக்கு",
+        subtitle: "மருத்துவக் குழுவிற்கு அமைதியான நோயாளி பதிவு மற்றும் அளவுப் பதிவு.",
+        bullets: [
+          "இன்றைய வருகைக்கு அனுமதி வழங்கிய நோயாளிகளைத் தெளிவாகப் பாருங்கள்.",
+          "இரத்த அழுத்தம், வெப்பநிலை மற்றும் எடை போன்ற உடல்நல அளவுகளை எளிதாகப் பதிவு செய்யுங்கள்.",
+          "மருத்துவர்கள் எளிதில் காணும் வகையில் ஒவ்வாமை மற்றும் காத்திருப்பு நிலையைக் குறியுங்கள்.",
+        ],
+        primaryCta: "உள்நுழைக",
+        secondaryCta: "செவிலியராக விண்ணப்பிக்கவும்",
+      },
+      hospitals: {
+        title: "மருத்துவமனைகள் மற்றும் கிளினிக்குகளுக்கு",
+        subtitle: "உங்கள் சரிபார்க்கப்பட்ட மருத்துவக் குழுவிற்கு ஒரே எளிய இடம்.",
+        bullets: [
+          "உங்கள் மருத்துவமனையில் இணையும் மருத்துவர்கள் மற்றும் செவிலியர்களின் விண்ணப்பங்களைச் சரிபார்க்கவும்.",
+          "மருத்துவமனை விவரங்களையும் பணியாளர் பட்டியலையும் புதுப்பித்து வைத்திருங்கள்.",
+          "ஒவ்வொரு பதிவும் நோயாளியின் அனுமதியுடன் பாதுகாப்பாகப் பகிரப்படும்.",
+        ],
+        primaryCta: "உள்நுழைக",
+        secondaryCta: "என் மருத்துவமனையைப் பதிவு செய்க",
+      },
+    },
+    directoryPicker: {
+      searchLabel: "மருத்துவமனை, பகுதி அல்லது மருத்துவரைத் தேடுங்கள்",
+      searchPlaceholder: "மருத்துவமனை, பகுதி, மருத்துவர் அல்லது பிரிவு பெயரைத் தட்டச்சு செய்யவும்",
+      clearSearch: "தேடலை அழி",
+      coimbatoreHeading: "கோயம்புத்தூரில் உள்ள மருத்துவமனைகள்",
+      allCitiesHeading: "செயலில் உள்ள அனைத்து மருத்துவமனைகள்",
+      showOtherCities: "மற்ற நகரங்களைக் காட்டு",
+      showCoimbatoreOnly: "கோயம்புத்தூர் மட்டும் காட்டு",
+      doctorsAtHospitalTitle: "இந்த மருத்துவமனையில் உள்ள மருத்துவர்கள்",
+      noHospitalsFound: "பொருந்தும் மருத்துவமனைகள் இல்லை. தேடலை அழிக்கவும் அல்லது மற்ற நகரங்களைப் பார்க்கவும்.",
+      noDoctorsAtHospital: "இந்த மருத்துவமனையில் சரிபார்க்கப்பட்ட மருத்துவர்கள் இன்னும் பட்டியலிடப்படவில்லை.",
+      loadingDirectory: "மருத்துவமனைகளும் மருத்துவர்களும் ஏற்றப்படுகின்றன...",
+      skipForNow: "இப்போது தவிர்",
+      selectedBadge: "தேர்ந்தெடுக்கப்பட்டது",
+      changeHospital: "வேறு மருத்துவமனையைத் தேர்ந்தெடு",
+      demoTestingNote: "இங்கே காட்டப்படும் மருத்துவமனைகளும் மருத்துவர்களும் சோதனைக்கான மாதிரித் தரவுகளாகும்.",
+      demoDirectoryOnlyBadge: "மாதிரிப் பட்டியல் (நேரடி பகிர்விற்கு செயலில் உள்ள மருத்துவர் கணக்கு தேவை)",
     },
     register: {
       title: "என் உடல்நல அட்டை பெறுக",
@@ -3401,6 +3919,91 @@ export const translations: Record<Language, TranslationDictionary> = {
         title: "இந்தப் பக்கத்தைக் காணவில்லை",
         body: "இணைப்பு மாறியிருக்கலாம் அல்லது தவறாகத் தட்டச்சு செய்யப்பட்டிருக்கலாம். முகப்புப் பக்கத்திற்குத் திரும்புவோம்.",
         actionLabel: "முகப்புக்குச் செல்லவும்",
+      },
+      hospitalRegister: {
+        title: "உங்கள் மருத்துவமனையைப் பதிவு செய்யுங்கள்",
+        body: "மருத்துவமனைப் பதிவு வசதி விரைவில் வருகிறது. உங்கள் மருத்துவமனை கணக்கு ஏற்கனவே இருந்தால் இப்போது உள்நுழையலாம்.",
+        primaryCta: "உள்நுழைக",
+        secondaryCta: "மருத்துவமனை பக்கத்திற்குத் திரும்புக",
+      },
+      privacy: {
+        title: "தனியுரிமை மற்றும் அனுமதி",
+        subtitle: "உங்கள் உடல்நலப் பதிவுகளின் முழுக் கட்டுப்பாடும் உங்களிடம் உள்ளது.",
+        points: [
+          "நீங்கள் ஆம் என்று சொல்லும் வரை மருத்துவர், செவிலியர் அல்லது மருத்துவமனையுடன் எதுவும் பகிரப்படாது.",
+          "பகிர் பக்கத்தில் இருந்து எப்போது வேண்டுமானாலும் அனுமதியை நிறுத்தலாம்.",
+          "உங்கள் பதிவுகளை யார் பார்த்தார்கள் மற்றும் பதிவிறக்கினார்கள் என்பதை நீங்கள் எப்போதும் பார்க்கலாம்.",
+        ],
+        actionLabel: "முகப்புக்குச் செல்லவும்",
+      },
+      publicHelp: {
+        title: "உதவி மற்றும் வழிகாட்டுதல்",
+        subtitle: "UniCase-ஐத் தொடங்க எளிய வழிகள்.",
+        points: [
+          "நோயாளிகளும் குடும்ப உதவியாளர்களும் நோயாளி பக்கத்தில் இருந்து உடல்நல அட்டையைத் தொடங்கலாம்.",
+          "மருத்துவர்கள், செவிலியர்கள் மற்றும் மருத்துவமனைகள் தங்கள் பக்கத்தில் உள்நுழையலாம் அல்லது விண்ணப்பிக்கலாம்.",
+          "மருந்தாளர்கள் கணக்கு இல்லாமலேயே மருந்துச் சீட்டு ஸ்கேன் மூலம் மருந்துச் சீட்டைச் சரிபார்க்கலாம்.",
+        ],
+        primaryCta: "முகப்புக்குச் செல்லவும்",
+        secondaryCta: "மருந்துச் சீட்டு ஸ்கேன்",
+      },
+      medicines: {
+        title: "என் மருந்துகள்",
+        subtitle: "உங்கள் மருத்துவர்கள் வழங்கிய மருந்துச் சீட்டுகளைப் பார்க்கவும் அல்லது அச்சிடவும்.",
+        noCardTitle: "உடல்நல அட்டை இன்னும் தேர்ந்தெடுக்கப்படவில்லை",
+        noCardBody:
+          "உங்கள் மருந்துகளையும் மருந்துச் சீட்டுகளையும் பார்க்க முதலில் உங்கள் உடல்நல அட்டையை உருவாக்கவும் அல்லது திறக்கவும்.",
+        createCardAction: "என் உடல்நல அட்டை பெறுக",
+        viewRecordsAction: "என் பதிவுகளைத் திற",
+      },
+      doctorPatients: {
+        title: "என் நோயாளிகள்",
+        body: "உங்களுடன் பதிவுகளைப் பகிர்ந்த நோயாளிகளைத் தேட அல்லது பார்க்க நோயாளியைத் தேடு பக்கத்தைத் திறக்கவும்.",
+        primaryCta: "நோயாளியைத் தேடு",
+        secondaryCta: "மருந்துச் சீட்டு ஸ்கேன்",
+      },
+      doctorPrescribe: {
+        title: "மருந்து எழுது",
+        body: "முதலில் நோயாளியைத் தேடு பக்கத்தில் அனுமதி அளித்த நோயாளியைத் தேர்ந்தெடுத்து, அவர்களின் பதிவில் மருந்துச் சீட்டைச் சேர்க்கவும்.",
+        primaryCta: "நோயாளியைத் தேடு",
+        secondaryCta: "இடமாற்றங்கள்",
+      },
+      doctorHospitals: {
+        title: "என் மருத்துவமனைகள்",
+        body: "உங்கள் மருத்துவமனை இணைப்புகளும் விண்ணப்ப நிலையும் மருத்துவர் பக்கத்தில் காட்டப்படும்.",
+        primaryCta: "நோயாளியைத் தேடு",
+        secondaryCta: "மருத்துவராக இணைய விண்ணப்பிக்கவும்",
+      },
+      nurseIntake: {
+        title: "நோயாளி முதல் பதிவு",
+        body: "நோயாளியைப் பதிவு செய்து உடல்நல அளவுகளைக் குறிக்க நோயாளிகள் பட்டியலில் இருந்து ஒருவரைத் தேர்ந்தெடுக்கவும்.",
+        primaryCta: "நோயாளிகள் பட்டியலைத் திற",
+        secondaryCta: "QR ஸ்கேன்",
+      },
+      adminDoctorRequests: {
+        title: "மருத்துவர் கோரிக்கைகள்",
+        body: "உங்கள் மருத்துவமனை முகப்புப் பலகையில் காத்திருக்கும் மருத்துவர் மற்றும் செவிலியர் கோரிக்கைகளைப் பார்க்கவும்.",
+        primaryCta: "முகப்புப் பலகையைத் திற",
+      },
+      adminOurDoctors: {
+        title: "எங்கள் மருத்துவர்கள்",
+        body: "உங்கள் மருத்துவமனையில் உள்ள மருத்துவர்களையும் அவர்களின் நிலையையும் முகப்புப் பலகையில் நிர்வகிக்கவும்.",
+        primaryCta: "முகப்புப் பலகையைத் திற",
+      },
+      adminNurses: {
+        title: "செவிலியர்கள்",
+        body: "உங்கள் மருத்துவமனையில் உள்ள செவிலியர் கோரிக்கைகளையும் பணியாளர்களையும் முகப்புப் பலகையில் நிர்வகிக்கவும்.",
+        primaryCta: "முகப்புப் பலகையைத் திற",
+      },
+      adminHospital: {
+        title: "மருத்துவமனை விவரம்",
+        body: "உங்கள் மருத்துவமனையின் பெயர், நகரம் மற்றும் குழு அமைப்பை முகப்புப் பலகையில் பார்க்கவும்.",
+        primaryCta: "முகப்புப் பலகையைத் திற",
+      },
+      superAdminHospitals: {
+        title: "மருத்துவமனை விண்ணப்பங்கள்",
+        body: "மருத்துவர் சரிபார்ப்புடன் காத்திருக்கும் மருத்துவமனை விண்ணப்பங்களைப் பார்க்கவும்.",
+        primaryCta: "மருத்துவர் சரிபார்ப்பைத் திற",
       },
     },
   },

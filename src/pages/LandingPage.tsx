@@ -1,256 +1,402 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import {
-  CheckCircle2,
+  ArrowRight,
+  Building2,
+  Check,
+  ClipboardPlus,
   CreditCard,
+  FilePlus2,
   FileText,
-  HeartHandshake,
-  QrCode,
-  Search,
+  LogIn,
   ShieldCheck,
   Stethoscope,
+  UserRound,
 } from "lucide-react";
+import heroCareImg from "@/src/assets/images/unicase_care_hero_1797254143889.jpg";
+import healthCardImg from "@/src/assets/images/feature_health_card_1797351442845.jpg";
+import recordsImg from "@/src/assets/images/feature_your_records_1797351443503.jpg";
+import stepCardImg from "@/src/assets/images/how_step_family_card_1797351443966.jpg";
+import stepReportsImg from "@/src/assets/images/how_step_upload_reports_1797351443508.jpg";
+import stepConsentImg from "@/src/assets/images/how_step_consent_share_1797351443554.jpg";
 import { PageContainer } from "@/src/components/ui/page-container";
 import { BigButton } from "@/src/components/ui/big-button";
-import { InfoCard } from "@/src/components/ui/info-card";
-import { FormField } from "@/src/components/ui/form-field";
-import { Input } from "@/src/components/ui/input";
-import { StepProgress } from "@/src/components/ui/step-progress";
-import { ConsentButtons } from "@/src/components/ui/consent-buttons";
-import { AllergyWarning, WaitingStatus } from "@/src/components/ui/status-banner";
+import { Card, CardContent } from "@/src/components/ui/card";
 import { useTranslation } from "@/src/i18n/LanguageContext";
 
-const HERO_IMAGE_PATH = "/src/assets/images/unicase_care_hero_1797254143889.jpg";
+interface VisualFrameProps {
+  src: string;
+  alt: string;
+  fallbackIcon: React.ReactNode;
+  fallbackLabel: string;
+  className?: string;
+  imgClassName?: string;
+}
+
+function VisualFrame({
+  src,
+  alt,
+  fallbackIcon,
+  fallbackLabel,
+  className = "",
+  imgClassName = "",
+}: VisualFrameProps) {
+  const [failed, setFailed] = useState(false);
+
+  if (failed) {
+    return (
+      <div
+        className={`flex flex-col items-center justify-center gap-3 bg-gradient-to-br from-[#EAF6EF] to-[#D5EDE0] p-6 text-center text-[#0B2E22] ${className}`}
+      >
+        <span className="flex size-14 items-center justify-center rounded-2xl bg-white text-[#17724B]">
+          {fallbackIcon}
+        </span>
+        <p className="text-[0.95rem] font-medium text-[#1B4838] break-words">
+          {fallbackLabel}
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className={`overflow-hidden bg-[#EAF6EF] ${className}`}>
+      <img
+        src={src}
+        alt={alt}
+        referrerPolicy="no-referrer"
+        onError={() => setFailed(true)}
+        className={`block w-full h-full object-cover ${imgClassName}`}
+      />
+    </div>
+  );
+}
 
 export function LandingPage() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
-  const [imageFailed, setImageFailed] = useState(false);
-  const [consentChoice, setConsentChoice] = useState<"allow" | "deny" | null>(
-    null
-  );
-  const [doctorQuery, setDoctorQuery] = useState("");
 
-  const handleDoctorSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    navigate(
-      doctorQuery.trim()
-        ? `/doctor?q=${encodeURIComponent(doctorQuery.trim())}`
-        : "/doctor"
-    );
-  };
+  const highlights = [
+    {
+      id: "health-card",
+      title: t.landing.healthCardHighlight.title,
+      description: t.landing.healthCardHighlight.description,
+      points: t.landing.healthCardHighlight.points,
+      image: healthCardImg,
+      imageAlt: t.landing.healthCardHighlight.imageAlt,
+      icon: <CreditCard className="size-6 text-[#17724B]" aria-hidden="true" />,
+    },
+    {
+      id: "your-records",
+      title: t.landing.recordsHighlight.title,
+      description: t.landing.recordsHighlight.description,
+      points: t.landing.recordsHighlight.points,
+      image: recordsImg,
+      imageAlt: t.landing.recordsHighlight.imageAlt,
+      icon: <FileText className="size-6 text-[#17724B]" aria-hidden="true" />,
+    },
+  ];
+
+  const roleCards = [
+    {
+      id: "patient",
+      to: "/for-patients",
+      title: t.landing.roleCards.patientTitle,
+      description: t.landing.roleCards.patientDesc,
+      cta: t.landing.roleCards.patientCta,
+      icon: (
+        <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-[#D5EDE0] text-[#17724B]">
+          <UserRound className="size-6" aria-hidden="true" />
+        </span>
+      ),
+    },
+    {
+      id: "doctor",
+      to: "/for-doctors",
+      title: t.landing.roleCards.doctorTitle,
+      description: t.landing.roleCards.doctorDesc,
+      cta: t.landing.roleCards.doctorCta,
+      icon: (
+        <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-[#D5EDE0] text-[#17724B]">
+          <Stethoscope className="size-6" aria-hidden="true" />
+        </span>
+      ),
+    },
+    {
+      id: "nurse",
+      to: "/for-nurses",
+      title: t.landing.roleCards.nurseTitle,
+      description: t.landing.roleCards.nurseDesc,
+      cta: t.landing.roleCards.nurseCta,
+      icon: (
+        <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-[#D5EDE0] text-[#17724B]">
+          <ClipboardPlus className="size-6" aria-hidden="true" />
+        </span>
+      ),
+    },
+    {
+      id: "hospital",
+      to: "/for-hospitals",
+      title: t.landing.roleCards.hospitalTitle,
+      description: t.landing.roleCards.hospitalDesc,
+      cta: t.landing.roleCards.hospitalCta,
+      icon: (
+        <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-[#D5EDE0] text-[#17724B]">
+          <Building2 className="size-6" aria-hidden="true" />
+        </span>
+      ),
+    },
+  ];
+
+  const howItWorksSteps = [
+    {
+      number: t.landing.howItWorksSteps.step1Number,
+      title: t.landing.howItWorksSteps.step1Title,
+      description: t.landing.howItWorksSteps.step1Description,
+      points: t.landing.howItWorksSteps.step1Points,
+      image: stepCardImg,
+      imageAlt: t.landing.howItWorksSteps.step1ImageAlt,
+      icon: <CreditCard className="size-6 text-[#17724B]" aria-hidden="true" />,
+    },
+    {
+      number: t.landing.howItWorksSteps.step2Number,
+      title: t.landing.howItWorksSteps.step2Title,
+      description: t.landing.howItWorksSteps.step2Description,
+      points: t.landing.howItWorksSteps.step2Points,
+      image: stepReportsImg,
+      imageAlt: t.landing.howItWorksSteps.step2ImageAlt,
+      icon: <FilePlus2 className="size-6 text-[#17724B]" aria-hidden="true" />,
+    },
+    {
+      number: t.landing.howItWorksSteps.step3Number,
+      title: t.landing.howItWorksSteps.step3Title,
+      description: t.landing.howItWorksSteps.step3Description,
+      points: t.landing.howItWorksSteps.step3Points,
+      image: stepConsentImg,
+      imageAlt: t.landing.howItWorksSteps.step3ImageAlt,
+      icon: <ShieldCheck className="size-6 text-[#17724B]" aria-hidden="true" />,
+    },
+  ];
 
   return (
-    <PageContainer className="py-8 sm:py-12 space-y-12 sm:space-y-16">
-      {/* Section 1: Hero */}
-      <section aria-labelledby="hero-heading" className="min-w-0">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch min-w-0">
-          <div className="lg:col-span-6 flex flex-col justify-center space-y-5 min-w-0">
-            <h1
-              id="hero-heading"
-              className="font-bold tracking-tight text-[#0B2E22]"
-            >
-              {t.landing.heroTitle}
-            </h1>
-            <p className="text-[1rem] text-[#1B4838] leading-relaxed">
-              {t.landing.heroSubtitle}
-            </p>
-            <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3.5 pt-2 min-w-0">
-              <BigButton asChild variant="default">
-                <Link to="/register">
-                  <CreditCard aria-hidden="true" />
-                  <span>{t.landing.primaryCta}</span>
-                </Link>
-              </BigButton>
-              <BigButton asChild variant="outline">
-                <Link to="/doctor">
-                  <Stethoscope aria-hidden="true" />
-                  <span>{t.landing.secondaryCta}</span>
-                </Link>
-              </BigButton>
-            </div>
+    <PageContainer className="py-8 sm:py-12 space-y-14 sm:space-y-20">
+      {/* Hero Split */}
+      <section
+        aria-labelledby="hero-heading"
+        className="grid grid-cols-1 lg:grid-cols-12 items-stretch gap-8 lg:gap-10 min-w-0"
+      >
+        <div className="lg:col-span-6 flex flex-col justify-center space-y-5 min-w-0">
+          <h1
+            id="hero-heading"
+            className="font-semibold tracking-tight text-[#0B2E22] break-words"
+          >
+            {t.landing.heroTitle}
+          </h1>
+          <p className="text-[1.08rem] font-normal text-[#1B4838] leading-relaxed max-w-2xl break-words">
+            {t.landing.heroSubtitle}
+          </p>
+          <p className="text-[0.95rem] font-normal text-[#1B4838] leading-relaxed max-w-2xl break-words">
+            {t.landing.heroGenerationalNote}
+          </p>
+          <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3.5 pt-2">
+            <BigButton asChild variant="default">
+              <Link to="/register">
+                <CreditCard aria-hidden="true" />
+                <span>{t.landing.heroPrimaryCta}</span>
+              </Link>
+            </BigButton>
+            <BigButton asChild variant="outline">
+              <Link to="/login">
+                <LogIn aria-hidden="true" />
+                <span>{t.landing.heroSecondaryCta}</span>
+              </Link>
+            </BigButton>
           </div>
+        </div>
 
-          <div className="lg:col-span-6 flex min-w-0">
-            <div className="w-full min-w-0 overflow-hidden rounded-2xl border-2 border-[#76B292] bg-white shadow-xs">
-              {!imageFailed ? (
-                <img
-                  src={HERO_IMAGE_PATH}
-                  alt={t.landing.heroImageAlt}
-                  referrerPolicy="no-referrer"
-                  onError={() => setImageFailed(true)}
-                  className="h-full w-full min-h-[240px] object-cover aspect-[4/3]"
-                />
-              ) : (
-                <div className="flex h-full min-h-[240px] flex-col items-center justify-center gap-4 bg-[#D5EDE0] p-6 text-center text-[#0B2E22]">
-                  <HeartHandshake className="size-12 text-[#17724B]" aria-hidden="true" />
-                  <p className="text-[1.15rem] font-bold">
-                    {t.landing.heroImageFallbackTitle}
+        <div className="lg:col-span-6 flex min-w-0">
+          <VisualFrame
+            src={heroCareImg}
+            alt={t.landing.heroImageAlt}
+            fallbackIcon={<CreditCard className="size-8" aria-hidden="true" />}
+            fallbackLabel={t.landing.heroTitle}
+            className="w-full rounded-2xl border border-[#76B292] aspect-[4/3] lg:aspect-auto lg:h-full lg:min-h-[340px]"
+          />
+        </div>
+      </section>
+
+      {/* Your Health Card & Your Records with pictures, short paragraph & points */}
+      <section
+        aria-labelledby="highlights-heading"
+        className="space-y-6 min-w-0"
+      >
+        <h2
+          id="highlights-heading"
+          className="font-semibold text-[#0B2E22] break-words"
+        >
+          {t.landing.highlightsTitle}
+        </h2>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 min-w-0">
+          {highlights.map((item) => (
+            <Card
+              key={item.id}
+              className="overflow-hidden border border-[#76B292] flex flex-col justify-between"
+            >
+              <VisualFrame
+                src={item.image}
+                alt={item.imageAlt}
+                fallbackIcon={item.icon}
+                fallbackLabel={item.title}
+                className="w-full aspect-[4/3] border-b border-[#D5EDE0]"
+              />
+              <CardContent className="flex-1 flex flex-col justify-between gap-4 p-6 sm:p-7">
+                <div className="space-y-3 min-w-0">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#D5EDE0]">
+                      {item.icon}
+                    </span>
+                    <h3 className="text-[1.25rem] font-semibold text-[#0B2E22] break-words">
+                      {item.title}
+                    </h3>
+                  </div>
+
+                  <p className="text-[1rem] font-normal text-[#1B4838] leading-relaxed break-words">
+                    {item.description}
+                  </p>
+
+                  <ul className="space-y-2.5 pt-1">
+                    {item.points.map((point) => (
+                      <li
+                        key={point}
+                        className="flex items-start gap-2.5 text-[0.95rem] font-normal text-[#0B2E22] leading-relaxed"
+                      >
+                        <Check
+                          className="mt-1 size-5 shrink-0 text-[#17724B]"
+                          aria-hidden="true"
+                        />
+                        <span className="min-w-0 flex-1 break-words">
+                          {point}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </section>
+
+      {/* Four Role Cards: 1 column on phones, 2x2 on desktop */}
+      <section aria-labelledby="roles-heading" className="space-y-6 min-w-0">
+        <h2
+          id="roles-heading"
+          className="font-semibold text-[#0B2E22] break-words"
+        >
+          {t.landing.rolesSectionTitle}
+        </h2>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 min-w-0">
+          {roleCards.map((card) => (
+            <Card
+              key={card.id}
+              className="border border-[#76B292] flex flex-col justify-between"
+            >
+              <CardContent className="flex-1 flex flex-col justify-between gap-5 p-6 sm:p-7 min-w-0">
+                <div className="space-y-3 min-w-0">
+                  <div className="flex items-center gap-3 min-w-0">
+                    {card.icon}
+                    <h3 className="text-[1.2rem] font-semibold text-[#0B2E22] break-words">
+                      {card.title}
+                    </h3>
+                  </div>
+                  <p className="text-[1rem] font-normal text-[#1B4838] leading-relaxed break-words">
+                    {card.description}
                   </p>
                 </div>
-              )}
-            </div>
-          </div>
-        </div>
-      </section>
 
-      {/* Section 2: For Patients & Families */}
-      <section aria-labelledby="patients-heading" className="space-y-6 min-w-0">
-        <div className="space-y-2 min-w-0">
-          <h2 id="patients-heading" className="font-bold text-[#0B2E22]">
-            {t.landing.patientSectionTitle}
-          </h2>
-          <p className="text-[1rem] text-[#1B4838]">
-            {t.landing.patientSectionSubtitle}
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 min-w-0">
-          <InfoCard
-            title={t.landing.patientCards.healthCardTitle}
-            icon={
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#D5EDE0] text-[#17724B]">
-                <CreditCard className="size-5" aria-hidden="true" />
-              </span>
-            }
-          >
-            <p className="text-[1rem] text-[#0B2E22] leading-relaxed">
-              {t.landing.patientCards.healthCardDesc}
-            </p>
-          </InfoCard>
-
-          <InfoCard
-            title={t.landing.patientCards.recordsTitle}
-            icon={
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#D5EDE0] text-[#17724B]">
-                <FileText className="size-5" aria-hidden="true" />
-              </span>
-            }
-          >
-            <p className="text-[1rem] text-[#0B2E22] leading-relaxed">
-              {t.landing.patientCards.recordsDesc}
-            </p>
-          </InfoCard>
-
-          <InfoCard
-            title={t.landing.patientCards.shareTitle}
-            icon={
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#D5EDE0] text-[#17724B]">
-                <ShieldCheck className="size-5" aria-hidden="true" />
-              </span>
-            }
-          >
-            <p className="text-[1rem] text-[#0B2E22] leading-relaxed">
-              {t.landing.patientCards.shareDesc}
-            </p>
-          </InfoCard>
-        </div>
-      </section>
-
-      {/* Section 3: For Doctors & Clear UI Patterns */}
-      <section aria-labelledby="doctors-heading" className="min-w-0">
-        <InfoCard>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start min-w-0">
-            {/* Left: Doctor workflow (one-column form) */}
-            <div className="lg:col-span-6 space-y-6 min-w-0">
-              <div className="space-y-2">
-                <h2 id="doctors-heading" className="font-bold text-[#0B2E22]">
-                  {t.landing.doctorSectionTitle}
-                </h2>
-                <p className="text-[1rem] text-[#1B4838]">
-                  {t.landing.doctorSectionSubtitle}
-                </p>
-              </div>
-
-              <form onSubmit={handleDoctorSearch} className="space-y-4">
-                <FormField
-                  id="landing-doctor-search"
-                  label={t.landing.doctorSearchLabel}
-                >
-                  <Input
-                    id="landing-doctor-search"
-                    value={doctorQuery}
-                    onChange={(e) => setDoctorQuery(e.target.value)}
-                    placeholder={t.landing.doctorSearchPlaceholder}
-                  />
-                </FormField>
-
-                <div className="flex flex-col sm:flex-row flex-wrap gap-3">
-                  <BigButton type="submit" variant="outline">
-                    <Search aria-hidden="true" />
-                    <span>{t.landing.doctorSearchButton}</span>
-                  </BigButton>
-
-                  <BigButton asChild variant="outline">
-                    <Link to="/scan">
-                      <QrCode aria-hidden="true" />
-                      <span>{t.landing.doctorScanButton}</span>
+                <div>
+                  <BigButton asChild variant="outline" className="w-full">
+                    <Link to={card.to}>
+                      <span>{card.cta}</span>
+                      <ArrowRight aria-hidden="true" />
                     </Link>
                   </BigButton>
                 </div>
-              </form>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </section>
 
-              <ul className="space-y-3 border-t-2 border-[#D5EDE0] pt-5">
-                {[
-                  t.landing.doctorBenefits.first,
-                  t.landing.doctorBenefits.second,
-                  t.landing.doctorBenefits.third,
-                ].map((benefit) => (
-                  <li
-                    key={benefit}
-                    className="flex items-start gap-3 text-[1rem] text-[#0B2E22]"
+      {/* How it works: 3 picture-led step cards with concise points */}
+      <section
+        aria-labelledby="how-it-works-heading"
+        className="space-y-6 min-w-0"
+      >
+        <div className="space-y-2 max-w-3xl min-w-0">
+          <h2
+            id="how-it-works-heading"
+            className="font-semibold text-[#0B2E22] break-words"
+          >
+            {t.landing.howItWorksTitle}
+          </h2>
+          <p className="text-[1rem] font-normal text-[#1B4838] leading-relaxed break-words">
+            {t.landing.howItWorksSubtitle}
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 min-w-0">
+          {howItWorksSteps.map((step) => (
+            <Card
+              key={step.number}
+              className="overflow-hidden border border-[#76B292] flex flex-col"
+            >
+              <VisualFrame
+                src={step.image}
+                alt={step.imageAlt}
+                fallbackIcon={step.icon}
+                fallbackLabel={step.title}
+                className="w-full aspect-[4/3] border-b border-[#D5EDE0]"
+              />
+              <CardContent className="flex-1 flex flex-col gap-4 p-6 min-w-0">
+                <div className="flex items-start gap-3.5 min-w-0">
+                  <span
+                    aria-hidden="true"
+                    className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#17724B] text-[1rem] font-semibold text-white"
                   >
-                    <CheckCircle2
-                      className="mt-1 size-5 shrink-0 text-[#17724B]"
-                      aria-hidden="true"
-                    />
-                    <span className="min-w-0 break-words">{benefit}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+                    {step.number}
+                  </span>
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <h3 className="text-[1.15rem] font-semibold text-[#0B2E22] break-words">
+                      {step.title}
+                    </h3>
+                  </div>
+                </div>
 
-            {/* Right: Design system preview */}
-            <div className="lg:col-span-6 space-y-6 lg:border-l-2 lg:border-[#D5EDE0] lg:pl-8 min-w-0">
-              <h3 className="text-[1.2rem] font-bold text-[#0B2E22]">
-                {t.landing.designSystemTitle}
-              </h3>
-
-              <div className="space-y-3.5 pb-5 border-b-2 border-[#D5EDE0]">
-                <p className="text-[1rem] font-bold text-[#0B2E22]">
-                  {t.landing.consentDemoPrompt}
+                <p className="text-[0.95rem] font-normal text-[#1B4838] leading-relaxed break-words">
+                  {step.description}
                 </p>
-                <ConsentButtons
-                  selected={consentChoice}
-                  onAllow={() => setConsentChoice("allow")}
-                  onDeny={() => setConsentChoice("deny")}
-                />
-                {consentChoice === "allow" && (
-                  <p className="text-[1rem] font-semibold text-[#17724B]">
-                    {t.landing.consentDemoSelectedAllow}
-                  </p>
-                )}
-                {consentChoice === "deny" && (
-                  <p className="text-[1rem] font-semibold text-[#0B2E22]">
-                    {t.landing.consentDemoSelectedDeny}
-                  </p>
-                )}
-              </div>
 
-              <div className="space-y-3 pb-5 border-b-2 border-[#D5EDE0]">
-                <p className="text-[1rem] text-[#1B4838]">
-                  {t.landing.stepDemoTitle}
-                </p>
-                <StepProgress currentStep={2} totalSteps={4} />
-              </div>
-
-              <div className="space-y-3.5">
-                <AllergyWarning message={t.landing.allergyDemoText} />
-                <WaitingStatus message={t.landing.waitingDemoText} />
-              </div>
-            </div>
-          </div>
-        </InfoCard>
+                <ul className="space-y-2 pt-1">
+                  {step.points.map((point) => (
+                    <li
+                      key={point}
+                      className="flex items-start gap-2.5 text-[0.92rem] font-normal text-[#0B2E22] leading-relaxed"
+                    >
+                      <Check
+                        className="mt-1 size-4 shrink-0 text-[#17724B]"
+                        aria-hidden="true"
+                      />
+                      <span className="min-w-0 flex-1 break-words">
+                        {point}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
       </section>
     </PageContainer>
   );

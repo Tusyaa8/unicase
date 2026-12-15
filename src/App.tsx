@@ -7,6 +7,12 @@ import { RoleProvider } from "./context/RoleContext";
 import { ToastProvider } from "./components/ui/toast";
 import { AppShell } from "./components/layout/AppShell";
 import { LandingPage } from "./pages/LandingPage";
+import {
+  ForDoctorsPage,
+  ForHospitalsPage,
+  ForNursesPage,
+  ForPatientsPage,
+} from "./pages/EntryPages";
 import { RegisterPage } from "./pages/RegisterPage";
 import { LoginPage } from "./pages/LoginPage";
 import { PatientAppPage } from "./pages/PatientAppPage";
@@ -26,7 +32,22 @@ import { ScanPage } from "./pages/ScanPage";
 import { PublicPrescriptionPage } from "./pages/PublicPrescriptionPage";
 import { PatientAuditPage } from "./pages/PatientAuditPage";
 import { PatientNotificationsPage } from "./pages/PatientNotificationsPage";
-import { NotFoundPage } from "./pages/PlaceholderPages";
+import {
+  AdminDoctorRequestsPage,
+  AdminHospitalDetailsPage,
+  AdminNursesPage,
+  AdminOurDoctorsPage,
+  DoctorHospitalsPage,
+  DoctorPatientsPage,
+  DoctorPrescribePage,
+  HospitalRegisterPage,
+  NotFoundPage,
+  NurseIntakePage,
+  PatientMedicinesPage,
+  PrivacyPage,
+  PublicHelpPage,
+  SuperAdminHospitalsPage,
+} from "./pages/PlaceholderPages";
 
 export default function App() {
   return (
@@ -40,10 +61,24 @@ export default function App() {
                   <AppShell>
                     <Routes>
                       <Route path="/" element={<LandingPage />} />
+                      <Route path="/for-patients" element={<ForPatientsPage />} />
+                      <Route path="/for-doctors" element={<ForDoctorsPage />} />
+                      <Route path="/for-nurses" element={<ForNursesPage />} />
+                      <Route path="/for-hospitals" element={<ForHospitalsPage />} />
+                      <Route
+                        path="/hospital/register"
+                        element={<HospitalRegisterPage />}
+                      />
+                      <Route path="/privacy" element={<PrivacyPage />} />
+                      <Route path="/help" element={<PublicHelpPage />} />
                       <Route path="/register" element={<RegisterPage />} />
                       <Route path="/login" element={<LoginPage />} />
                       <Route path="/app" element={<PatientAppPage />} />
                       <Route path="/app/share" element={<PatientAppPage />} />
+                      <Route
+                        path="/app/medicines"
+                        element={<PatientMedicinesPage />}
+                      />
                       <Route path="/app/audit" element={<PatientAuditPage />} />
                       <Route
                         path="/app/notifications"
@@ -58,8 +93,20 @@ export default function App() {
                       <Route path="/app/vitals" element={<VitalsPage />} />
                       <Route path="/doctor" element={<DoctorPage />} />
                       <Route
+                        path="/doctor/patients"
+                        element={<DoctorPatientsPage />}
+                      />
+                      <Route
+                        path="/doctor/prescribe"
+                        element={<DoctorPrescribePage />}
+                      />
+                      <Route
                         path="/doctor/transfers"
                         element={<DoctorTransfersPage />}
+                      />
+                      <Route
+                        path="/doctor/hospitals"
+                        element={<DoctorHospitalsPage />}
                       />
                       <Route
                         path="/doctor/patient/:id"
@@ -70,6 +117,7 @@ export default function App() {
                         element={<StaffApplyPage mode="doctor" />}
                       />
                       <Route path="/nurse" element={<NursePage />} />
+                      <Route path="/nurse/intake" element={<NurseIntakePage />} />
                       <Route
                         path="/nurse/patient/:id"
                         element={<NursePatientPage />}
@@ -79,7 +127,24 @@ export default function App() {
                         element={<StaffApplyPage mode="nurse" />}
                       />
                       <Route path="/admin" element={<AdminPage />} />
+                      <Route
+                        path="/admin/doctor-requests"
+                        element={<AdminDoctorRequestsPage />}
+                      />
+                      <Route
+                        path="/admin/our-doctors"
+                        element={<AdminOurDoctorsPage />}
+                      />
+                      <Route path="/admin/nurses" element={<AdminNursesPage />} />
+                      <Route
+                        path="/admin/hospital"
+                        element={<AdminHospitalDetailsPage />}
+                      />
                       <Route path="/admin/doctors" element={<AdminDoctorsPage />} />
+                      <Route
+                        path="/admin/hospitals"
+                        element={<SuperAdminHospitalsPage />}
+                      />
                       <Route path="/scan" element={<ScanPage />} />
                       <Route path="/rx/:token" element={<PublicPrescriptionPage />} />
                       <Route path="*" element={<NotFoundPage />} />

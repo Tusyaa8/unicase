@@ -20,10 +20,10 @@ import { Label } from "@/src/components/ui/label";
 import { StepProgress } from "@/src/components/ui/step-progress";
 import { KindError } from "@/src/components/ui/kind-error";
 import { DatabaseNotConnected } from "@/src/components/ui/database-not-connected";
+import { HospitalDoctorPicker } from "@/src/components/directory/HospitalDoctorPicker";
 import { useAuth } from "@/src/context/AuthContext";
 import { useTranslation } from "@/src/i18n/LanguageContext";
 import { supabase } from "@/src/lib/supabase";
-import type { HospitalRow, VerifiedDoctorViewRow } from "@/src/types/database";
 import { cn } from "@/src/lib/utils";
 
 const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-"];
@@ -60,9 +60,7 @@ export function RegisterPage() {
   const [weightKg, setWeightKg] = useState("");
   const [address, setAddress] = useState("");
 
-  // Step 4 fields (Clinic & Doctor)
-  const [hospitals, setHospitals] = useState<HospitalRow[]>([]);
-  const [doctors, setDoctors] = useState<VerifiedDoctorViewRow[]>([]);
+  // Step 4 fields (Usual hospital and doctor)
   const [primaryHospitalId, setPrimaryHospitalId] = useState("");
   const [primaryDoctorId, setPrimaryDoctorId] = useState("");
 
@@ -81,44 +79,6 @@ export function RegisterPage() {
       }
     }
   }, [authLoading, user, step, profile, addingFamilyCard, patientName]);
-
-  useEffect(() => {
-    if (!supabase || !user) return;
-    let active = true;
-
-    Promise.all([
-      supabase
-        .from("hospitals")
-        .select("id, name, city, state, address, phone, registration_no, is_demo")
-        .order("name"),
-      supabase
-        .from("verified_doctors_view")
-        .select(
-          "doctor_id, display_name, specialty, is_demo, hospital_id, hospital_name, hospital_city, hospital_state"
-        )
-        .order("display_name"),
-    ]).then(([hospRes, docRes]) => {
-      if (!active) return;
-      if (hospRes.data) setHospitals(hospRes.data as HospitalRow[]);
-      if (docRes.data) setDoctors(docRes.data as VerifiedDoctorViewRow[]);
-    });
-
-    return () => {
-      active = false;
-    };
-  }, [user]);
-
-  const filteredDoctors = useMemo(() => {
-    const seen = new Set<string>();
-    return doctors.filter((doc) => {
-      if (primaryHospitalId && doc.hospital_id !== primaryHospitalId) {
-        return false;
-      }
-      if (seen.has(doc.doctor_id)) return false;
-      seen.add(doc.doctor_id);
-      return true;
-    });
-  }, [doctors, primaryHospitalId]);
 
   const todayIso = useMemo(() => new Date().toISOString().split("T")[0], []);
 
@@ -249,8 +209,7 @@ export function RegisterPage() {
     setStep(4);
   };
 
-  const handleCreateCard = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const submitHealthCard = async (skipHospitalAndDoctor = false) => {
     setErrorMessage(null);
     if (!supabase || !user) return;
 
@@ -273,8 +232,8 @@ export function RegisterPage() {
           height_cm: parsedHeight,
           weight_kg: parsedWeight,
           address: address.trim() || null,
-          primary_hospital_id: primaryHospitalId || null,
-          primary_doctor_id: primaryDoctorId || null,
+          primary_hospital_id: skipHospitalAndDoctor ? null : primaryHospitalId || null,
+          primary_doctor_id: skipHospitalAndDoctor ? null : primaryDoctorId || null,
           is_minor: isMinor,
         })
         .select("id")
@@ -296,6 +255,11 @@ export function RegisterPage() {
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handleCreateCard = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await submitHealthCard(false);
   };
 
   if (awaitingEmailConfirm) {
@@ -325,7 +289,7 @@ export function RegisterPage() {
   }
 
   return (
-    <PageContainer maxWidth="narrow">
+    <PageContainer maxWidth={step === 4 ? "default" : "narrow"}>
       <div className="space-y-2">
         <h1 className="font-bold text-[#0B2E22]">{t.register.title}</h1>
         <p className="text-[1rem] text-[#1B4838]">{t.register.subtitle}</p>
@@ -698,52 +662,22 @@ export function RegisterPage() {
         </InfoCard>
       )}
 
-      {/* Step 4: Usual Hospital & Doctor (One-column) */}
+      {/* Step 4: Usual Hospital & Doctor */}
       {step === 4 && (
         <InfoCard title={t.register.step4Title} description={t.register.step4Help}>
           <form onSubmit={handleCreateCard} className="space-y-6">
-            <FormField
-              id="reg-hospital"
-              label={t.register.primaryHospitalLabel}
-              optionalText={t.common.optional}
-            >
-              <select
-                id="reg-hospital"
-                value={primaryHospitalId}
-                onChange={(e) => {
-                  setPrimaryHospitalId(e.target.value);
-                  setPrimaryDoctorId("");
-                }}
-                className="flex min-h-[56px] w-full min-w-0 rounded-xl border-2 border-[#5C9D7B] bg-white px-4 py-3 text-[1rem] text-[#0B2E22] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#0B2E22]"
-              >
-                <option value="">{t.register.primaryHospitalNone}</option>
-                {hospitals.map((h) => (
-                  <option key={h.id} value={h.id}>
-                    {h.name} — {h.city}
-                  </option>
-                ))}
-              </select>
-            </FormField>
-
-            <FormField
-              id="reg-doctor"
-              label={t.register.primaryDoctorLabel}
-              optionalText={t.common.optional}
-            >
-              <select
-                id="reg-doctor"
-                value={primaryDoctorId}
-                onChange={(e) => setPrimaryDoctorId(e.target.value)}
-                className="flex min-h-[56px] w-full min-w-0 rounded-xl border-2 border-[#5C9D7B] bg-white px-4 py-3 text-[1rem] text-[#0B2E22] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#0B2E22]"
-              >
-                <option value="">{t.register.primaryDoctorNone}</option>
-                {filteredDoctors.map((doc) => (
-                  <option key={doc.doctor_id} value={doc.doctor_id}>
-                    {doc.display_name} — {doc.specialty}
-                  </option>
-                ))}
-              </select>
-            </FormField>
+            <HospitalDoctorPicker
+              idPrefix="reg"
+              selectedHospitalId={primaryHospitalId}
+              selectedDoctorId={primaryDoctorId}
+              onSelectHospital={(h) => setPrimaryHospitalId(h?.id ?? "")}
+              onSelectDoctor={(d) => setPrimaryDoctorId(d?.doctor_id ?? "")}
+              onSkip={() => {
+                setPrimaryHospitalId("");
+                setPrimaryDoctorId("");
+                void submitHealthCard(true);
+              }}
+            />
 
             <div className="space-y-4 border-t-2 border-[#D5EDE0] pt-5">
               <StepProgress currentStep={step} totalSteps={4} />
