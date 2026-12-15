@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Clock, LogOut, ShieldCheck } from "lucide-react";
-import { Button } from "@/src/components/ui/button";
+import { BigButton } from "@/src/components/ui/big-button";
 import { useAuth } from "@/src/context/AuthContext";
 import { useTranslation } from "@/src/i18n/LanguageContext";
 import { supabase } from "@/src/lib/supabase";
@@ -92,7 +92,6 @@ export function InactivityGuard() {
     resetInactivityTimer();
 
     const handleActivity = () => {
-      // Once the 60-second warning modal is visible, require an explicit button tap
       if (!showWarningRef.current) {
         resetInactivityTimer();
       }
@@ -126,44 +125,43 @@ export function InactivityGuard() {
       role="alertdialog"
       aria-modal="true"
       aria-labelledby="inactivity-warning-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F3D2E]/70 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B2E22]/75 p-4"
     >
-      <div className="w-full max-w-md rounded-2xl border-2 border-[#1F8A5B] bg-white p-6 sm:p-8 shadow-xl space-y-5">
-        <div className="flex items-center gap-3">
-          <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-[#FDF3E3] border border-[#E7B673]">
-            <Clock className="size-6 text-[#8A4F08]" aria-hidden="true" />
+      <div className="w-full max-w-md min-w-0 rounded-2xl border-2 border-[#17724B] bg-white p-6 sm:p-8 shadow-xl space-y-5">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-[#FDF3E3] border-2 border-[#E7B673]">
+            <Clock className="size-6 text-[#7A4405]" aria-hidden="true" />
           </div>
           <h2
             id="inactivity-warning-title"
-            className="text-2xl font-bold text-[#0F3D2E]"
+            className="text-[1.35rem] font-bold text-[#0B2E22] break-words min-w-0"
           >
             {t.inactivity.title}
           </h2>
         </div>
 
-        <p className="text-base text-[#0F3D2E] leading-relaxed tabular-nums">
+        <p className="text-[1rem] text-[#0B2E22] leading-relaxed tabular-nums break-words">
           {t.inactivity.body.replace("{seconds}", String(secondsLeft))}
         </p>
 
         <div className="flex flex-col sm:flex-row gap-3 pt-1">
-          <Button
+          <BigButton
             type="button"
-            size="lg"
-            className="flex-1"
+            className="sm:flex-1"
             onClick={resetInactivityTimer}
           >
             <ShieldCheck aria-hidden="true" />
             <span>{t.inactivity.staySignedIn}</span>
-          </Button>
-          <Button
+          </BigButton>
+          <BigButton
             type="button"
-            size="lg"
             variant="outline"
+            className="sm:flex-1"
             onClick={() => void performAutoSignOut()}
           >
             <LogOut aria-hidden="true" />
             <span>{t.inactivity.signOutNow}</span>
-          </Button>
+          </BigButton>
         </div>
       </div>
     </div>

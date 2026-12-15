@@ -18,27 +18,25 @@ export function Footer() {
   ];
 
   return (
-    <footer className="no-print border-t border-[#B8DEC9] bg-white text-[#0F3D2E]">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 py-10 space-y-6">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <div className="space-y-1">
-            <p className="font-[var(--font-display)] text-lg font-bold text-[#0F3D2E]">
-              {t.brand.name}
-            </p>
-            <p className="text-base text-[#2A5C4A]">{t.landing.footerNote}</p>
-          </div>
+    <footer className="no-print border-t-2 border-[#76B292] bg-white text-[#0B2E22] pb-[env(safe-area-inset-bottom)]">
+      <div className="mx-auto max-w-[960px] px-4 sm:px-6 py-8 space-y-6 min-w-0">
+        <div className="space-y-1 min-w-0">
+          <p className="font-[var(--font-display)] text-[1.15rem] font-bold text-[#0B2E22]">
+            {t.brand.name}
+          </p>
+          <p className="text-[1rem] text-[#1B4838]">{t.landing.footerNote}</p>
         </div>
 
-        <div className="border-t border-[#CFEBDD] pt-6">
-          <p className="text-sm font-semibold text-[#2A5C4A] mb-3">
+        <div className="border-t border-[#76B292] pt-5 min-w-0">
+          <p className="text-[0.95rem] font-bold text-[#1B4838] mb-3">
             {t.landing.footerRoutesTitle}
           </p>
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 min-w-0">
             {routeLinks.map((route) => (
               <Link
                 key={route.to}
                 to={route.to}
-                className="inline-flex min-h-[44px] items-center text-base font-medium text-[#1F8A5B] hover:underline underline-offset-4 whitespace-nowrap"
+                className="inline-flex min-h-[48px] items-center text-[0.95rem] font-bold text-[#17724B] hover:underline underline-offset-4 break-words"
               >
                 {route.label}
               </Link>

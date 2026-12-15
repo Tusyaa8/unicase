@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowRightLeft,
   Bell,
+  Contrast,
   FileText,
   HelpCircle,
   Home,
@@ -18,6 +19,7 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { useAccessibility } from "@/src/context/AccessibilityContext";
 import { useTranslation } from "@/src/i18n/LanguageContext";
 import { useRole, type UserRole } from "@/src/context/RoleContext";
 import { useAuth } from "@/src/context/AuthContext";
@@ -34,7 +36,7 @@ interface NavItem {
 function UniCaseBrandMark() {
   return (
     <span
-      className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#1F8A5B]"
+      className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#17724B]"
       aria-hidden="true"
     >
       <svg
@@ -45,7 +47,7 @@ function UniCaseBrandMark() {
       >
         <path
           d="M12 20.5C12 20.5 4 15.2 4 9.2C4 6.5 6.1 4.5 8.7 4.5C10.2 4.5 11.4 5.2 12 6.3C12.6 5.2 13.8 4.5 15.3 4.5C17.9 4.5 20 6.5 20 9.2C20 15.2 12 20.5 12 20.5Z"
-          fill="#1F8A5B"
+          fill="#17724B"
         />
         <path
           d="M12 8.75V14.25M9.25 11.5H14.75"
@@ -60,6 +62,8 @@ function UniCaseBrandMark() {
 
 export function Header() {
   const { language, setLanguage, t } = useTranslation();
+  const { textSize, setTextSize, highContrast, toggleHighContrast } =
+    useAccessibility();
   const { role } = useRole();
   const { user, signOut } = useAuth();
   const { pathname, search } = useLocation();
@@ -115,22 +119,22 @@ export function Header() {
           {
             to: "/app",
             label: t.nav.home,
-            icon: <Home className="size-4" aria-hidden="true" />,
+            icon: <Home className="size-4 shrink-0" aria-hidden="true" />,
           },
           {
             to: "/app/records",
             label: t.nav.myRecords,
-            icon: <FileText className="size-4" aria-hidden="true" />,
+            icon: <FileText className="size-4 shrink-0" aria-hidden="true" />,
           },
           {
             to: "/app?tab=share",
             label: t.nav.share,
-            icon: <Share2 className="size-4" aria-hidden="true" />,
+            icon: <Share2 className="size-4 shrink-0" aria-hidden="true" />,
           },
           {
             to: "/app?tab=help",
             label: t.nav.help,
-            icon: <HelpCircle className="size-4" aria-hidden="true" />,
+            icon: <HelpCircle className="size-4 shrink-0" aria-hidden="true" />,
           },
         ];
       case "doctor":
@@ -138,22 +142,22 @@ export function Header() {
           {
             to: "/doctor",
             label: t.nav.searchPatient,
-            icon: <Search className="size-4" aria-hidden="true" />,
+            icon: <Search className="size-4 shrink-0" aria-hidden="true" />,
           },
           {
             to: "/scan",
             label: t.nav.scanQr,
-            icon: <QrCode className="size-4" aria-hidden="true" />,
+            icon: <QrCode className="size-4 shrink-0" aria-hidden="true" />,
           },
           {
             to: "/doctor/transfers",
             label: t.nav.transfers,
-            icon: <ArrowRightLeft className="size-4" aria-hidden="true" />,
+            icon: <ArrowRightLeft className="size-4 shrink-0" aria-hidden="true" />,
           },
           {
             to: "/",
             label: t.nav.home,
-            icon: <Home className="size-4" aria-hidden="true" />,
+            icon: <Home className="size-4 shrink-0" aria-hidden="true" />,
           },
         ];
       case "nurse":
@@ -161,17 +165,17 @@ export function Header() {
           {
             to: "/nurse",
             label: t.nav.waitingList,
-            icon: <Users className="size-4" aria-hidden="true" />,
+            icon: <Users className="size-4 shrink-0" aria-hidden="true" />,
           },
           {
             to: "/scan",
             label: t.nav.scanQr,
-            icon: <QrCode className="size-4" aria-hidden="true" />,
+            icon: <QrCode className="size-4 shrink-0" aria-hidden="true" />,
           },
           {
             to: "/",
             label: t.nav.home,
-            icon: <Home className="size-4" aria-hidden="true" />,
+            icon: <Home className="size-4 shrink-0" aria-hidden="true" />,
           },
         ];
       case "hospital_admin":
@@ -180,17 +184,17 @@ export function Header() {
           {
             to: "/admin",
             label: t.nav.staff,
-            icon: <ShieldCheck className="size-4" aria-hidden="true" />,
+            icon: <ShieldCheck className="size-4 shrink-0" aria-hidden="true" />,
           },
           {
             to: "/doctor",
             label: t.nav.forDoctors,
-            icon: <Stethoscope className="size-4" aria-hidden="true" />,
+            icon: <Stethoscope className="size-4 shrink-0" aria-hidden="true" />,
           },
           {
             to: "/",
             label: t.nav.home,
-            icon: <Home className="size-4" aria-hidden="true" />,
+            icon: <Home className="size-4 shrink-0" aria-hidden="true" />,
           },
         ];
       default:
@@ -198,27 +202,27 @@ export function Header() {
           {
             to: "/",
             label: t.nav.home,
-            icon: <Home className="size-4" aria-hidden="true" />,
+            icon: <Home className="size-4 shrink-0" aria-hidden="true" />,
           },
           {
             to: "/register",
             label: t.nav.register,
-            icon: <UserPlus className="size-4" aria-hidden="true" />,
+            icon: <UserPlus className="size-4 shrink-0" aria-hidden="true" />,
           },
           {
             to: "/scan",
             label: t.nav.scanQr,
-            icon: <QrCode className="size-4" aria-hidden="true" />,
+            icon: <QrCode className="size-4 shrink-0" aria-hidden="true" />,
           },
           {
             to: "/doctor",
             label: t.nav.forDoctors,
-            icon: <Stethoscope className="size-4" aria-hidden="true" />,
+            icon: <Stethoscope className="size-4 shrink-0" aria-hidden="true" />,
           },
           {
             to: "/login",
             label: t.nav.signIn,
-            icon: <LogIn className="size-4" aria-hidden="true" />,
+            icon: <LogIn className="size-4 shrink-0" aria-hidden="true" />,
           },
         ];
     }
@@ -261,80 +265,98 @@ export function Header() {
   };
 
   return (
-    <header className="no-print sticky top-0 z-40 w-full bg-[#1F8A5B] text-white border-b border-[#187049]">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 sm:gap-8 px-4 sm:px-6">
-        {/* Zone 1: Brand mark */}
-        <Link
-          to="/"
-          onClick={() => setMobileMenuOpen(false)}
-          className="flex items-center gap-2.5 whitespace-nowrap shrink-0 rounded-xl px-1 py-1 font-semibold text-white hover:opacity-95 focus-visible:ring-white"
-        >
-          <UniCaseBrandMark />
-          <span className="font-[var(--font-display)] text-xl font-bold tracking-tight">
-            {t.brand.name}
-          </span>
-        </Link>
-
-        {/* Zone 2: Role-aware desktop nav links */}
-        <nav
-          aria-label="Primary navigation"
-          className="hidden md:flex items-center gap-6"
-        >
-          {navItems.map((item) => {
-            const active = isActiveItem(item.to);
-            return (
-              <Link
-                key={item.to}
-                to={item.to}
+    <header className="no-print sticky top-0 z-40 w-full bg-[#17724B] text-white border-b-2 border-[#0B2E22]/25 pt-[env(safe-area-inset-top)]">
+      {/* Reading comfort bar: A- A A+, High contrast, Language */}
+      <div
+        role="region"
+        aria-label={t.accessibility.toolbarLabel}
+        className="border-b border-white/20 bg-[#11593A]"
+      >
+        <div className="mx-auto flex max-w-[960px] flex-wrap items-center justify-between gap-2 px-4 sm:px-6 py-2">
+          <div className="flex flex-wrap items-center gap-2 min-w-0">
+            {/* A- A A+ text-size control */}
+            <div
+              role="group"
+              aria-label={t.accessibility.textSizeLabel}
+              className="inline-flex items-center rounded-xl bg-[#0B2E22]/45 p-1"
+            >
+              <button
+                type="button"
+                onClick={() => setTextSize("sm")}
+                aria-pressed={textSize === "sm"}
+                aria-label={t.accessibility.decreaseText}
                 className={cn(
-                  "inline-flex items-center gap-2 whitespace-nowrap shrink-0 py-2 text-base font-semibold text-white transition-opacity underline-offset-8",
-                  active
-                    ? "underline decoration-2 decoration-white"
-                    : "opacity-90 hover:opacity-100 hover:underline decoration-white/70"
+                  "min-h-[40px] min-w-[44px] rounded-lg px-2.5 py-1 text-[0.8rem] font-bold transition-colors cursor-pointer",
+                  textSize === "sm"
+                    ? "bg-white text-[#0B2E22]"
+                    : "text-white hover:bg-white/15"
                 )}
               >
-                {item.icon}
-                <span>{item.label}</span>
-              </Link>
-            );
-          })}
-        </nav>
+                A-
+              </button>
+              <button
+                type="button"
+                onClick={() => setTextSize("md")}
+                aria-pressed={textSize === "md"}
+                aria-label={t.accessibility.normalText}
+                className={cn(
+                  "min-h-[40px] min-w-[44px] rounded-lg px-2.5 py-1 text-[0.85rem] font-bold transition-colors cursor-pointer",
+                  textSize === "md"
+                    ? "bg-white text-[#0B2E22]"
+                    : "text-white hover:bg-white/15"
+                )}
+              >
+                A
+              </button>
+              <button
+                type="button"
+                onClick={() => setTextSize("lg")}
+                aria-pressed={textSize === "lg"}
+                aria-label={t.accessibility.increaseText}
+                className={cn(
+                  "min-h-[40px] min-w-[44px] rounded-lg px-2.5 py-1 text-[0.95rem] font-bold transition-colors cursor-pointer",
+                  textSize === "lg"
+                    ? "bg-white text-[#0B2E22]"
+                    : "text-white hover:bg-white/15"
+                )}
+              >
+                A+
+              </button>
+            </div>
 
-        {/* Zone 3: Notification bell + Language switch + optional Sign Out + mobile menu toggle */}
-        <div className="flex items-center gap-2.5 shrink-0">
-          {user && (
-            <Link
-              to={role === "doctor" ? "/doctor/transfers" : "/app/notifications"}
-              aria-label={
-                unreadCount > 0
-                  ? `${t.notifications.bellLabel} (${unreadCount})`
-                  : t.notifications.bellLabel
-              }
-              className="relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl bg-[#166643] text-white hover:bg-[#145839] transition-colors"
-            >
-              <Bell className="size-5" aria-hidden="true" />
-              {unreadCount > 0 && (
-                <span className="absolute -top-1 -right-1 flex min-w-[20px] h-5 items-center justify-center rounded-full bg-[#C23B22] px-1.5 text-xs font-bold text-white tabular-nums">
-                  {unreadCount > 99 ? "99+" : unreadCount}
-                </span>
+            {/* High contrast switch */}
+            <button
+              type="button"
+              role="switch"
+              aria-checked={highContrast}
+              onClick={toggleHighContrast}
+              className={cn(
+                "inline-flex min-h-[44px] items-center gap-2 rounded-xl border-2 px-3 py-1.5 text-[0.8rem] font-bold transition-colors cursor-pointer",
+                highContrast
+                  ? "border-white bg-white text-[#000000]"
+                  : "border-white/50 bg-[#0B2E22]/35 text-white hover:bg-white/15"
               )}
-            </Link>
-          )}
+            >
+              <Contrast className="size-4 shrink-0" aria-hidden="true" />
+              <span>{t.accessibility.highContrast}</span>
+            </button>
+          </div>
 
+          {/* Language switch */}
           <div
             role="group"
             aria-label={t.languageSwitch.label}
-            className="inline-flex items-center rounded-xl bg-[#166643] p-1"
+            className="inline-flex items-center rounded-xl bg-[#0B2E22]/45 p-1"
           >
             <button
               type="button"
               onClick={() => setLanguage("en")}
               aria-pressed={language === "en"}
               className={cn(
-                "min-h-[40px] rounded-lg px-3 py-1.5 text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer",
+                "min-h-[40px] rounded-lg px-3 py-1 text-[0.8rem] font-bold transition-colors cursor-pointer",
                 language === "en"
-                  ? "bg-white text-[#0F3D2E]"
-                  : "text-white hover:bg-[#1F8A5B]"
+                  ? "bg-white text-[#0B2E22]"
+                  : "text-white hover:bg-white/15"
               )}
             >
               {t.languageSwitch.english}
@@ -344,23 +366,86 @@ export function Header() {
               onClick={() => setLanguage("ta")}
               aria-pressed={language === "ta"}
               className={cn(
-                "min-h-[40px] rounded-lg px-3 py-1.5 text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer",
+                "min-h-[40px] rounded-lg px-3 py-1 text-[0.8rem] font-bold transition-colors cursor-pointer",
                 language === "ta"
-                  ? "bg-white text-[#0F3D2E]"
-                  : "text-white hover:bg-[#1F8A5B]"
+                  ? "bg-white text-[#0B2E22]"
+                  : "text-white hover:bg-white/15"
               )}
             >
               {t.languageSwitch.tamil}
             </button>
           </div>
+        </div>
+      </div>
+
+      {/* Main header bar */}
+      <div className="mx-auto flex max-w-[960px] flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-2.5 min-w-0">
+        {/* Zone 1: Brand mark */}
+        <Link
+          to="/"
+          onClick={() => setMobileMenuOpen(false)}
+          className="flex items-center gap-2.5 shrink-0 rounded-xl px-1 py-1 font-bold text-white hover:opacity-95 focus-visible:ring-white"
+        >
+          <UniCaseBrandMark />
+          <span className="font-[var(--font-display)] text-[1.1rem] font-bold tracking-tight">
+            {t.brand.name}
+          </span>
+        </Link>
+
+        {/* Zone 2: Role-aware desktop nav links */}
+        <nav
+          aria-label="Primary navigation"
+          className="hidden md:flex flex-wrap items-center gap-5 min-w-0"
+        >
+          {navItems.map((item) => {
+            const active = isActiveItem(item.to);
+            return (
+              <Link
+                key={item.to}
+                to={item.to}
+                className={cn(
+                  "inline-flex items-center gap-1.5 py-2 text-[0.9rem] font-bold text-white transition-opacity underline-offset-8",
+                  active
+                    ? "underline decoration-2 decoration-white"
+                    : "opacity-95 hover:opacity-100 hover:underline decoration-white/80"
+                )}
+              >
+                {item.icon}
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
+
+        {/* Zone 3: Alerts (icon + word), optional Sign Out, Menu toggle (icon + word) */}
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          {user && (
+            <Link
+              to={role === "doctor" ? "/doctor/transfers" : "/app/notifications"}
+              aria-label={
+                unreadCount > 0
+                  ? `${t.notifications.bellLabel} (${unreadCount})`
+                  : t.notifications.bellLabel
+              }
+              className="relative inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border-2 border-white/40 bg-[#0B2E22]/35 px-3 py-2 text-[0.85rem] font-bold text-white hover:bg-[#0B2E22]/55 transition-colors"
+            >
+              <Bell className="size-5 shrink-0" aria-hidden="true" />
+              <span>{t.nav.alerts}</span>
+              {unreadCount > 0 && (
+                <span className="inline-flex min-w-[24px] h-6 items-center justify-center rounded-full bg-[#B5301B] px-1.5 text-[0.75rem] font-bold text-white tabular-nums">
+                  {unreadCount > 99 ? "99+" : unreadCount}
+                </span>
+              )}
+            </Link>
+          )}
 
           {user && (
             <button
               type="button"
               onClick={handleSignOut}
-              className="hidden md:inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-white px-3.5 py-1.5 text-sm font-semibold text-[#0F3D2E] hover:bg-[#EAF6EF] whitespace-nowrap cursor-pointer"
+              className="hidden md:inline-flex min-h-[48px] items-center gap-2 rounded-xl border-2 border-white bg-white px-3.5 py-2 text-[0.85rem] font-bold text-[#0B2E22] hover:bg-[#E3F2EA] cursor-pointer"
             >
-              <LogOut className="size-4" aria-hidden="true" />
+              <LogOut className="size-4 shrink-0" aria-hidden="true" />
               <span>{t.nav.signOut}</span>
             </button>
           )}
@@ -370,13 +455,14 @@ export function Header() {
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-expanded={mobileMenuOpen}
             aria-label={mobileMenuOpen ? t.nav.closeMenu : t.nav.openMenu}
-            className="md:hidden inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-white hover:bg-[#187049] cursor-pointer"
+            className="md:hidden inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border-2 border-white/60 bg-[#0B2E22]/35 px-3 py-2 text-[0.85rem] font-bold text-white hover:bg-[#0B2E22]/55 cursor-pointer"
           >
             {mobileMenuOpen ? (
-              <X className="size-6" aria-hidden="true" />
+              <X className="size-5 shrink-0" aria-hidden="true" />
             ) : (
-              <Menu className="size-6" aria-hidden="true" />
+              <Menu className="size-5 shrink-0" aria-hidden="true" />
             )}
+            <span>{mobileMenuOpen ? t.nav.closeShort : t.nav.menuShort}</span>
           </button>
         </div>
       </div>
@@ -385,9 +471,9 @@ export function Header() {
       {mobileMenuOpen && (
         <nav
           aria-label="Mobile navigation"
-          className="md:hidden border-t border-[#187049] bg-white text-[#0F3D2E] px-4 py-3 shadow-sm"
+          className="md:hidden border-t-2 border-[#0B2E22]/20 bg-white text-[#0B2E22] px-4 py-3 shadow-sm"
         >
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-2">
             {navItems.map((item) => {
               const active = isActiveItem(item.to);
               return (
@@ -396,10 +482,10 @@ export function Header() {
                   to={item.to}
                   onClick={() => setMobileMenuOpen(false)}
                   className={cn(
-                    "flex min-h-[48px] items-center gap-3 rounded-xl px-4 py-2.5 text-base font-semibold transition-colors",
+                    "flex min-h-[56px] items-center gap-3 rounded-xl border-2 px-4 py-3 text-[1rem] font-bold transition-colors",
                     active
-                      ? "bg-[#CFEBDD] text-[#0F3D2E]"
-                      : "text-[#0F3D2E] hover:bg-[#EAF6EF]"
+                      ? "border-[#17724B] bg-[#D5EDE0] text-[#0B2E22]"
+                      : "border-transparent text-[#0B2E22] hover:bg-[#E3F2EA]"
                   )}
                 >
                   {item.icon}
@@ -412,9 +498,9 @@ export function Header() {
               <button
                 type="button"
                 onClick={handleSignOut}
-                className="flex min-h-[48px] items-center gap-3 rounded-xl px-4 py-2.5 text-base font-semibold text-[#0F3D2E] hover:bg-[#EAF6EF] text-left cursor-pointer"
+                className="flex min-h-[56px] items-center gap-3 rounded-xl border-2 border-[#5C9D7B] bg-white px-4 py-3 text-[1rem] font-bold text-[#0B2E22] hover:bg-[#E3F2EA] text-left cursor-pointer"
               >
-                <LogOut className="size-4" aria-hidden="true" />
+                <LogOut className="size-5 shrink-0" aria-hidden="true" />
                 <span>{t.nav.signOut}</span>
               </button>
             )}

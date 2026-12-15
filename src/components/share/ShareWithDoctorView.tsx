@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  CheckCircle2,
   Clock,
   CreditCard,
   HeartHandshake,
@@ -11,11 +10,16 @@ import {
   ShieldOff,
   Stethoscope,
   UserPlus,
+  X,
 } from "lucide-react";
-import { Button } from "@/src/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/src/components/ui/card";
+import { PageContainer } from "@/src/components/ui/page-container";
+import { BigButton } from "@/src/components/ui/big-button";
+import { InfoCard } from "@/src/components/ui/info-card";
+import { FormField } from "@/src/components/ui/form-field";
+import { ConfirmDialog } from "@/src/components/ui/confirm-dialog";
+import { useToast } from "@/src/components/ui/toast";
+import { Card, CardContent } from "@/src/components/ui/card";
 import { Input } from "@/src/components/ui/input";
-import { Label } from "@/src/components/ui/label";
 import { ConsentButtons } from "@/src/components/ui/consent-buttons";
 import { EmptyState } from "@/src/components/ui/empty-state";
 import { KindError } from "@/src/components/ui/kind-error";
@@ -87,6 +91,7 @@ export function ShareWithDoctorView({
   onSelectPatientId,
 }: ShareWithDoctorViewProps) {
   const { t, language } = useTranslation();
+  const { showToast } = useToast();
   const { user } = useAuth();
 
   const [requests, setRequests] = useState<AccessRequestRow[]>([]);
@@ -97,9 +102,9 @@ export function ShareWithDoctorView({
   const [loading, setLoading] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [feedback, setFeedback] = useState<string | null>(null);
+  const [confirmRevokeGrant, setConfirmRevokeGrant] = useState<AccessGrantRow | null>(null);
 
-  // Active approval step ("Yes, allow" clicked on a pending request)
+  // Active approval step
   const [approvingReqId, setApprovingReqId] = useState<string | null>(null);
   const [approveMode, setApproveMode] = useState<"all" | "categories">("all");
   const [approveCategories, setApproveCategories] = useState<ShareScopeCategory[]>([
@@ -258,7 +263,6 @@ export function ShareWithDoctorView({
     if (!supabase || !user || !activePatient) return;
     setBusyId(req.id);
     setErrorMsg(null);
-    setFeedback(null);
     try {
       const { error } = await supabase.rpc("respond_to_access_request", {
         target_request_id: req.id,
@@ -274,7 +278,7 @@ export function ShareWithDoctorView({
         setApprovingReqId(null);
         setApprovePassword("");
       }
-      setFeedback(t.share.sharingDenied);
+      showToast(t.share.sharingDenied, "info");
       emitNotificationsUpdated();
       await loadShareData();
     } finally {
@@ -285,9 +289,12 @@ export function ShareWithDoctorView({
   const handleConfirmApprove = async (req: AccessRequestRow) => {
     if (!supabase || !user || !activePatient) return;
     setErrorMsg(null);
-    setFeedback(null);
 
-    if (req.requester_role !== "nurse" && approveMode === "categories" && approveCategories.length === 0) {
+    if (
+      req.requester_role !== "nurse" &&
+      approveMode === "categories" &&
+      approveCategories.length === 0
+    ) {
       setErrorMsg(t.register.errors.fixBeforeContinuing);
       return;
     }
@@ -336,7 +343,7 @@ export function ShareWithDoctorView({
 
       setApprovingReqId(null);
       setApprovePassword("");
-      setFeedback(t.share.sharingSaved);
+      showToast(t.share.sharingSaved, "success");
       await loadShareData();
     } finally {
       setBusyId(null);
@@ -347,7 +354,6 @@ export function ShareWithDoctorView({
     if (!supabase || !user || !activePatient) return;
     setBusyId(grant.id);
     setErrorMsg(null);
-    setFeedback(null);
     try {
       const { error } = await supabase
         .from("access_grants")
@@ -366,7 +372,8 @@ export function ShareWithDoctorView({
         details: { grant_id: grant.id, grantee_user_id: grant.grantee_user_id },
       });
 
-      setFeedback(t.share.sharingStopped);
+      setConfirmRevokeGrant(null);
+      showToast(t.share.sharingStopped, "info");
       await loadShareData();
     } finally {
       setBusyId(null);
@@ -377,7 +384,6 @@ export function ShareWithDoctorView({
     e.preventDefault();
     if (!supabase || !user || !activePatient || !selectedDoctorUserId) return;
     setErrorMsg(null);
-    setFeedback(null);
 
     if (proactiveMode === "categories" && proactiveCategories.length === 0) {
       setErrorMsg(t.register.errors.fixBeforeContinuing);
@@ -436,7 +442,7 @@ export function ShareWithDoctorView({
 
       setSelectedDoctorUserId("");
       setProactivePassword("");
-      setFeedback(t.share.sharingSaved);
+      showToast(t.share.sharingSaved, "success");
       await loadShareData();
     } finally {
       setProactiveBusy(false);
@@ -445,55 +451,48 @@ export function ShareWithDoctorView({
 
   if (!activePatient) {
     return (
-      <div className="mx-auto max-w-4xl px-4 sm:px-6 py-10 space-y-6">
-        <h1 className="text-3xl font-bold text-[#0F3D2E]">
-          {t.share.pageTitle}
-        </h1>
+      <PageContainer>
+        <h1 className="font-bold text-[#0B2E22]">{t.share.pageTitle}</h1>
         <EmptyState
-          icon={<CreditCard className="size-8 text-[#1F8A5B]" aria-hidden="true" />}
+          icon={<CreditCard className="size-8 text-[#17724B]" aria-hidden="true" />}
           title={t.healthCard.noCardTitle}
           description={t.healthCard.noCardBody}
           action={
-            <Button asChild size="lg">
+            <BigButton asChild>
               <Link to="/register">
                 <UserPlus aria-hidden="true" />
                 <span>{t.healthCard.createCardAction}</span>
               </Link>
-            </Button>
+            </BigButton>
           }
         />
-      </div>
+      </PageContainer>
     );
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-4 sm:px-6 py-10 space-y-8">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div className="space-y-2">
-          <h1 className="text-3xl font-bold text-[#0F3D2E]">
-            {t.share.pageTitle}
-          </h1>
-          <p className="text-lg text-[#2A5C4A]">{t.share.pageSubtitle}</p>
+    <PageContainer className="space-y-8">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 min-w-0">
+        <div className="space-y-2 min-w-0">
+          <h1 className="font-bold text-[#0B2E22]">{t.share.pageTitle}</h1>
+          <p className="text-[1rem] text-[#1B4838]">{t.share.pageSubtitle}</p>
         </div>
 
-        <Button asChild variant="outline" size="lg">
+        <BigButton asChild variant="outline">
           <Link to="/app/audit">
             <ShieldCheck aria-hidden="true" />
             <span>{t.audit.viewAuditLink}</span>
           </Link>
-        </Button>
+        </BigButton>
       </div>
 
       {patients.length > 1 && (
-        <div className="flex flex-wrap items-center gap-3">
-          <Label htmlFor="share-patient-select" className="mb-0">
-            {t.healthCard.selectCardLabel}:
-          </Label>
+        <FormField id="share-patient-select" label={t.healthCard.selectCardLabel}>
           <select
             id="share-patient-select"
             value={selectedPatientId || activePatient.id}
             onChange={(e) => onSelectPatientId(e.target.value)}
-            className="min-h-[48px] rounded-xl border border-[#B8DEC9] bg-white px-4 py-2 text-base font-semibold text-[#0F3D2E]"
+            className="min-h-[56px] w-full sm:w-auto min-w-0 rounded-xl border-2 border-[#5C9D7B] bg-white px-4 py-3 text-[1rem] font-bold text-[#0B2E22]"
           >
             {patients.map((p) => (
               <option key={p.id} value={p.id}>
@@ -501,33 +500,21 @@ export function ShareWithDoctorView({
               </option>
             ))}
           </select>
-        </div>
+        </FormField>
       )}
 
       {errorMsg && <KindError title={t.common.needHelp} description={errorMsg} />}
 
-      {feedback && (
-        <div
-          role="status"
-          className="flex items-center gap-3 rounded-xl border border-[#1F8A5B] bg-[#CFEBDD] px-5 py-4 text-base font-semibold text-[#0F3D2E]"
-        >
-          <CheckCircle2 className="size-5 shrink-0 text-[#1F8A5B]" aria-hidden="true" />
-          <span>{feedback}</span>
-        </div>
-      )}
-
       {/* 1. Pending requests */}
-      <section className="space-y-4">
-        <div className="flex items-center gap-2.5">
-          <Clock className="size-6 text-[#8A4F08]" aria-hidden="true" />
-          <h2 className="text-2xl font-bold text-[#0F3D2E]">
-            {t.share.pendingTitle}
-          </h2>
+      <section className="space-y-4 min-w-0">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <Clock className="size-6 shrink-0 text-[#92400E]" aria-hidden="true" />
+          <h2 className="font-bold text-[#0B2E22]">{t.share.pendingTitle}</h2>
         </div>
 
         {loading ? (
           <Card>
-            <CardContent className="p-6 text-center text-lg text-[#2A5C4A]">
+            <CardContent className="p-6 text-center text-[1rem] text-[#1B4838]">
               {t.common.loading}
             </CardContent>
           </Card>
@@ -545,17 +532,15 @@ export function ShareWithDoctorView({
               const isApproving = approvingReqId === req.id;
 
               return (
-                <Card key={req.id} className="border-2 border-[#1F8A5B]">
-                  <CardContent className="p-6 space-y-5">
+                <InfoCard key={req.id} highlighted>
+                  <div className="space-y-5 min-w-0">
                     <div className="space-y-1.5">
-                      <h3 className="text-xl font-bold text-[#0F3D2E]">
+                      <h3 className="text-[1.15rem] font-bold text-[#0B2E22]">
                         {heading}
                       </h3>
                       {req.reason && (
-                        <p className="text-base text-[#0F3D2E]">
-                          <span className="font-semibold">
-                            {t.share.reasonLabel}:{" "}
-                          </span>
+                        <p className="text-[1rem] text-[#0B2E22]">
+                          <span className="font-bold">{t.share.reasonLabel}: </span>
                           {req.reason}
                         </p>
                       )}
@@ -572,26 +557,25 @@ export function ShareWithDoctorView({
                         disabled={busyId === req.id}
                       />
                     ) : (
-                      <div className="rounded-xl border border-[#B8DEC9] bg-[#EAF6EF] p-5 space-y-5">
-                        {/* WHAT */}
+                      <div className="rounded-xl border-2 border-[#76B292] bg-[#F1F8F4] p-4 sm:p-5 space-y-5 min-w-0">
                         <div className="space-y-2.5">
-                          <p className="text-base font-bold text-[#0F3D2E]">
+                          <p className="text-[1rem] font-bold text-[#0B2E22]">
                             {t.share.scopeLabel}
                           </p>
                           {isNurse ? (
-                            <p className="rounded-xl border border-[#B8DEC9] bg-white px-4 py-3 text-base font-medium text-[#0F3D2E]">
+                            <p className="rounded-xl border-2 border-[#76B292] bg-white px-4 py-3 text-[1rem] font-semibold text-[#0B2E22]">
                               {t.share.scopeNurseLimited}
                             </p>
                           ) : (
                             <div className="space-y-3">
-                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                              <div className="flex flex-col gap-3">
                                 <button
                                   type="button"
                                   onClick={() => setApproveMode("all")}
-                                  className={`min-h-[52px] rounded-xl border px-4 py-3 text-left text-base font-semibold cursor-pointer ${
+                                  className={`min-h-[56px] w-full rounded-xl border-2 px-4 py-3 text-left text-[1rem] font-bold cursor-pointer ${
                                     approveMode === "all"
-                                      ? "border-[#1F8A5B] bg-[#CFEBDD] text-[#0F3D2E]"
-                                      : "border-[#B8DEC9] bg-white text-[#0F3D2E]"
+                                      ? "border-[#17724B] bg-[#D5EDE0] text-[#0B2E22]"
+                                      : "border-[#76B292] bg-white text-[#0B2E22]"
                                   }`}
                                 >
                                   {t.share.scopeAll}
@@ -599,10 +583,10 @@ export function ShareWithDoctorView({
                                 <button
                                   type="button"
                                   onClick={() => setApproveMode("categories")}
-                                  className={`min-h-[52px] rounded-xl border px-4 py-3 text-left text-base font-semibold cursor-pointer ${
+                                  className={`min-h-[56px] w-full rounded-xl border-2 px-4 py-3 text-left text-[1rem] font-bold cursor-pointer ${
                                     approveMode === "categories"
-                                      ? "border-[#1F8A5B] bg-[#CFEBDD] text-[#0F3D2E]"
-                                      : "border-[#B8DEC9] bg-white text-[#0F3D2E]"
+                                      ? "border-[#17724B] bg-[#D5EDE0] text-[#0B2E22]"
+                                      : "border-[#76B292] bg-white text-[#0B2E22]"
                                   }`}
                                 >
                                   {t.share.scopePick}
@@ -610,16 +594,16 @@ export function ShareWithDoctorView({
                               </div>
 
                               {approveMode === "categories" && (
-                                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-1">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
                                   {SHAREABLE_CATEGORIES.map((cat) => {
                                     const checked = approveCategories.includes(cat);
                                     return (
                                       <label
                                         key={cat}
-                                        className={`flex min-h-[48px] items-center gap-2.5 rounded-xl border px-3 py-2 text-sm font-semibold cursor-pointer ${
+                                        className={`flex min-h-[56px] items-center gap-3 rounded-xl border-2 px-3.5 py-2.5 text-[0.95rem] font-bold cursor-pointer ${
                                           checked
-                                            ? "border-[#1F8A5B] bg-white text-[#0F3D2E]"
-                                            : "border-[#B8DEC9] bg-white/70 text-[#2A5C4A]"
+                                            ? "border-[#17724B] bg-white text-[#0B2E22]"
+                                            : "border-[#76B292] bg-white/80 text-[#1B4838]"
                                         }`}
                                       >
                                         <input
@@ -632,9 +616,11 @@ export function ShareWithDoctorView({
                                               cat
                                             )
                                           }
-                                          className="size-4 accent-[#1F8A5B]"
+                                          className="size-5 shrink-0 accent-[#17724B]"
                                         />
-                                        <span>{getCategoryLabel(cat)}</span>
+                                        <span className="min-w-0 break-words">
+                                          {getCategoryLabel(cat)}
+                                        </span>
                                       </label>
                                     );
                                   })}
@@ -644,18 +630,17 @@ export function ShareWithDoctorView({
                           )}
                         </div>
 
-                        {/* FOR HOW LONG */}
-                        <div className="space-y-2">
-                          <Label htmlFor={`approve-duration-${req.id}`}>
-                            {t.share.durationLabel}
-                          </Label>
+                        <FormField
+                          id={`approve-duration-${req.id}`}
+                          label={t.share.durationLabel}
+                        >
                           <select
                             id={`approve-duration-${req.id}`}
                             value={approveDuration}
                             onChange={(e) =>
                               setApproveDuration(e.target.value as DurationOption)
                             }
-                            className="flex min-h-[52px] w-full max-w-sm rounded-xl border border-[#B8DEC9] bg-white px-4 py-2 text-base text-[#0F3D2E]"
+                            className="flex min-h-[56px] w-full rounded-xl border-2 border-[#5C9D7B] bg-white px-4 py-3 text-[1rem] text-[#0B2E22]"
                           >
                             <option value="1d">{t.share.durationToday}</option>
                             <option value="7d">{t.share.durationWeek}</option>
@@ -664,13 +649,14 @@ export function ShareWithDoctorView({
                               {t.share.durationUntilStop}
                             </option>
                           </select>
-                        </div>
+                        </FormField>
 
-                        {/* CONFIRM PASSWORD */}
-                        <div className="space-y-2">
-                          <Label htmlFor={`approve-pass-${req.id}`}>
-                            {t.share.passwordLabel}
-                          </Label>
+                        <FormField
+                          id={`approve-pass-${req.id}`}
+                          label={t.share.passwordLabel}
+                          required
+                          hint={t.share.passwordHint}
+                        >
                           <Input
                             id={`approve-pass-${req.id}`}
                             type="password"
@@ -679,89 +665,83 @@ export function ShareWithDoctorView({
                             onChange={(e) => setApprovePassword(e.target.value)}
                             placeholder={t.share.passwordPlaceholder}
                           />
-                          <p className="text-sm text-[#2A5C4A]">
-                            {t.share.passwordHint}
-                          </p>
-                        </div>
+                        </FormField>
 
-                        <div className="flex flex-wrap gap-3">
-                          <Button
+                        <div className="flex flex-col sm:flex-row flex-wrap gap-3">
+                          <BigButton
                             type="button"
-                            size="lg"
                             disabled={busyId === req.id || !approvePassword}
                             onClick={() => void handleConfirmApprove(req)}
                           >
                             <Lock aria-hidden="true" />
                             <span>{t.common.yesAllow}</span>
-                          </Button>
-                          <Button
+                          </BigButton>
+                          <BigButton
                             type="button"
-                            size="lg"
                             variant="outline"
                             onClick={() => {
                               setApprovingReqId(null);
                               setApprovePassword("");
                             }}
                           >
+                            <X aria-hidden="true" />
                             <span>{t.common.cancel}</span>
-                          </Button>
+                          </BigButton>
                         </div>
                       </div>
                     )}
-                  </CardContent>
-                </Card>
+                  </div>
+                </InfoCard>
               );
             })}
           </div>
         )}
       </section>
 
-      {/* 2. Currently shared with + RED Stop sharing button */}
-      <section className="space-y-4">
+      {/* 2. Currently shared with + RED Stop sharing button with confirmation */}
+      <section className="space-y-4 min-w-0">
         <div className="flex items-center gap-2.5">
-          <ShieldCheck className="size-6 text-[#1F8A5B]" aria-hidden="true" />
-          <h2 className="text-2xl font-bold text-[#0F3D2E]">
-            {t.share.activeTitle}
-          </h2>
+          <ShieldCheck className="size-6 shrink-0 text-[#17724B]" aria-hidden="true" />
+          <h2 className="font-bold text-[#0B2E22]">{t.share.activeTitle}</h2>
         </div>
 
         {activeGrants.length === 0 ? (
           <EmptyState
-            icon={<Share2 className="size-8 text-[#1F8A5B]" aria-hidden="true" />}
+            icon={<Share2 className="size-8 text-[#17724B]" aria-hidden="true" />}
             title={t.share.activeEmptyTitle}
             description={t.share.activeEmptyBody}
           />
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 min-w-0">
             {activeGrants.map((grant) => (
-              <Card key={grant.id}>
-                <CardContent className="p-6 flex flex-col justify-between gap-4 h-full">
-                  <div className="space-y-1.5">
+              <InfoCard key={grant.id} className="flex flex-col justify-between">
+                <div className="space-y-4">
+                  <div className="space-y-1.5 min-w-0">
                     <div className="flex items-center gap-2.5">
                       <Stethoscope
-                        className="size-5 text-[#1F8A5B] shrink-0"
+                        className="size-5 text-[#17724B] shrink-0"
                         aria-hidden="true"
                       />
-                      <h3 className="text-lg font-bold text-[#0F3D2E]">
+                      <h3 className="text-[1.1rem] font-bold text-[#0B2E22] break-words">
                         {grant.grantee_name ||
                           (grant.grantee_role === "nurse" ? "Clinic Nurse" : "Doctor")}
                       </h3>
                     </div>
                     {grant.hospital_name && (
-                      <p className="text-sm text-[#2A5C4A]">
+                      <p className="text-[0.95rem] text-[#1B4838]">
                         {grant.hospital_name}
                       </p>
                     )}
-                    <p className="text-sm font-semibold text-[#0F3D2E]">
+                    <p className="text-[0.95rem] font-bold text-[#0B2E22]">
                       {formatScopeSummary(grant)}
                     </p>
-                    <p className="text-sm text-[#2A5C4A]">
+                    <p className="text-[0.9rem] text-[#1B4838]">
                       {t.share.sharedSince.replace(
                         "{date}",
                         formatDate(grant.starts_at)
                       )}
                     </p>
-                    <p className="text-sm font-medium text-[#0F3D2E]">
+                    <p className="text-[0.9rem] font-semibold text-[#0B2E22]">
                       {grant.expires_at
                         ? t.share.expiresOn.replace(
                             "{date}",
@@ -770,170 +750,184 @@ export function ShareWithDoctorView({
                         : t.share.noExpiry}
                     </p>
                     {grant.granted_via_emergency_helper && (
-                      <p className="inline-flex items-center gap-1.5 rounded-lg border border-[#F0B45B] bg-[#FFF4DF] px-2.5 py-1 text-xs font-bold text-[#8A4F08]">
-                        <HeartHandshake className="size-3.5" aria-hidden="true" />
+                      <p className="inline-flex items-center gap-1.5 rounded-lg border border-[#F0B45B] bg-[#FFF4DF] px-2.5 py-1 text-[0.85rem] font-bold text-[#78350F]">
+                        <HeartHandshake className="size-4 shrink-0" aria-hidden="true" />
                         <span>{t.audit.emergencyHelperTag}</span>
                       </p>
                     )}
                   </div>
 
-                  <Button
+                  <BigButton
                     type="button"
                     variant="coral"
-                    size="lg"
+                    className="sm:w-full"
                     disabled={busyId === grant.id}
-                    onClick={() => void handleRevoke(grant)}
+                    onClick={() => setConfirmRevokeGrant(grant)}
                   >
                     <ShieldOff aria-hidden="true" />
                     <span>{t.share.stopSharing}</span>
-                  </Button>
-                </CardContent>
-              </Card>
+                  </BigButton>
+                </div>
+              </InfoCard>
             ))}
           </div>
         )}
       </section>
 
-      {/* 3. Proactive sharing with verified doctors */}
-      <Card>
-        <CardHeader>
-          <CardTitle>{t.share.proactiveTitle}</CardTitle>
-          <p className="text-base text-[#2A5C4A]">{t.share.proactiveHelp}</p>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleProactiveShare} className="space-y-5">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="proactive-doctor-select">
-                  {t.share.selectDoctorLabel}
-                </Label>
-                <select
-                  id="proactive-doctor-select"
-                  value={selectedDoctorUserId}
-                  onChange={(e) => setSelectedDoctorUserId(e.target.value)}
-                  className="flex min-h-[52px] w-full rounded-xl border border-[#B8DEC9] bg-white px-4 py-3 text-base text-[#0F3D2E]"
-                >
-                  <option value="">{t.share.selectDoctorPlaceholder}</option>
-                  {realVerifiedDoctors.map((doc) => (
-                    <option
-                      key={doc.doctor_user_id!}
-                      value={doc.doctor_user_id!}
-                    >
-                      {doc.display_name} — {doc.specialty}
-                      {doc.hospital_name ? ` (${doc.hospital_name})` : ""}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="proactive-duration-select">
-                  {t.share.durationLabel}
-                </Label>
-                <select
-                  id="proactive-duration-select"
-                  value={proactiveDuration}
-                  onChange={(e) =>
-                    setProactiveDuration(e.target.value as DurationOption)
-                  }
-                  className="flex min-h-[52px] w-full rounded-xl border border-[#B8DEC9] bg-white px-4 py-3 text-base text-[#0F3D2E]"
-                >
-                  <option value="1d">{t.share.durationToday}</option>
-                  <option value="7d">{t.share.durationWeek}</option>
-                  <option value="30d">{t.share.durationMonth}</option>
-                  <option value="until_stop">{t.share.durationUntilStop}</option>
-                </select>
-              </div>
-            </div>
-
-            <div className="space-y-3">
-              <p className="text-base font-semibold text-[#0F3D2E]">
-                {t.share.scopeLabel}
-              </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <button
-                  type="button"
-                  onClick={() => setProactiveMode("all")}
-                  className={`min-h-[52px] rounded-xl border px-4 py-3 text-left text-base font-semibold cursor-pointer ${
-                    proactiveMode === "all"
-                      ? "border-[#1F8A5B] bg-[#CFEBDD] text-[#0F3D2E]"
-                      : "border-[#B8DEC9] bg-white text-[#0F3D2E]"
-                  }`}
-                >
-                  {t.share.scopeAll}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setProactiveMode("categories")}
-                  className={`min-h-[52px] rounded-xl border px-4 py-3 text-left text-base font-semibold cursor-pointer ${
-                    proactiveMode === "categories"
-                      ? "border-[#1F8A5B] bg-[#CFEBDD] text-[#0F3D2E]"
-                      : "border-[#B8DEC9] bg-white text-[#0F3D2E]"
-                  }`}
-                >
-                  {t.share.scopePick}
-                </button>
-              </div>
-
-              {proactiveMode === "categories" && (
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                  {SHAREABLE_CATEGORIES.map((cat) => {
-                    const checked = proactiveCategories.includes(cat);
-                    return (
-                      <label
-                        key={cat}
-                        className={`flex min-h-[48px] items-center gap-2.5 rounded-xl border px-3 py-2 text-sm font-semibold cursor-pointer ${
-                          checked
-                            ? "border-[#1F8A5B] bg-[#EAF6EF] text-[#0F3D2E]"
-                            : "border-[#B8DEC9] bg-white text-[#2A5C4A]"
-                        }`}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={checked}
-                          onChange={() =>
-                            toggleCategory(
-                              proactiveCategories,
-                              setProactiveCategories,
-                              cat
-                            )
-                          }
-                          className="size-4 accent-[#1F8A5B]"
-                        />
-                        <span>{getCategoryLabel(cat)}</span>
-                      </label>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="proactive-pass">{t.share.passwordLabel}</Label>
-              <Input
-                id="proactive-pass"
-                type="password"
-                autoComplete="current-password"
-                value={proactivePassword}
-                onChange={(e) => setProactivePassword(e.target.value)}
-                placeholder={t.share.passwordPlaceholder}
-              />
-            </div>
-
-            <Button
-              type="submit"
-              size="lg"
-              disabled={!selectedDoctorUserId || !proactivePassword || proactiveBusy}
+      {/* 3. Proactive sharing with verified doctors (One-column) */}
+      <InfoCard
+        title={t.share.proactiveTitle}
+        description={t.share.proactiveHelp}
+      >
+        <form onSubmit={handleProactiveShare} className="space-y-5">
+          <FormField
+            id="proactive-doctor-select"
+            label={t.share.selectDoctorLabel}
+            required
+          >
+            <select
+              id="proactive-doctor-select"
+              value={selectedDoctorUserId}
+              onChange={(e) => setSelectedDoctorUserId(e.target.value)}
+              className="flex min-h-[56px] w-full min-w-0 rounded-xl border-2 border-[#5C9D7B] bg-white px-4 py-3 text-[1rem] text-[#0B2E22]"
             >
-              <Lock aria-hidden="true" />
-              <span>{t.share.shareNowButton}</span>
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
+              <option value="">{t.share.selectDoctorPlaceholder}</option>
+              {realVerifiedDoctors.map((doc) => (
+                <option
+                  key={doc.doctor_user_id!}
+                  value={doc.doctor_user_id!}
+                >
+                  {doc.display_name} — {doc.specialty}
+                  {doc.hospital_name ? ` (${doc.hospital_name})` : ""}
+                </option>
+              ))}
+            </select>
+          </FormField>
 
-      {/* 4. Optional Emergency Helper ("Who can say yes for me if I can't?", OFF by default) */}
+          <FormField
+            id="proactive-duration-select"
+            label={t.share.durationLabel}
+          >
+            <select
+              id="proactive-duration-select"
+              value={proactiveDuration}
+              onChange={(e) =>
+                setProactiveDuration(e.target.value as DurationOption)
+              }
+              className="flex min-h-[56px] w-full min-w-0 rounded-xl border-2 border-[#5C9D7B] bg-white px-4 py-3 text-[1rem] text-[#0B2E22]"
+            >
+              <option value="1d">{t.share.durationToday}</option>
+              <option value="7d">{t.share.durationWeek}</option>
+              <option value="30d">{t.share.durationMonth}</option>
+              <option value="until_stop">{t.share.durationUntilStop}</option>
+            </select>
+          </FormField>
+
+          <div className="space-y-3">
+            <p className="text-[1rem] font-bold text-[#0B2E22]">
+              {t.share.scopeLabel}
+            </p>
+            <div className="flex flex-col gap-3">
+              <button
+                type="button"
+                onClick={() => setProactiveMode("all")}
+                className={`min-h-[56px] w-full rounded-xl border-2 px-4 py-3 text-left text-[1rem] font-bold cursor-pointer ${
+                  proactiveMode === "all"
+                    ? "border-[#17724B] bg-[#D5EDE0] text-[#0B2E22]"
+                    : "border-[#76B292] bg-white text-[#0B2E22]"
+                }`}
+              >
+                {t.share.scopeAll}
+              </button>
+              <button
+                type="button"
+                onClick={() => setProactiveMode("categories")}
+                className={`min-h-[56px] w-full rounded-xl border-2 px-4 py-3 text-left text-[1rem] font-bold cursor-pointer ${
+                  proactiveMode === "categories"
+                    ? "border-[#17724B] bg-[#D5EDE0] text-[#0B2E22]"
+                    : "border-[#76B292] bg-white text-[#0B2E22]"
+                }`}
+              >
+                {t.share.scopePick}
+              </button>
+            </div>
+
+            {proactiveMode === "categories" && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {SHAREABLE_CATEGORIES.map((cat) => {
+                  const checked = proactiveCategories.includes(cat);
+                  return (
+                    <label
+                      key={cat}
+                      className={`flex min-h-[56px] items-center gap-3 rounded-xl border-2 px-3.5 py-2.5 text-[0.95rem] font-bold cursor-pointer ${
+                        checked
+                          ? "border-[#17724B] bg-[#F1F8F4] text-[#0B2E22]"
+                          : "border-[#76B292] bg-white text-[#1B4838]"
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() =>
+                          toggleCategory(
+                            proactiveCategories,
+                            setProactiveCategories,
+                            cat
+                          )
+                        }
+                        className="size-5 shrink-0 accent-[#17724B]"
+                      />
+                      <span className="min-w-0 break-words">
+                        {getCategoryLabel(cat)}
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          <FormField
+            id="proactive-pass"
+            label={t.share.passwordLabel}
+            required
+          >
+            <Input
+              id="proactive-pass"
+              type="password"
+              autoComplete="current-password"
+              value={proactivePassword}
+              onChange={(e) => setProactivePassword(e.target.value)}
+              placeholder={t.share.passwordPlaceholder}
+            />
+          </FormField>
+
+          <BigButton
+            type="submit"
+            disabled={!selectedDoctorUserId || !proactivePassword || proactiveBusy}
+          >
+            <Lock aria-hidden="true" />
+            <span>{t.share.shareNowButton}</span>
+          </BigButton>
+        </form>
+      </InfoCard>
+
+      {/* 4. Optional Emergency Helper */}
       <EmergencyHelperSettings patient={activePatient} />
-    </div>
+
+      <ConfirmDialog
+        open={Boolean(confirmRevokeGrant)}
+        description={t.confirmDialog.stopSharingBody}
+        confirmLabel={t.share.stopSharing}
+        cancelLabel={t.confirmDialog.cancelButton}
+        busy={Boolean(confirmRevokeGrant && busyId === confirmRevokeGrant.id)}
+        onCancel={() => setConfirmRevokeGrant(null)}
+        onConfirm={() => {
+          if (confirmRevokeGrant) {
+            void handleRevoke(confirmRevokeGrant);
+          }
+        }}
+      />
+    </PageContainer>
   );
 }

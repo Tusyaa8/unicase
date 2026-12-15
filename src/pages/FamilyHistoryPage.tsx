@@ -9,13 +9,17 @@ import {
   UserPlus,
   Users,
 } from "lucide-react";
-import { Button } from "@/src/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/src/components/ui/card";
+import { BigButton } from "@/src/components/ui/big-button";
+import { Card, CardContent } from "@/src/components/ui/card";
+import { InfoCard } from "@/src/components/ui/info-card";
+import { PageContainer } from "@/src/components/ui/page-container";
+import { FormField } from "@/src/components/ui/form-field";
 import { Input } from "@/src/components/ui/input";
-import { Label } from "@/src/components/ui/label";
 import { EmptyState } from "@/src/components/ui/empty-state";
 import { KindError } from "@/src/components/ui/kind-error";
+import { ConfirmDialog } from "@/src/components/ui/confirm-dialog";
 import { DatabaseNotConnected } from "@/src/components/ui/database-not-connected";
+import { useToast } from "@/src/components/ui/toast";
 import { useActivePatient } from "@/src/hooks/useActivePatient";
 import { useTranslation } from "@/src/i18n/LanguageContext";
 import { supabase } from "@/src/lib/supabase";
@@ -23,8 +27,12 @@ import { familyHistorySchema } from "@/src/lib/file-validation";
 import type { FamilyHistoryRow } from "@/src/types/database";
 import { cn } from "@/src/lib/utils";
 
+const selectClasses =
+  "flex min-h-[56px] w-full min-w-0 rounded-xl border-2 border-[#5C9D7B] bg-white px-4 py-3 text-[1rem] text-[#0B2E22] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#0B2E22] focus-visible:ring-offset-2";
+
 export function FamilyHistoryPage() {
   const { t } = useTranslation();
+  const { showToast } = useToast();
   const {
     isConfigured,
     user,
@@ -44,7 +52,12 @@ export function FamilyHistoryPage() {
   const [onsetAge, setOnsetAge] = useState<string>("");
   const [notes, setNotes] = useState<string>("");
   const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [confirmDeleteEntry, setConfirmDeleteEntry] = useState<FamilyHistoryRow | null>(null);
+
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [conditionError, setConditionError] = useState<string | null>(null);
+  const [ageError, setAgeError] = useState<string | null>(null);
 
   const conditionChips = [
     { key: "diabetes", value: "Diabetes", label: t.familyHistory.chips.diabetes },
@@ -97,7 +110,6 @@ export function FamilyHistoryPage() {
     }
   }, [isConfigured, user, activePatient, fetchEntries]);
 
-  // Count conditions to show gentle "Hereditary" indicator on repeated conditions
   const conditionCounts = useMemo(() => {
     const counts = new Map<string, number>();
     for (const item of entries) {
@@ -109,6 +121,7 @@ export function FamilyHistoryPage() {
 
   const handleChipClick = (chipKey: string, chipValue: string) => {
     setSelectedChip(chipKey);
+    setConditionError(null);
     if (chipValue) {
       setCondition(chipValue);
     } else {
@@ -119,6 +132,8 @@ export function FamilyHistoryPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage(null);
+    setConditionError(null);
+    setAgeError(null);
 
     const trimmedAge = onsetAge.trim();
     const parsedAge = trimmedAge ? Number(trimmedAge) : null;
@@ -129,6 +144,7 @@ export function FamilyHistoryPage() {
         parsedAge < 0 ||
         parsedAge > 120)
     ) {
+      setAgeError(t.familyHistory.errorInvalidAge);
       setErrorMessage(t.familyHistory.errorInvalidAge);
       return;
     }
@@ -141,6 +157,7 @@ export function FamilyHistoryPage() {
     });
 
     if (!parsed.success) {
+      setConditionError(t.familyHistory.errorRequired);
       setErrorMessage(t.familyHistory.errorRequired);
       return;
     }
@@ -176,123 +193,128 @@ export function FamilyHistoryPage() {
 
       setOnsetAge("");
       setNotes("");
+      showToast(t.familyHistory.addButton, "success");
       await fetchEntries();
     } finally {
       setSaving(false);
     }
   };
 
-  const handleDelete = async (id: string) => {
-    if (!supabase) return;
-    await supabase.from("family_history").delete().eq("id", id);
-    await fetchEntries();
+  const handleDeleteConfirmed = async () => {
+    if (!supabase || !confirmDeleteEntry) return;
+    setDeleting(true);
+    try {
+      await supabase.from("family_history").delete().eq("id", confirmDeleteEntry.id);
+      setConfirmDeleteEntry(null);
+      showToast(t.common.remove, "info");
+      await fetchEntries();
+    } finally {
+      setDeleting(false);
+    }
   };
 
   if (!isConfigured) {
     return (
-      <div className="mx-auto max-w-4xl px-4 sm:px-6 py-10 space-y-6">
+      <PageContainer>
         <div className="space-y-2">
-          <h1 className="text-3xl font-bold text-[#0F3D2E]">
+          <h1 className="text-[1.6rem] sm:text-[1.8rem] font-bold text-[#0B2E22] break-words">
             {t.familyHistory.pageTitle}
           </h1>
-          <p className="text-lg text-[#2A5C4A]">
+          <p className="text-[1rem] text-[#1B4838] break-words">
             {t.familyHistory.pageSubtitle}
           </p>
         </div>
         <DatabaseNotConnected />
-      </div>
+      </PageContainer>
     );
   }
 
   if (authLoading || loadingPatients) {
     return (
-      <div className="mx-auto max-w-4xl px-4 sm:px-6 py-10">
+      <PageContainer>
         <Card>
-          <CardContent className="p-8 text-center text-lg text-[#2A5C4A]">
+          <CardContent className="p-8 text-center text-[1rem] text-[#1B4838]">
             {t.common.loading}
           </CardContent>
         </Card>
-      </div>
+      </PageContainer>
     );
   }
 
   if (!user) {
     return (
-      <div className="mx-auto max-w-3xl px-4 sm:px-6 py-10">
+      <PageContainer maxWidth="narrow">
         <EmptyState
-          icon={<Users className="size-8 text-[#1F8A5B]" aria-hidden="true" />}
+          icon={<Users className="size-8 text-[#17724B]" aria-hidden="true" />}
           title={t.common.signInToContinueTitle}
           description={t.common.signInToContinueBody}
           action={
-            <Button asChild size="lg">
+            <BigButton asChild>
               <Link to="/login">
                 <LogIn aria-hidden="true" />
                 <span>{t.nav.signIn}</span>
               </Link>
-            </Button>
+            </BigButton>
           }
           secondaryAction={
-            <Button asChild size="lg" variant="secondary">
+            <BigButton asChild variant="outline">
               <Link to="/register">
                 <UserPlus aria-hidden="true" />
                 <span>{t.nav.register}</span>
               </Link>
-            </Button>
+            </BigButton>
           }
         />
-      </div>
+      </PageContainer>
     );
   }
 
   if (!activePatient) {
     return (
-      <div className="mx-auto max-w-3xl px-4 sm:px-6 py-10">
+      <PageContainer maxWidth="narrow">
         <EmptyState
-          icon={<CreditCard className="size-8 text-[#1F8A5B]" aria-hidden="true" />}
+          icon={<CreditCard className="size-8 text-[#17724B]" aria-hidden="true" />}
           title={t.healthCard.noCardTitle}
           description={t.healthCard.noCardBody}
           action={
-            <Button asChild size="lg">
+            <BigButton asChild>
               <Link to="/register">
                 <UserPlus aria-hidden="true" />
                 <span>{t.healthCard.createCardAction}</span>
               </Link>
-            </Button>
+            </BigButton>
           }
         />
-      </div>
+      </PageContainer>
     );
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-4 sm:px-6 py-10 space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-2">
-          <h1 className="text-3xl font-bold text-[#0F3D2E]">
+    <PageContainer className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 min-w-0">
+        <div className="space-y-2 min-w-0 flex-1">
+          <h1 className="text-[1.6rem] sm:text-[1.8rem] font-bold text-[#0B2E22] break-words">
             {t.familyHistory.pageTitle}
           </h1>
-          <p className="text-lg text-[#2A5C4A]">
+          <p className="text-[1rem] text-[#1B4838] break-words">
             {t.familyHistory.pageSubtitle}
           </p>
         </div>
-        <Button asChild variant="outline">
+        <BigButton asChild variant="outline">
           <Link to="/app/records">
             <ArrowLeft aria-hidden="true" />
             <span>{t.familyHistory.backToRecords}</span>
           </Link>
-        </Button>
+        </BigButton>
       </div>
 
       {patients.length > 1 && (
-        <div className="flex flex-wrap items-center gap-3">
-          <Label htmlFor="family-patient-select" className="mb-0">
-            {t.healthCard.selectCardLabel}:
-          </Label>
+        <FormField id="family-patient-select" label={t.healthCard.selectCardLabel}>
           <select
             id="family-patient-select"
             value={activePatient.id}
             onChange={(e) => setSelectedPatientId(e.target.value)}
-            className="min-h-[48px] rounded-xl border border-[#B8DEC9] bg-white px-4 py-2 text-base font-semibold text-[#0F3D2E]"
+            className={selectClasses}
           >
             {patients.map((p) => (
               <option key={p.id} value={p.id}>
@@ -300,135 +322,128 @@ export function FamilyHistoryPage() {
               </option>
             ))}
           </select>
-        </div>
+        </FormField>
       )}
 
       {errorMessage && (
         <KindError title={t.common.needHelp} description={errorMessage} />
       )}
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{t.familyHistory.promptHeading}</CardTitle>
-          <p className="text-base text-[#2A5C4A]">
-            {t.familyHistory.quickChipsLabel}
-          </p>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-6" noValidate>
-            <div className="flex flex-wrap gap-2.5">
-              {conditionChips.map((chip) => {
-                const active = selectedChip === chip.key;
-                return (
-                  <button
-                    key={chip.key}
-                    type="button"
-                    onClick={() => handleChipClick(chip.key, chip.value)}
-                    aria-pressed={active}
-                    className={cn(
-                      "min-h-[48px] rounded-xl border px-4 py-2.5 text-base font-semibold transition-colors cursor-pointer",
-                      active
-                        ? "border-[#1F8A5B] bg-[#CFEBDD] text-[#0F3D2E]"
-                        : "border-[#B8DEC9] bg-white text-[#0F3D2E] hover:bg-[#EAF6EF]"
-                    )}
-                  >
-                    {chip.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="fh-condition">
-                  {t.familyHistory.conditionLabel}
-                </Label>
-                <Input
-                  id="fh-condition"
-                  type="text"
-                  value={condition}
-                  onChange={(e) => setCondition(e.target.value)}
-                  placeholder={t.familyHistory.conditionPlaceholder}
-                  required
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="fh-relation">
-                  {t.familyHistory.relationLabel}
-                </Label>
-                <select
-                  id="fh-relation"
-                  value={relation}
-                  onChange={(e) => setRelation(e.target.value)}
-                  className="flex min-h-[52px] w-full rounded-xl border border-[#B8DEC9] bg-white px-4 py-3 text-base text-[#0F3D2E]"
+      <InfoCard
+        title={t.familyHistory.promptHeading}
+        description={t.familyHistory.quickChipsLabel}
+      >
+        <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+          <div className="flex flex-wrap gap-2.5">
+            {conditionChips.map((chip) => {
+              const active = selectedChip === chip.key;
+              return (
+                <button
+                  key={chip.key}
+                  type="button"
+                  onClick={() => handleChipClick(chip.key, chip.value)}
+                  aria-pressed={active}
+                  className={cn(
+                    "min-h-[56px] rounded-xl border-2 px-4 py-2.5 text-[1rem] font-bold transition-colors cursor-pointer",
+                    active
+                      ? "border-[#17724B] bg-[#D5EDE0] text-[#0B2E22]"
+                      : "border-[#5C9D7B] bg-white text-[#0B2E22] hover:bg-[#E3F2EA]"
+                  )}
                 >
-                  {relationOptions.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
+                  {chip.label}
+                </button>
+              );
+            })}
+          </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="fh-age">
-                  {t.familyHistory.onsetAgeLabel}{" "}
-                  <span className="font-normal text-[#2A5C4A]">
-                    ({t.common.optional})
-                  </span>
-                </Label>
-                <Input
-                  id="fh-age"
-                  type="number"
-                  min={0}
-                  max={120}
-                  value={onsetAge}
-                  onChange={(e) => setOnsetAge(e.target.value)}
-                  placeholder={t.familyHistory.onsetAgePlaceholder}
-                />
-              </div>
+          <FormField
+            id="fh-condition"
+            label={t.familyHistory.conditionLabel}
+            required
+            error={conditionError}
+          >
+            <Input
+              id="fh-condition"
+              type="text"
+              value={condition}
+              onChange={(e) => {
+                setCondition(e.target.value);
+                setConditionError(null);
+              }}
+              placeholder={t.familyHistory.conditionPlaceholder}
+              required
+            />
+          </FormField>
 
-              <div className="space-y-2">
-                <Label htmlFor="fh-notes">
-                  {t.familyHistory.notesLabel}{" "}
-                  <span className="font-normal text-[#2A5C4A]">
-                    ({t.common.optional})
-                  </span>
-                </Label>
-                <Input
-                  id="fh-notes"
-                  type="text"
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  placeholder={t.familyHistory.notesPlaceholder}
-                />
-              </div>
-            </div>
+          <FormField id="fh-relation" label={t.familyHistory.relationLabel}>
+            <select
+              id="fh-relation"
+              value={relation}
+              onChange={(e) => setRelation(e.target.value)}
+              className={selectClasses}
+            >
+              {relationOptions.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          </FormField>
 
-            <Button type="submit" size="lg" disabled={saving}>
-              <Plus aria-hidden="true" />
-              <span>
-                {saving
-                  ? t.familyHistory.savingButton
-                  : t.familyHistory.addButton}
-              </span>
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
+          <FormField
+            id="fh-age"
+            label={t.familyHistory.onsetAgeLabel}
+            optionalText={t.common.optional}
+            error={ageError}
+          >
+            <Input
+              id="fh-age"
+              type="number"
+              min={0}
+              max={120}
+              value={onsetAge}
+              onChange={(e) => {
+                setOnsetAge(e.target.value);
+                setAgeError(null);
+              }}
+              placeholder={t.familyHistory.onsetAgePlaceholder}
+            />
+          </FormField>
+
+          <FormField
+            id="fh-notes"
+            label={t.familyHistory.notesLabel}
+            optionalText={t.common.optional}
+          >
+            <Input
+              id="fh-notes"
+              type="text"
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              placeholder={t.familyHistory.notesPlaceholder}
+            />
+          </FormField>
+
+          <BigButton type="submit" disabled={saving}>
+            <Plus aria-hidden="true" />
+            <span>
+              {saving
+                ? t.familyHistory.savingButton
+                : t.familyHistory.addButton}
+            </span>
+          </BigButton>
+        </form>
+      </InfoCard>
 
       {loadingEntries ? (
         <Card>
-          <CardContent className="p-8 text-center text-lg text-[#2A5C4A]">
+          <CardContent className="p-8 text-center text-[1rem] text-[#1B4838]">
             {t.common.loading}
           </CardContent>
         </Card>
       ) : entries.length === 0 ? (
         <EmptyState
-          icon={<Users className="size-8 text-[#1F8A5B]" aria-hidden="true" />}
+          icon={<Users className="size-8 text-[#17724B]" aria-hidden="true" />}
           title={t.familyHistory.emptyTitle}
           description={t.familyHistory.emptyBody}
         />
@@ -440,20 +455,20 @@ export function FamilyHistoryPage() {
             const isHereditary = count >= 2;
             return (
               <Card key={entry.id}>
-                <CardContent className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div className="space-y-1.5">
+                <CardContent className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="space-y-1.5 min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-3">
-                      <h2 className="text-xl font-bold text-[#0F3D2E]">
+                      <h2 className="text-[1.2rem] font-bold text-[#0B2E22] break-words">
                         {entry.condition}
                       </h2>
                       {isHereditary && (
-                        <span className="rounded-lg bg-[#CFEBDD] px-2.5 py-1 text-sm font-semibold text-[#0F3D2E]">
+                        <span className="rounded-lg bg-[#D5EDE0] px-2.5 py-1 text-[0.9rem] font-bold text-[#0B2E22]">
                           {t.familyHistory.hereditaryLabel} ·{" "}
                           {t.familyHistory.hereditaryHint}
                         </span>
                       )}
                     </div>
-                    <p className="text-base text-[#2A5C4A]">
+                    <p className="text-[1rem] text-[#1B4838] break-words">
                       {[
                         entry.relation,
                         entry.onset_age !== null
@@ -467,24 +482,36 @@ export function FamilyHistoryPage() {
                         .join(" · ")}
                     </p>
                     {entry.notes && (
-                      <p className="text-base text-[#0F3D2E]">{entry.notes}</p>
+                      <p className="text-[1rem] text-[#0B2E22] break-words">
+                        {entry.notes}
+                      </p>
                     )}
                   </div>
 
-                  <Button
+                  <BigButton
                     type="button"
                     variant="outline"
-                    onClick={() => void handleDelete(entry.id)}
+                    onClick={() => setConfirmDeleteEntry(entry)}
                   >
                     <Trash2 aria-hidden="true" />
                     <span>{t.common.remove}</span>
-                  </Button>
+                  </BigButton>
                 </CardContent>
               </Card>
             );
           })}
         </div>
       )}
-    </div>
+
+      <ConfirmDialog
+        open={Boolean(confirmDeleteEntry)}
+        description={t.confirmDialog.removeRowBody}
+        confirmLabel={t.common.remove}
+        cancelLabel={t.common.cancel}
+        busy={deleting}
+        onConfirm={() => void handleDeleteConfirmed()}
+        onCancel={() => setConfirmDeleteEntry(null)}
+      />
+    </PageContainer>
   );
 }

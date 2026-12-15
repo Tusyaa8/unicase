@@ -7,7 +7,9 @@ import {
   QrCode,
   ShieldCheck,
 } from "lucide-react";
-import { Button } from "@/src/components/ui/button";
+import { PageContainer } from "@/src/components/ui/page-container";
+import { BigButton } from "@/src/components/ui/big-button";
+import { InfoCard } from "@/src/components/ui/info-card";
 import { Card, CardContent } from "@/src/components/ui/card";
 import { EmptyState } from "@/src/components/ui/empty-state";
 import { DatabaseNotConnected } from "@/src/components/ui/database-not-connected";
@@ -62,52 +64,52 @@ export function PublicPrescriptionPage() {
 
   if (!isSupabaseConfigured) {
     return (
-      <div className="mx-auto max-w-3xl px-4 sm:px-6 py-10 space-y-6">
-        <h1 className="text-3xl font-bold text-[#0F3D2E]">
+      <PageContainer maxWidth="narrow">
+        <h1 className="text-[1.6rem] sm:text-[1.8rem] font-bold text-[#0B2E22]">
           {t.publicRx.badge}
         </h1>
         <DatabaseNotConnected />
-      </div>
+      </PageContainer>
     );
   }
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-3xl px-4 sm:px-6 py-10">
-        <Card>
-          <CardContent className="p-8 text-center text-lg text-[#2A5C4A]">
+      <PageContainer maxWidth="narrow">
+        <InfoCard>
+          <p className="py-4 text-center text-[1rem] font-medium text-[#1B4838]">
             {t.common.loading}
-          </CardContent>
-        </Card>
-      </div>
+          </p>
+        </InfoCard>
+      </PageContainer>
     );
   }
 
   if (result?.rate_limited) {
     return (
-      <div className="mx-auto max-w-3xl px-4 sm:px-6 py-10">
+      <PageContainer maxWidth="narrow">
         <EmptyState
-          icon={<ShieldCheck className="size-8 text-[#1F8A5B]" aria-hidden="true" />}
+          icon={<ShieldCheck className="size-8 text-[#17724B]" aria-hidden="true" />}
           title={t.publicRx.rateLimitedTitle}
           description={t.publicRx.rateLimitedBody}
           action={
-            <Button asChild size="lg">
+            <BigButton asChild>
               <Link to="/scan">
                 <QrCode aria-hidden="true" />
                 <span>{t.publicRx.scanAnotherButton}</span>
               </Link>
-            </Button>
+            </BigButton>
           }
           secondaryAction={
-            <Button asChild size="lg" variant="outline">
+            <BigButton asChild variant="outline">
               <Link to="/">
                 <Home aria-hidden="true" />
                 <span>{t.common.backToHome}</span>
               </Link>
-            </Button>
+            </BigButton>
           }
         />
-      </div>
+      </PageContainer>
     );
   }
 
@@ -120,60 +122,61 @@ export function PublicPrescriptionPage() {
           : t.publicRx.notFoundBody;
 
     return (
-      <div className="mx-auto max-w-3xl px-4 sm:px-6 py-10">
+      <PageContainer maxWidth="narrow">
         <EmptyState
-          icon={<FileQuestion className="size-8 text-[#1F8A5B]" aria-hidden="true" />}
+          icon={<FileQuestion className="size-8 text-[#17724B]" aria-hidden="true" />}
           title={t.publicRx.notFoundTitle}
           description={bodyText}
           action={
-            <Button asChild size="lg">
+            <BigButton asChild>
               <Link to="/scan">
                 <QrCode aria-hidden="true" />
                 <span>{t.publicRx.scanAnotherButton}</span>
               </Link>
-            </Button>
+            </BigButton>
           }
           secondaryAction={
-            <Button asChild size="lg" variant="outline">
+            <BigButton asChild variant="outline">
               <Link to="/">
                 <Home aria-hidden="true" />
                 <span>{t.common.backToHome}</span>
               </Link>
-            </Button>
+            </BigButton>
           }
         />
-      </div>
+      </PageContainer>
     );
   }
 
   const rxPath = buildPrescriptionPath(token);
+  const items = result.items ?? [];
 
   return (
-    <div className="mx-auto max-w-3xl px-4 sm:px-6 py-8 sm:py-10 space-y-6">
+    <PageContainer>
       {/* Privacy confirmation banner */}
-      <div className="no-print flex items-start gap-3 rounded-xl border border-[#1F8A5B] bg-[#CFEBDD] px-5 py-4 text-base font-semibold text-[#0F3D2E]">
+      <div className="no-print flex items-start gap-3 rounded-2xl border-2 border-[#17724B] bg-[#D5EDE0] px-5 py-4 text-[1rem] font-semibold text-[#0B2E22] min-w-0">
         <ShieldCheck
-          className="mt-0.5 size-5 shrink-0 text-[#1F8A5B]"
+          className="mt-1 size-6 shrink-0 text-[#17724B]"
           aria-hidden="true"
         />
-        <span>{t.publicRx.privacyBanner}</span>
+        <span className="min-w-0 break-words">{t.publicRx.privacyBanner}</span>
       </div>
 
       {/* Printable prescription sheet — ONLY safe public fields */}
-      <Card className="print-card border-2 border-[#1F8A5B]">
-        <CardContent className="p-6 sm:p-8 space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-[#CFEBDD] pb-5">
-            <div className="space-y-1.5">
-              <p className="text-sm font-bold uppercase tracking-wide text-[#1F8A5B]">
+      <Card className="print-card border-2 border-[#17724B]">
+        <CardContent className="p-5 sm:p-8 space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b-2 border-[#B5DEC8] pb-5 min-w-0">
+            <div className="min-w-0 flex-1 space-y-1.5">
+              <p className="text-[0.9rem] font-bold uppercase tracking-wide text-[#17724B]">
                 {t.publicRx.badge}
               </p>
               {result.hospital_name && (
-                <h1 className="text-2xl sm:text-3xl font-bold text-[#0F3D2E]">
+                <h1 className="text-[1.4rem] sm:text-[1.75rem] font-bold text-[#0B2E22] break-words">
                   {result.hospital_name}
                   {result.hospital_city ? ` · ${result.hospital_city}` : ""}
                 </h1>
               )}
-              <p className="text-base font-semibold text-[#0F3D2E]">
+              <p className="text-[1rem] font-semibold text-[#0B2E22] break-words">
                 {t.publicRx.doctorLabel}: {result.doctor_name}
                 {result.doctor_registration_no
                   ? ` · ${t.publicRx.regNoLabel}: ${result.doctor_registration_no}`
@@ -181,16 +184,16 @@ export function PublicPrescriptionPage() {
               </p>
             </div>
 
-            <div className="space-y-1 sm:text-right text-sm text-[#2A5C4A] tabular-nums">
+            <div className="space-y-1 sm:text-right text-[0.95rem] text-[#1B4838] tabular-nums shrink-0">
               <p>
-                <span className="font-semibold text-[#0F3D2E]">
+                <span className="font-bold text-[#0B2E22]">
                   {t.publicRx.issuedLabel}:{" "}
                 </span>
                 {formatDate(result.issued_at)}
               </p>
               {result.expires_at && (
                 <p>
-                  <span className="font-semibold text-[#0F3D2E]">
+                  <span className="font-bold text-[#0B2E22]">
                     {t.publicRx.expiresLabel}:{" "}
                   </span>
                   {formatDate(result.expires_at)}
@@ -199,13 +202,13 @@ export function PublicPrescriptionPage() {
             </div>
           </div>
 
-          {/* Patient FIRST NAME and AGE ONLY (never universal_id, address, phone, or history) */}
-          <div className="rounded-xl border border-[#B8DEC9] bg-[#EAF6EF] p-4 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <p className="text-sm font-semibold text-[#2A5C4A]">
+          {/* Patient FIRST NAME and AGE ONLY */}
+          <div className="rounded-xl border-2 border-[#75B090] bg-[#EAF6EF] p-4 flex flex-wrap items-center justify-between gap-3 min-w-0">
+            <div className="min-w-0">
+              <p className="text-[0.9rem] font-semibold text-[#1B4838]">
                 {t.publicRx.patientHeading}
               </p>
-              <p className="text-xl font-bold text-[#0F3D2E]">
+              <p className="text-[1.15rem] font-bold text-[#0B2E22] break-words">
                 {result.patient_first_name}
                 {typeof result.patient_age_years === "number"
                   ? ` · ${t.publicRx.yearsOld.replace(
@@ -216,26 +219,84 @@ export function PublicPrescriptionPage() {
               </p>
             </div>
             {result.diagnosis && (
-              <div className="sm:text-right">
-                <p className="text-sm font-semibold text-[#2A5C4A]">
+              <div className="min-w-0 sm:text-right">
+                <p className="text-[0.9rem] font-semibold text-[#1B4838]">
                   {t.publicRx.diagnosisLabel}
                 </p>
-                <p className="text-base font-bold text-[#0F3D2E]">
+                <p className="text-[1rem] font-bold text-[#0B2E22] break-words">
                   {result.diagnosis}
                 </p>
               </div>
             )}
           </div>
 
-          {/* Medicines table */}
-          <div className="space-y-3">
-            <h2 className="text-xl font-bold text-[#0F3D2E]">
+          {/* Medicines: stacked cards below 768px, structured table on md+ */}
+          <div className="space-y-3 min-w-0">
+            <h2 className="text-[1.25rem] font-bold text-[#0B2E22]">
               {t.publicRx.medicinesTitle}
             </h2>
-            <div className="overflow-x-auto rounded-xl border border-[#B8DEC9]">
-              <table className="w-full text-left text-base border-collapse">
+
+            {/* Mobile stacked cards (< 768px) */}
+            <div className="md:hidden space-y-3">
+              {items.map((item) => (
+                <div
+                  key={item.id}
+                  className="rounded-xl border-2 border-[#75B090] bg-[#FAFDFB] p-4 space-y-2 text-[#0B2E22] min-w-0"
+                >
+                  <p className="text-[1.1rem] font-bold break-words">
+                    {item.medicine}
+                  </p>
+                  <dl className="space-y-1.5 text-[0.95rem]">
+                    <div className="flex flex-wrap justify-between gap-2 border-t border-[#D5EDE0] pt-1.5">
+                      <dt className="font-semibold text-[#1B4838]">
+                        {t.publicRx.colStrength}
+                      </dt>
+                      <dd className="font-semibold break-words">
+                        {item.strength || "—"}
+                      </dd>
+                    </div>
+                    <div className="flex flex-wrap justify-between gap-2 border-t border-[#D5EDE0] pt-1.5">
+                      <dt className="font-semibold text-[#1B4838]">
+                        {t.publicRx.colDose}
+                      </dt>
+                      <dd className="font-semibold break-words">
+                        {item.dose || "—"}
+                      </dd>
+                    </div>
+                    <div className="flex flex-wrap justify-between gap-2 border-t border-[#D5EDE0] pt-1.5">
+                      <dt className="font-semibold text-[#1B4838]">
+                        {t.publicRx.colFrequency}
+                      </dt>
+                      <dd className="font-semibold break-words">
+                        {item.frequency || "—"}
+                      </dd>
+                    </div>
+                    <div className="flex flex-wrap justify-between gap-2 border-t border-[#D5EDE0] pt-1.5">
+                      <dt className="font-semibold text-[#1B4838]">
+                        {t.publicRx.colDuration}
+                      </dt>
+                      <dd className="font-semibold break-words">
+                        {item.duration || "—"}
+                      </dd>
+                    </div>
+                    {item.instructions && (
+                      <div className="border-t border-[#D5EDE0] pt-1.5 space-y-0.5">
+                        <dt className="font-semibold text-[#1B4838]">
+                          {t.publicRx.colInstructions}
+                        </dt>
+                        <dd className="break-words">{item.instructions}</dd>
+                      </div>
+                    )}
+                  </dl>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop table (768px+) */}
+            <div className="hidden md:block rounded-xl border-2 border-[#75B090] overflow-x-auto">
+              <table className="w-full text-left text-[0.95rem] border-collapse">
                 <thead>
-                  <tr className="bg-[#EAF6EF] text-[#0F3D2E] text-sm font-bold">
+                  <tr className="bg-[#EAF6EF] text-[#0B2E22] font-bold">
                     <th className="px-4 py-3">{t.publicRx.colMedicine}</th>
                     <th className="px-4 py-3">{t.publicRx.colStrength}</th>
                     <th className="px-4 py-3">{t.publicRx.colDose}</th>
@@ -245,12 +306,14 @@ export function PublicPrescriptionPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {(result.items ?? []).map((item) => (
+                  {items.map((item) => (
                     <tr
                       key={item.id}
-                      className="border-t border-[#CFEBDD] text-[#0F3D2E]"
+                      className="border-t border-[#B5DEC8] text-[#0B2E22]"
                     >
-                      <td className="px-4 py-3 font-bold">{item.medicine}</td>
+                      <td className="px-4 py-3 font-bold break-words">
+                        {item.medicine}
+                      </td>
                       <td className="px-4 py-3">{item.strength || "—"}</td>
                       <td className="px-4 py-3">{item.dose || "—"}</td>
                       <td className="px-4 py-3">{item.frequency || "—"}</td>
@@ -264,40 +327,39 @@ export function PublicPrescriptionPage() {
           </div>
 
           {result.notes && (
-            <div className="rounded-xl border border-[#B8DEC9] bg-[#EAF6EF] p-4 space-y-1">
-              <p className="text-sm font-bold text-[#0F3D2E]">
+            <div className="rounded-xl border-2 border-[#75B090] bg-[#EAF6EF] p-4 space-y-1">
+              <p className="text-[0.95rem] font-bold text-[#0B2E22]">
                 {t.publicRx.notesLabel}
               </p>
-              <p className="text-base text-[#0F3D2E]">{result.notes}</p>
+              <p className="text-[1rem] text-[#0B2E22] break-words">
+                {result.notes}
+              </p>
             </div>
           )}
 
           {/* Code128 barcode & Print */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-[#CFEBDD] pt-5">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-t-2 border-[#B5DEC8] pt-5 min-w-0">
             <Code128Barcode value={rxPath} />
 
-            <div className="no-print flex flex-wrap gap-3">
-              <Button
-                type="button"
-                size="lg"
-                variant="secondary"
-                onClick={() => window.print()}
-              >
+            <div className="no-print flex flex-col sm:flex-row flex-wrap gap-3">
+              <BigButton type="button" onClick={() => window.print()}>
                 <Printer aria-hidden="true" />
                 <span>{t.publicRx.printButton}</span>
-              </Button>
-              <Button asChild size="lg" variant="outline">
+              </BigButton>
+              <BigButton asChild variant="outline">
                 <Link to="/scan">
                   <QrCode aria-hidden="true" />
                   <span>{t.publicRx.scanAnotherButton}</span>
                 </Link>
-              </Button>
+              </BigButton>
             </div>
           </div>
 
-          <p className="text-sm text-[#2A5C4A]">{t.publicRx.disclaimer}</p>
+          <p className="text-[0.95rem] text-[#1B4838] break-words">
+            {t.publicRx.disclaimer}
+          </p>
         </CardContent>
       </Card>
-    </div>
+    </PageContainer>
   );
 }

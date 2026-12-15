@@ -14,18 +14,18 @@ export function AllergyWarning({ message, className }: StatusBannerProps) {
     <div
       role="alert"
       className={cn(
-        "flex items-start gap-3.5 rounded-xl border border-[#C23B22]/35 bg-[#FDF1EE] px-4 py-3.5 text-[#0F3D2E]",
+        "min-w-0 flex items-start gap-3.5 rounded-xl border-2 border-[#B5301B] bg-[#FDF1EE] px-4 py-4 text-[#0B2E22] break-words",
         className
       )}
     >
-      <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#C23B22] text-white">
+      <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#B5301B] text-white">
         <AlertTriangle className="size-5" aria-hidden="true" />
       </span>
-      <div className="space-y-0.5">
-        <p className="text-sm font-bold text-[#C23B22]">
+      <div className="min-w-0 flex-1 space-y-1">
+        <p className="text-[0.95rem] font-bold text-[#942514]">
           {t.common.allergyWarningLabel}
         </p>
-        <p className="text-base font-medium text-[#0F3D2E]">{message}</p>
+        <p className="text-[1rem] font-semibold text-[#0B2E22]">{message}</p>
       </div>
     </div>
   );
@@ -38,18 +38,18 @@ export function WaitingStatus({ message, className }: StatusBannerProps) {
     <div
       role="status"
       className={cn(
-        "flex items-start gap-3.5 rounded-xl border border-[#F59E0B]/45 bg-[#FEF3C7] px-4 py-3.5 text-[#0F3D2E]",
+        "min-w-0 flex items-start gap-3.5 rounded-xl border-2 border-[#B45309] bg-[#FEF3C7] px-4 py-4 text-[#0B2E22] break-words",
         className
       )}
     >
-      <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#B45309] text-white">
+      <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#92400E] text-white">
         <Clock className="size-5" aria-hidden="true" />
       </span>
-      <div className="space-y-0.5">
-        <p className="text-sm font-bold text-[#78350F]">
+      <div className="min-w-0 flex-1 space-y-1">
+        <p className="text-[0.95rem] font-bold text-[#78350F]">
           {t.common.waitingStatusLabel}
         </p>
-        <p className="text-base font-medium text-[#0F3D2E]">{message}</p>
+        <p className="text-[1rem] font-semibold text-[#0B2E22]">{message}</p>
       </div>
     </div>
   );

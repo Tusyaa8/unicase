@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import {
   ArrowLeft,
   ArrowRightLeft,
-  CheckCircle2,
   Clock,
   FilePlus2,
   FileText,
@@ -11,15 +10,18 @@ import {
   LogIn,
   Save,
   Stethoscope,
+  X,
 } from "lucide-react";
-import { Button } from "@/src/components/ui/button";
+import { BigButton } from "@/src/components/ui/big-button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/src/components/ui/card";
-import { Label } from "@/src/components/ui/label";
+import { PageContainer } from "@/src/components/ui/page-container";
+import { FormField } from "@/src/components/ui/form-field";
 import { EmptyState } from "@/src/components/ui/empty-state";
 import { KindError } from "@/src/components/ui/kind-error";
 import { DatabaseNotConnected } from "@/src/components/ui/database-not-connected";
 import { AllergyWarning, WaitingStatus } from "@/src/components/ui/status-banner";
 import { MfaGate } from "@/src/components/security/MfaGate";
+import { useToast } from "@/src/components/ui/toast";
 import { useAuth } from "@/src/context/AuthContext";
 import { useTranslation } from "@/src/i18n/LanguageContext";
 import { emitNotificationsUpdated } from "@/src/lib/notifications";
@@ -34,17 +36,18 @@ type FilterValue = "all" | TransferRequestStatus;
 
 function VerifiedDoctorTransfers({ doctorRow }: { doctorRow: DoctorRow }) {
   const { t, language } = useTranslation();
+  const { showToast } = useToast();
   const { user } = useAuth();
 
   const [transfers, setTransfers] = useState<DoctorTransferItem[]>([]);
   const [filter, setFilter] = useState<FilterValue>("all");
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [feedback, setFeedback] = useState<string | null>(null);
 
   // Per-transfer optional summary editor state for previous doctor
   const [openSummaryId, setOpenSummaryId] = useState<string | null>(null);
   const [summaryDraft, setSummaryDraft] = useState("");
+  const [summaryError, setSummaryError] = useState<string | null>(null);
   const [savingSummary, setSavingSummary] = useState(false);
 
   const loadTransfers = useCallback(async () => {
@@ -95,9 +98,9 @@ function VerifiedDoctorTransfers({ doctorRow }: { doctorRow: DoctorRow }) {
   const handleSaveSummary = async (transferId: string) => {
     if (!supabase) return;
     setErrorMsg(null);
-    setFeedback(null);
+    setSummaryError(null);
     if (summaryDraft.trim().length < 2) {
-      setErrorMsg(t.transfers.validationError);
+      setSummaryError(t.transfers.validationError);
       return;
     }
 
@@ -111,7 +114,7 @@ function VerifiedDoctorTransfers({ doctorRow }: { doctorRow: DoctorRow }) {
         setErrorMsg(error.message || t.transfers.loadError);
         return;
       }
-      setFeedback(t.transfers.summarySavedMessage);
+      showToast(t.transfers.summarySavedMessage, "success");
       setOpenSummaryId(null);
       setSummaryDraft("");
       emitNotificationsUpdated();
@@ -122,10 +125,10 @@ function VerifiedDoctorTransfers({ doctorRow }: { doctorRow: DoctorRow }) {
   };
 
   const statusTone = (status: TransferRequestStatus) => {
-    if (status === "approved") return "border-[#1F8A5B] bg-[#CFEBDD] text-[#0F3D2E]";
-    if (status === "denied") return "border-[#C23B22] bg-[#FDECE9] text-[#8F2816]";
-    if (status === "expired") return "border-[#B8DEC9] bg-[#EAF6EF] text-[#2A5C4A]";
-    return "border-[#F0B45B] bg-[#FFF4DF] text-[#8A4F08]";
+    if (status === "approved") return "border-[#17724B] bg-[#D5EDE0] text-[#0B2E22]";
+    if (status === "denied") return "border-[#B5301B] bg-[#FDF1EE] text-[#8F2816]";
+    if (status === "expired") return "border-[#75B293] bg-[#E3F2EA] text-[#1B4838]";
+    return "border-[#E7B673] bg-[#FFF4DF] text-[#7A4405]";
   };
 
   const filterTabs: { key: FilterValue; label: string }[] = [
@@ -137,26 +140,30 @@ function VerifiedDoctorTransfers({ doctorRow }: { doctorRow: DoctorRow }) {
   ];
 
   return (
-    <div className="mx-auto max-w-5xl px-4 sm:px-6 py-10 space-y-8">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="space-y-2">
-          <Button asChild variant="outline">
+    <PageContainer className="space-y-8">
+      <div className="flex flex-wrap items-start justify-between gap-4 min-w-0">
+        <div className="min-w-0 flex-1 space-y-2">
+          <BigButton asChild variant="outline">
             <Link to="/doctor">
               <ArrowLeft aria-hidden="true" />
               <span>{t.scan.backToDoctor}</span>
             </Link>
-          </Button>
-          <h1 className="text-3xl font-bold text-[#0F3D2E]">
+          </BigButton>
+          <h1 className="text-[1.6rem] sm:text-[1.8rem] font-bold text-[#0B2E22] break-words pt-2">
             {t.transfers.pageTitle}
           </h1>
-          <p className="text-lg text-[#2A5C4A]">
+          <p className="text-[1rem] text-[#1B4838] break-words">
             {doctorRow.display_name} — {t.transfers.pageSubtitle}
           </p>
         </div>
       </div>
 
       {/* Filter bar */}
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label={t.transfers.pageTitle}>
+      <div
+        className="flex flex-wrap gap-2.5"
+        role="tablist"
+        aria-label={t.transfers.pageTitle}
+      >
         {filterTabs.map((tab) => {
           const active = filter === tab.key;
           return (
@@ -166,10 +173,10 @@ function VerifiedDoctorTransfers({ doctorRow }: { doctorRow: DoctorRow }) {
               role="tab"
               aria-selected={active}
               onClick={() => setFilter(tab.key)}
-              className={`min-h-[48px] rounded-xl border px-4 py-2 text-base font-semibold transition-colors cursor-pointer ${
+              className={`min-h-[56px] rounded-xl border-2 px-4 py-2.5 text-[1rem] font-bold transition-colors cursor-pointer ${
                 active
-                  ? "border-[#1F8A5B] bg-[#1F8A5B] text-white"
-                  : "border-[#B8DEC9] bg-white text-[#0F3D2E] hover:bg-[#EAF6EF]"
+                  ? "border-[#17724B] bg-[#17724B] text-white"
+                  : "border-[#5C9D7B] bg-white text-[#0B2E22] hover:bg-[#E3F2EA]"
               }`}
             >
               {tab.label}
@@ -180,34 +187,24 @@ function VerifiedDoctorTransfers({ doctorRow }: { doctorRow: DoctorRow }) {
 
       {errorMsg && <KindError title={t.common.needHelp} description={errorMsg} />}
 
-      {feedback && (
-        <div
-          role="status"
-          className="flex items-center gap-3 rounded-xl border border-[#1F8A5B] bg-[#CFEBDD] px-5 py-4 text-base font-semibold text-[#0F3D2E]"
-        >
-          <CheckCircle2 className="size-5 shrink-0 text-[#1F8A5B]" aria-hidden="true" />
-          <span>{feedback}</span>
-        </div>
-      )}
-
       {loading ? (
         <Card>
-          <CardContent className="p-8 text-center text-lg text-[#2A5C4A]">
+          <CardContent className="p-8 text-center text-[1rem] text-[#1B4838]">
             {t.common.loading}
           </CardContent>
         </Card>
       ) : filteredTransfers.length === 0 ? (
         <EmptyState
-          icon={<ArrowRightLeft className="size-8 text-[#1F8A5B]" aria-hidden="true" />}
+          icon={<ArrowRightLeft className="size-8 text-[#17724B]" aria-hidden="true" />}
           title={t.transfers.emptyTitle}
           description={t.transfers.emptyBody}
           action={
-            <Button asChild size="lg">
+            <BigButton asChild>
               <Link to="/doctor">
                 <Stethoscope aria-hidden="true" />
                 <span>{t.scan.backToDoctor}</span>
               </Link>
-            </Button>
+            </BigButton>
           }
         />
       ) : (
@@ -223,59 +220,59 @@ function VerifiedDoctorTransfers({ doctorRow }: { doctorRow: DoctorRow }) {
             return (
               <Card
                 key={item.id}
-                className={isApproved ? "border-2 border-[#1F8A5B]" : undefined}
+                className={isApproved ? "border-2 border-[#17724B]" : undefined}
               >
                 <CardHeader className="space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="space-y-1">
-                      <p className="text-sm font-semibold text-[#1F8A5B]">
+                  <div className="flex flex-wrap items-center justify-between gap-3 min-w-0">
+                    <div className="space-y-1 min-w-0 flex-1">
+                      <p className="text-[0.95rem] font-bold text-[#17724B]">
                         {isOutgoing
                           ? t.transfers.directionOutgoing
                           : t.transfers.directionIncoming}
                       </p>
-                      <CardTitle className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono">{item.universal_id}</span>
+                      <CardTitle className="flex flex-wrap items-center gap-2 break-words">
+                        <span className="font-mono break-all">{item.universal_id}</span>
                         {isApproved && item.patient_name && (
-                          <span>— {item.patient_name}</span>
+                          <span className="break-words">— {item.patient_name}</span>
                         )}
                       </CardTitle>
                     </div>
                     <span
-                      className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-sm font-bold ${statusTone(item.status)}`}
+                      className={`inline-flex items-center gap-2 rounded-xl border-2 px-3.5 py-2 text-[0.9rem] font-bold ${statusTone(item.status)}`}
                     >
-                      <Clock className="size-4" aria-hidden="true" />
+                      <Clock className="size-4 shrink-0" aria-hidden="true" />
                       <span>{t.transfers.statusLabels[item.status]}</span>
                     </span>
                   </div>
                 </CardHeader>
 
                 <CardContent className="space-y-4">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 rounded-xl border border-[#CFEBDD] bg-[#EAF6EF] p-4 text-base text-[#0F3D2E]">
-                    <div>
-                      <span className="font-semibold">{t.transfers.fromHospitalLabel}: </span>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 rounded-xl border-2 border-[#75B293] bg-[#E3F2EA] p-4 text-[1rem] text-[#0B2E22]">
+                    <div className="break-words">
+                      <span className="font-bold">{t.transfers.fromHospitalLabel}: </span>
                       <span>{item.from_hospital_name || t.healthCard.notSet}</span>
                     </div>
-                    <div>
-                      <span className="font-semibold">{t.transfers.fromDoctorLabel}: </span>
+                    <div className="break-words">
+                      <span className="font-bold">{t.transfers.fromDoctorLabel}: </span>
                       <span>{item.from_doctor_name || t.healthCard.notSet}</span>
                     </div>
-                    <div>
-                      <span className="font-semibold">{t.transfers.toHospitalLabel}: </span>
+                    <div className="break-words">
+                      <span className="font-bold">{t.transfers.toHospitalLabel}: </span>
                       <span>{item.to_hospital_name || t.healthCard.notSet}</span>
                     </div>
-                    <div>
-                      <span className="font-semibold">{t.transfers.requestingDoctorLabel}: </span>
+                    <div className="break-words">
+                      <span className="font-bold">{t.transfers.requestingDoctorLabel}: </span>
                       <span>{item.requesting_doctor_name || t.healthCard.notSet}</span>
                     </div>
                   </div>
 
-                  <p className="text-base text-[#0F3D2E]">
-                    <span className="font-semibold">{t.share.reasonLabel}: </span>
+                  <p className="text-[1rem] text-[#0B2E22] break-words">
+                    <span className="font-bold">{t.share.reasonLabel}: </span>
                     {item.reason}
                   </p>
 
                   {isPending && (
-                    <p className="text-sm text-[#2A5C4A]">
+                    <p className="text-[0.95rem] text-[#1B4838]">
                       {t.transfers.expiresLabel.replace(
                         "{date}",
                         formatDate(item.expires_at)
@@ -285,9 +282,9 @@ function VerifiedDoctorTransfers({ doctorRow }: { doctorRow: DoctorRow }) {
 
                   {/* CRITICAL: Receiving doctor NEVER sees summary_text until patient approves */}
                   {isOutgoing && !isApproved && (
-                    <div className="flex items-start gap-2.5 rounded-xl border border-[#B8DEC9] bg-white px-4 py-3 text-base text-[#2A5C4A]">
-                      <Lock className="size-5 shrink-0 text-[#1F8A5B] mt-0.5" aria-hidden="true" />
-                      <span>
+                    <div className="flex items-start gap-2.5 rounded-xl border-2 border-[#75B293] bg-white px-4 py-3 text-[1rem] text-[#1B4838]">
+                      <Lock className="size-5 shrink-0 text-[#17724B] mt-0.5" aria-hidden="true" />
+                      <span className="min-w-0 break-words">
                         {item.has_summary
                           ? t.transfers.summaryLockedNotice
                           : t.transfers.noSummaryNote}
@@ -295,14 +292,14 @@ function VerifiedDoctorTransfers({ doctorRow }: { doctorRow: DoctorRow }) {
                     </div>
                   )}
 
-                  {/* Unlocked summary for receiving doctor AFTER approval (or incoming doctor's own summary) */}
+                  {/* Unlocked summary for receiving doctor AFTER approval */}
                   {(isApproved || !isOutgoing) && item.summary_text && (
-                    <div className="rounded-xl border border-[#1F8A5B] bg-[#EAF6EF] p-4 space-y-2">
-                      <div className="flex items-center gap-2 text-[#0F3D2E] font-bold">
-                        <FileText className="size-5 text-[#1F8A5B]" aria-hidden="true" />
+                    <div className="rounded-xl border-2 border-[#17724B] bg-[#E3F2EA] p-4 space-y-2">
+                      <div className="flex items-center gap-2 text-[#0B2E22] font-bold">
+                        <FileText className="size-5 text-[#17724B] shrink-0" aria-hidden="true" />
                         <span>{t.transfers.summaryUnlockedTitle}</span>
                       </div>
-                      <p className="whitespace-pre-line text-base text-[#0F3D2E]">
+                      <p className="whitespace-pre-line text-[1rem] text-[#0B2E22] break-words">
                         {item.summary_text}
                       </p>
                     </div>
@@ -312,41 +309,42 @@ function VerifiedDoctorTransfers({ doctorRow }: { doctorRow: DoctorRow }) {
                   {!isOutgoing && isPending && (
                     <div className="space-y-3 pt-1">
                       {!isEditingSummary ? (
-                        <Button
+                        <BigButton
                           type="button"
-                          size="lg"
-                          variant="secondary"
+                          variant="outline"
                           onClick={() => {
                             setOpenSummaryId(item.id);
                             setSummaryDraft(item.summary_text ?? "");
+                            setSummaryError(null);
                             setErrorMsg(null);
                           }}
                         >
                           <FileText aria-hidden="true" />
                           <span>{t.transfers.addSummaryTitle}</span>
-                        </Button>
+                        </BigButton>
                       ) : (
-                        <div className="space-y-3 rounded-xl border border-[#B8DEC9] bg-[#EAF6EF] p-4">
-                          <div className="space-y-1">
-                            <Label htmlFor={`summary-${item.id}`}>
-                              {t.transfers.addSummaryTitle}
-                            </Label>
-                            <p className="text-sm text-[#2A5C4A]">
-                              {t.transfers.addSummaryHint}
-                            </p>
-                          </div>
-                          <textarea
+                        <div className="space-y-4 rounded-xl border-2 border-[#75B293] bg-[#E3F2EA] p-4 sm:p-5">
+                          <FormField
                             id={`summary-${item.id}`}
-                            rows={5}
-                            value={summaryDraft}
-                            onChange={(e) => setSummaryDraft(e.target.value)}
-                            placeholder={t.transfers.summaryPlaceholder}
-                            className="w-full rounded-xl border border-[#B8DEC9] bg-white px-4 py-3 text-base text-[#0F3D2E]"
-                          />
-                          <div className="flex flex-wrap gap-3">
-                            <Button
+                            label={t.transfers.addSummaryTitle}
+                            hint={t.transfers.addSummaryHint}
+                            error={summaryError}
+                          >
+                            <textarea
+                              id={`summary-${item.id}`}
+                              rows={5}
+                              value={summaryDraft}
+                              onChange={(e) => {
+                                setSummaryDraft(e.target.value);
+                                setSummaryError(null);
+                              }}
+                              placeholder={t.transfers.summaryPlaceholder}
+                              className="w-full min-w-0 rounded-xl border-2 border-[#5C9D7B] bg-white px-4 py-3 text-[1rem] text-[#0B2E22] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#0B2E22] focus-visible:ring-offset-2"
+                            />
+                          </FormField>
+                          <div className="flex flex-col sm:flex-row flex-wrap gap-3">
+                            <BigButton
                               type="button"
-                              size="lg"
                               disabled={savingSummary}
                               onClick={() => void handleSaveSummary(item.id)}
                             >
@@ -356,18 +354,19 @@ function VerifiedDoctorTransfers({ doctorRow }: { doctorRow: DoctorRow }) {
                                   ? t.transfers.savingSummary
                                   : t.transfers.saveSummaryButton}
                               </span>
-                            </Button>
-                            <Button
+                            </BigButton>
+                            <BigButton
                               type="button"
-                              size="lg"
                               variant="outline"
                               onClick={() => {
                                 setOpenSummaryId(null);
                                 setSummaryDraft("");
+                                setSummaryError(null);
                               }}
                             >
-                              {t.common.cancel}
-                            </Button>
+                              <X aria-hidden="true" />
+                              <span>{t.common.cancel}</span>
+                            </BigButton>
                           </div>
                         </div>
                       )}
@@ -377,12 +376,12 @@ function VerifiedDoctorTransfers({ doctorRow }: { doctorRow: DoctorRow }) {
                   {/* Receiving doctor: open patient chart ONLY once approved */}
                   {isOutgoing && isApproved && (
                     <div className="pt-1">
-                      <Button asChild size="lg">
+                      <BigButton asChild>
                         <Link to={`/doctor/patient/${item.patient_id}`}>
                           <Stethoscope aria-hidden="true" />
                           <span>{t.doctor.openPatientButton}</span>
                         </Link>
-                      </Button>
+                      </BigButton>
                     </div>
                   )}
                 </CardContent>
@@ -392,8 +391,10 @@ function VerifiedDoctorTransfers({ doctorRow }: { doctorRow: DoctorRow }) {
         </div>
       )}
 
-      <p className="text-sm text-[#2A5C4A] text-center">{t.transfers.disclaimer}</p>
-    </div>
+      <p className="text-[0.95rem] text-[#1B4838] text-center break-words">
+        {t.transfers.disclaimer}
+      </p>
+    </PageContainer>
   );
 }
 
@@ -428,60 +429,66 @@ export function DoctorTransfersPage() {
 
   if (!isConfigured) {
     return (
-      <div className="mx-auto max-w-4xl px-4 sm:px-6 py-10 space-y-6">
-        <h1 className="text-3xl font-bold text-[#0F3D2E]">{t.transfers.pageTitle}</h1>
+      <PageContainer>
+        <h1 className="text-[1.6rem] sm:text-[1.8rem] font-bold text-[#0B2E22] break-words">
+          {t.transfers.pageTitle}
+        </h1>
         <DatabaseNotConnected />
-      </div>
+      </PageContainer>
     );
   }
 
   if (authLoading || loadingDoctor) {
     return (
-      <div className="mx-auto max-w-4xl px-4 sm:px-6 py-10">
+      <PageContainer>
         <Card>
-          <CardContent className="p-8 text-center text-lg text-[#2A5C4A]">
+          <CardContent className="p-8 text-center text-[1rem] text-[#1B4838]">
             {t.common.loading}
           </CardContent>
         </Card>
-      </div>
+      </PageContainer>
     );
   }
 
   if (!user || !doctorRow) {
     return (
-      <div className="mx-auto max-w-3xl px-4 sm:px-6 py-10">
+      <PageContainer maxWidth="narrow">
         <EmptyState
-          icon={<Stethoscope className="size-8 text-[#1F8A5B]" aria-hidden="true" />}
+          icon={<Stethoscope className="size-8 text-[#17724B]" aria-hidden="true" />}
           title={t.doctor.notDoctorTitle}
           description={t.doctor.notDoctorBody}
           action={
-            <Button asChild size="lg">
+            <BigButton asChild>
               <Link to={user ? "/doctor/apply" : "/login"}>
                 {user ? <FilePlus2 aria-hidden="true" /> : <LogIn aria-hidden="true" />}
                 <span>{user ? t.doctor.applyActionLink : t.nav.signIn}</span>
               </Link>
-            </Button>
+            </BigButton>
           }
         />
-      </div>
+      </PageContainer>
     );
   }
 
   if (doctorRow.status === "pending") {
     return (
-      <div className="mx-auto max-w-3xl px-4 sm:px-6 py-10 space-y-6">
-        <h1 className="text-3xl font-bold text-[#0F3D2E]">{t.transfers.pageTitle}</h1>
+      <PageContainer maxWidth="narrow">
+        <h1 className="text-[1.6rem] sm:text-[1.8rem] font-bold text-[#0B2E22] break-words">
+          {t.transfers.pageTitle}
+        </h1>
         <WaitingStatus message={t.doctor.pendingBody} />
-      </div>
+      </PageContainer>
     );
   }
 
   if (doctorRow.status !== "verified") {
     return (
-      <div className="mx-auto max-w-3xl px-4 sm:px-6 py-10 space-y-6">
-        <h1 className="text-3xl font-bold text-[#0F3D2E]">{t.transfers.pageTitle}</h1>
+      <PageContainer maxWidth="narrow">
+        <h1 className="text-[1.6rem] sm:text-[1.8rem] font-bold text-[#0B2E22] break-words">
+          {t.transfers.pageTitle}
+        </h1>
         <AllergyWarning message={t.doctor.suspendedBody} />
-      </div>
+      </PageContainer>
     );
   }
 

@@ -45,64 +45,64 @@ export function VitalsRechartsChart({
 
   if (data.length === 0) {
     return (
-      <p className="py-8 text-center text-base text-[#2A5C4A]">{emptyLabel}</p>
+      <p className="py-8 text-center text-[1rem] text-[#1B4838]">{emptyLabel}</p>
     );
   }
 
   return (
-    <div className="h-64 w-full">
+    <div className="h-72 w-full min-w-0">
       <ResponsiveContainer width="100%" height="100%">
         <LineChart
           data={data}
-          margin={{ top: 10, right: 16, left: -12, bottom: 4 }}
+          margin={{ top: 10, right: 16, left: -10, bottom: 4 }}
         >
-          <CartesianGrid strokeDasharray="3 3" stroke="#CFEBDD" />
+          <CartesianGrid strokeDasharray="3 3" stroke="#B8DEC9" />
           <XAxis
             dataKey="date"
-            stroke="#2A5C4A"
-            tick={{ fill: "#0F3D2E", fontSize: 12 }}
+            stroke="#1B4838"
+            tick={{ fill: "#0B2E22", fontSize: 14 }}
           />
           <YAxis
-            stroke="#2A5C4A"
-            tick={{ fill: "#0F3D2E", fontSize: 12 }}
+            stroke="#1B4838"
+            tick={{ fill: "#0B2E22", fontSize: 14 }}
             domain={["auto", "auto"]}
           />
           <Tooltip
             contentStyle={{
               backgroundColor: "#FFFFFF",
-              borderColor: "#B8DEC9",
+              borderColor: "#5C9D7B",
               borderRadius: "12px",
-              color: "#0F3D2E",
-              fontSize: "14px",
+              color: "#0B2E22",
+              fontSize: "16px",
             }}
           />
-          <Legend wrapperStyle={{ fontSize: "13px", color: "#0F3D2E" }} />
+          <Legend wrapperStyle={{ fontSize: "15px", color: "#0B2E22" }} />
           <Line
             type="monotone"
             dataKey="systolic"
             name={`${bpLabel} (Sys)`}
-            stroke="#1F8A5B"
+            stroke="#17724B"
             strokeWidth={3}
-            dot={{ r: 4, fill: "#1F8A5B" }}
+            dot={{ r: 5, fill: "#17724B" }}
             connectNulls
           />
           <Line
             type="monotone"
             dataKey="diastolic"
             name={`${bpLabel} (Dia)`}
-            stroke="#68B591"
+            stroke="#3C8D67"
             strokeWidth={2.5}
-            dot={{ r: 4, fill: "#68B591" }}
+            dot={{ r: 4, fill: "#3C8D67" }}
             connectNulls
           />
           <Line
             type="monotone"
             dataKey="pulse"
             name={pulseLabel}
-            stroke="#0F3D2E"
-            strokeWidth={2}
+            stroke="#0B2E22"
+            strokeWidth={2.5}
             strokeDasharray="5 4"
-            dot={{ r: 3.5, fill: "#0F3D2E" }}
+            dot={{ r: 4, fill: "#0B2E22" }}
             connectNulls
           />
         </LineChart>

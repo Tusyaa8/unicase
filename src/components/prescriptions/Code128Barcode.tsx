@@ -22,13 +22,13 @@ export function Code128Barcode({
     try {
       JsBarcode(svg, value, {
         format: "CODE128",
-        lineColor: "#0F3D2E",
+        lineColor: "#0B2E22",
         background: "#FFFFFF",
-        width: 1.55,
+        width: 1.4,
         height,
         margin: 8,
         displayValue,
-        fontSize: 12,
+        fontSize: 13,
         font: "monospace",
         textMargin: 4,
       });
@@ -39,13 +39,13 @@ export function Code128Barcode({
 
   return (
     <div
-      className={`inline-flex max-w-full flex-col items-center rounded-xl border border-[#B8DEC9] bg-white px-3 py-2 ${className}`}
+      className={`flex w-full sm:w-auto max-w-full min-w-0 flex-col items-center justify-center rounded-xl border-2 border-[#75B090] bg-white px-3 py-2.5 ${className}`}
     >
       <svg
         ref={svgRef}
         role="img"
         aria-label={`Code128 barcode for ${value}`}
-        className="max-w-full h-auto"
+        className="max-w-full h-auto block"
       />
     </div>
   );

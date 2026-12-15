@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import {
   ArrowLeft,
   Building2,
-  CheckCircle2,
   ExternalLink,
   FileText,
   Link2,
@@ -14,13 +13,17 @@ import {
   X,
   XCircle,
 } from "lucide-react";
-import { Button } from "@/src/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/src/components/ui/card";
+import { BigButton } from "@/src/components/ui/big-button";
+import { Card, CardContent } from "@/src/components/ui/card";
+import { InfoCard } from "@/src/components/ui/info-card";
+import { PageContainer } from "@/src/components/ui/page-container";
+import { FormField } from "@/src/components/ui/form-field";
 import { Input } from "@/src/components/ui/input";
-import { Label } from "@/src/components/ui/label";
 import { EmptyState } from "@/src/components/ui/empty-state";
 import { KindError } from "@/src/components/ui/kind-error";
+import { ConfirmDialog } from "@/src/components/ui/confirm-dialog";
 import { DatabaseNotConnected } from "@/src/components/ui/database-not-connected";
+import { useToast } from "@/src/components/ui/toast";
 import { useAuth } from "@/src/context/AuthContext";
 import { useTranslation } from "@/src/i18n/LanguageContext";
 import { supabase } from "@/src/lib/supabase";
@@ -47,8 +50,12 @@ interface DoctorHospitalLinkRow {
   hospital_id: string;
 }
 
+const selectClasses =
+  "flex min-h-[56px] w-full min-w-0 rounded-xl border-2 border-[#5C9D7B] bg-white px-4 py-3 text-[1rem] text-[#0B2E22] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#0B2E22] focus-visible:ring-offset-2";
+
 export function AdminPage() {
   const { t } = useTranslation();
+  const { showToast } = useToast();
   const { isConfigured, user, profile, loading: authLoading } = useAuth();
 
   const isSuperAdmin = profile?.role === "super_admin";
@@ -65,11 +72,12 @@ export function AdminPage() {
   const [loading, setLoading] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [feedback, setFeedback] = useState<string | null>(null);
 
-  // Nurse rejection reason UI
+  // Nurse rejection reason UI + confirmation
   const [rejectingNurseId, setRejectingNurseId] = useState<string | null>(null);
   const [rejectReason, setRejectReason] = useState("");
+  const [rejectFieldError, setRejectFieldError] = useState<string | null>(null);
+  const [confirmRejectNurse, setConfirmRejectNurse] = useState<NurseRow | null>(null);
 
   // 60s credential preview modal
   const [previewTitle, setPreviewTitle] = useState<string | null>(null);
@@ -205,7 +213,6 @@ export function AdminPage() {
     if (!supabase) return;
     setBusyId(nurse.id);
     setErrorMsg(null);
-    setFeedback(null);
     try {
       const { error } = await supabase.rpc("approve_nurse_application", {
         target_nurse_id: nurse.id,
@@ -213,26 +220,38 @@ export function AdminPage() {
 
       if (error) {
         setErrorMsg(t.share.errorAction);
+        showToast(t.share.errorAction, "error");
         return;
       }
 
-      setFeedback(`${nurse.full_name} — ${t.admin.approveButton}`);
+      showToast(`${nurse.full_name} — ${t.admin.approveButton}`, "success");
       await loadAdminData();
     } finally {
       setBusyId(null);
     }
   };
 
-  const handleRejectNurse = async (nurse: NurseRow) => {
-    if (!supabase) return;
+  const requestRejectNurse = (nurse: NurseRow) => {
     const clean = rejectReason.trim();
     if (clean.length < 3) {
-      setErrorMsg(t.admin.rejectReasonRequired);
+      setRejectFieldError(t.admin.rejectReasonRequired);
       return;
     }
+    setRejectFieldError(null);
+    setConfirmRejectNurse(nurse);
+  };
+
+  const handleRejectNurseConfirmed = async () => {
+    if (!supabase || !confirmRejectNurse) return;
+    const clean = rejectReason.trim();
+    if (clean.length < 3) {
+      setConfirmRejectNurse(null);
+      setRejectFieldError(t.admin.rejectReasonRequired);
+      return;
+    }
+    const nurse = confirmRejectNurse;
     setBusyId(nurse.id);
     setErrorMsg(null);
-    setFeedback(null);
     try {
       const { error } = await supabase.rpc("reject_nurse_application", {
         target_nurse_id: nurse.id,
@@ -241,12 +260,15 @@ export function AdminPage() {
 
       if (error) {
         setErrorMsg(t.share.errorAction);
+        showToast(t.share.errorAction, "error");
         return;
       }
 
       setRejectingNurseId(null);
       setRejectReason("");
-      setFeedback(`${nurse.full_name} — ${t.admin.rejectButton}`);
+      setRejectFieldError(null);
+      setConfirmRejectNurse(null);
+      showToast(`${nurse.full_name} — ${t.admin.rejectButton}`, "info");
       await loadAdminData();
     } finally {
       setBusyId(null);
@@ -258,7 +280,6 @@ export function AdminPage() {
     if (!supabase || !user || !isSuperAdmin || !selectedUserId) return;
     setBusyId("role-save");
     setErrorMsg(null);
-    setFeedback(null);
     try {
       const targetHospital = selectedHospitalId || null;
       const { error } = await supabase
@@ -271,6 +292,7 @@ export function AdminPage() {
 
       if (error) {
         setErrorMsg(t.share.errorAction);
+        showToast(t.share.errorAction, "error");
         return;
       }
 
@@ -295,7 +317,7 @@ export function AdminPage() {
         },
       });
 
-      setFeedback(t.admin.roleUpdatedMessage);
+      showToast(t.admin.roleUpdatedMessage, "success");
       await loadAdminData();
     } finally {
       setBusyId(null);
@@ -312,7 +334,6 @@ export function AdminPage() {
 
     setBusyId("link-save");
     setErrorMsg(null);
-    setFeedback(null);
     try {
       const { error } = await supabase.from("doctor_hospitals").upsert(
         {
@@ -324,6 +345,7 @@ export function AdminPage() {
 
       if (error) {
         setErrorMsg(t.share.errorAction);
+        showToast(t.share.errorAction, "error");
         return;
       }
 
@@ -333,7 +355,7 @@ export function AdminPage() {
         details: { doctor_id: linkDoctorId, hospital_id: targetHospitalId },
       });
 
-      setFeedback(t.admin.linkedMessage);
+      showToast(t.admin.linkedMessage, "success");
       setLinkDoctorId("");
       await loadAdminData();
     } finally {
@@ -343,62 +365,64 @@ export function AdminPage() {
 
   if (!isConfigured) {
     return (
-      <div className="mx-auto max-w-4xl px-4 sm:px-6 py-10 space-y-6">
-        <h1 className="text-3xl font-bold text-[#0F3D2E]">{t.admin.title}</h1>
+      <PageContainer>
+        <h1 className="text-[1.6rem] sm:text-[1.8rem] font-bold text-[#0B2E22] break-words">
+          {t.admin.title}
+        </h1>
         <DatabaseNotConnected />
-      </div>
+      </PageContainer>
     );
   }
 
   if (authLoading || loading) {
     return (
-      <div className="mx-auto max-w-4xl px-4 sm:px-6 py-10">
+      <PageContainer>
         <Card>
-          <CardContent className="p-8 text-center text-lg text-[#2A5C4A]">
+          <CardContent className="p-8 text-center text-[1rem] text-[#1B4838]">
             {t.common.loading}
           </CardContent>
         </Card>
-      </div>
+      </PageContainer>
     );
   }
 
   if (!user) {
     return (
-      <div className="mx-auto max-w-3xl px-4 sm:px-6 py-10">
+      <PageContainer maxWidth="narrow">
         <EmptyState
-          icon={<Building2 className="size-8 text-[#1F8A5B]" aria-hidden="true" />}
+          icon={<Building2 className="size-8 text-[#17724B]" aria-hidden="true" />}
           title={t.admin.notAdminTitle}
           description={t.admin.notAdminBody}
           action={
-            <Button asChild size="lg">
+            <BigButton asChild>
               <Link to="/login">
                 <LogIn aria-hidden="true" />
                 <span>{t.nav.signIn}</span>
               </Link>
-            </Button>
+            </BigButton>
           }
         />
-      </div>
+      </PageContainer>
     );
   }
 
   if (!isSuperAdmin && !isHospitalAdmin) {
     return (
-      <div className="mx-auto max-w-3xl px-4 sm:px-6 py-10">
+      <PageContainer maxWidth="narrow">
         <EmptyState
-          icon={<Building2 className="size-8 text-[#1F8A5B]" aria-hidden="true" />}
+          icon={<Building2 className="size-8 text-[#17724B]" aria-hidden="true" />}
           title={t.admin.notAdminTitle}
           description={t.admin.notAdminBody}
           action={
-            <Button asChild size="lg" variant="outline">
+            <BigButton asChild variant="outline">
               <Link to="/">
                 <ArrowLeft aria-hidden="true" />
                 <span>{t.common.backToHome}</span>
               </Link>
-            </Button>
+            </BigButton>
           }
         />
-      </div>
+      </PageContainer>
     );
   }
 
@@ -407,60 +431,52 @@ export function AdminPage() {
     : null;
 
   return (
-    <div className="mx-auto max-w-5xl px-4 sm:px-6 py-10 space-y-8">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="space-y-2">
-          <h1 className="text-3xl font-bold text-[#0F3D2E]">{t.admin.title}</h1>
-          <p className="text-lg text-[#2A5C4A]">
+    <PageContainer className="space-y-8">
+      <div className="flex flex-wrap items-end justify-between gap-4 min-w-0">
+        <div className="min-w-0 flex-1 space-y-2">
+          <h1 className="text-[1.6rem] sm:text-[1.8rem] font-bold text-[#0B2E22] break-words">
+            {t.admin.title}
+          </h1>
+          <p className="text-[1rem] text-[#1B4838] break-words">
             {myHospital ? `${myHospital.name} (${myHospital.city}) — ` : ""}
             {t.admin.subtitle}
           </p>
         </div>
 
         {isSuperAdmin && (
-          <Button asChild size="lg">
+          <BigButton asChild variant="outline">
             <Link to="/admin/doctors">
               <ShieldCheck aria-hidden="true" />
               <span>{t.admin.doctorQueueLink}</span>
             </Link>
-          </Button>
+          </BigButton>
         )}
       </div>
 
       {errorMsg && <KindError title={t.common.needHelp} description={errorMsg} />}
 
-      {feedback && (
-        <div
-          role="status"
-          className="flex items-center gap-3 rounded-xl border border-[#1F8A5B] bg-[#CFEBDD] px-5 py-4 text-base font-semibold text-[#0F3D2E]"
-        >
-          <CheckCircle2 className="size-5 shrink-0 text-[#1F8A5B]" aria-hidden="true" />
-          <span>{feedback}</span>
-        </div>
-      )}
-
-      {/* Pending Nurses Queue (Hospital Admin for their hospital + Super Admin) */}
-      <section className="space-y-4">
-        <h2 className="text-2xl font-bold text-[#0F3D2E]">
+      {/* Pending Nurses Queue */}
+      <section className="space-y-4 min-w-0">
+        <h2 className="text-[1.35rem] sm:text-[1.5rem] font-bold text-[#0B2E22] break-words">
           {t.admin.pendingNursesTitle} ({pendingNurses.length})
         </h2>
 
         {pendingNurses.length === 0 ? (
           <Card>
-            <CardContent className="p-6 text-base text-[#2A5C4A]">
+            <CardContent className="p-6 text-[1rem] text-[#1B4838]">
               {t.admin.pendingNursesEmpty}
             </CardContent>
           </Card>
         ) : (
           <div className="space-y-4">
-            {pendingNurses.map((nurse) => (
-              <Card key={nurse.id} className="border-2 border-[#1F8A5B]">
-                <CardContent className="p-6 space-y-4">
-                  <div className="space-y-1">
-                    <h3 className="text-xl font-bold text-[#0F3D2E]">
+            {pendingNurses.map((nurse, index) => (
+              <Card key={nurse.id} className="border-2 border-[#17724B]">
+                <CardContent className="p-5 sm:p-6 space-y-4">
+                  <div className="space-y-1 min-w-0">
+                    <h3 className="text-[1.2rem] font-bold text-[#0B2E22] break-words">
                       {nurse.full_name || nurse.user_id.slice(0, 8)}
                     </h3>
-                    <p className="text-base text-[#2A5C4A]">
+                    <p className="text-[1rem] text-[#1B4838] break-words">
                       {[
                         nurse.hospitals?.name,
                         nurse.registration_no,
@@ -472,11 +488,11 @@ export function AdminPage() {
                     </p>
                   </div>
 
-                  <div className="flex flex-wrap gap-3">
+                  <div className="flex flex-col sm:flex-row flex-wrap gap-3">
                     {nurse.id_document_path && (
-                      <Button
+                      <BigButton
                         type="button"
-                        variant="secondary"
+                        variant="outline"
                         onClick={() =>
                           void openCredentialPreview(
                             `${nurse.full_name} — ${t.admin.viewIdDoc}`,
@@ -486,12 +502,12 @@ export function AdminPage() {
                       >
                         <ExternalLink aria-hidden="true" />
                         <span>{t.admin.viewIdDoc}</span>
-                      </Button>
+                      </BigButton>
                     )}
                     {nurse.certificate_path && (
-                      <Button
+                      <BigButton
                         type="button"
-                        variant="secondary"
+                        variant="outline"
                         onClick={() =>
                           void openCredentialPreview(
                             `${nurse.full_name} — ${t.admin.viewCertificate}`,
@@ -501,67 +517,76 @@ export function AdminPage() {
                       >
                         <FileText aria-hidden="true" />
                         <span>{t.admin.viewCertificate}</span>
-                      </Button>
+                      </BigButton>
                     )}
                   </div>
 
                   {rejectingNurseId === nurse.id ? (
-                    <div className="rounded-xl border border-[#C23B22] bg-[#FDECE8] p-4 space-y-3">
-                      <Label htmlFor={`reject-nurse-${nurse.id}`}>
-                        {t.admin.rejectReasonLabel}
-                      </Label>
-                      <Input
+                    <div className="rounded-xl border-2 border-[#B5301B] bg-[#FDF1EE] p-4 sm:p-5 space-y-4">
+                      <FormField
                         id={`reject-nurse-${nurse.id}`}
-                        value={rejectReason}
-                        onChange={(e) => setRejectReason(e.target.value)}
-                        placeholder={t.admin.rejectReasonPlaceholder}
-                      />
-                      <div className="flex flex-wrap gap-3">
-                        <Button
+                        label={t.admin.rejectReasonLabel}
+                        required
+                        error={rejectFieldError}
+                      >
+                        <Input
+                          id={`reject-nurse-${nurse.id}`}
+                          value={rejectReason}
+                          onChange={(e) => {
+                            setRejectReason(e.target.value);
+                            setRejectFieldError(null);
+                          }}
+                          placeholder={t.admin.rejectReasonPlaceholder}
+                        />
+                      </FormField>
+                      <div className="flex flex-col sm:flex-row flex-wrap gap-3">
+                        <BigButton
                           type="button"
                           variant="coral"
                           disabled={busyId === nurse.id}
-                          onClick={() => void handleRejectNurse(nurse)}
+                          onClick={() => requestRejectNurse(nurse)}
                         >
                           <XCircle aria-hidden="true" />
                           <span>{t.admin.rejectButton}</span>
-                        </Button>
-                        <Button
+                        </BigButton>
+                        <BigButton
                           type="button"
                           variant="outline"
                           onClick={() => {
                             setRejectingNurseId(null);
                             setRejectReason("");
+                            setRejectFieldError(null);
                           }}
                         >
+                          <X aria-hidden="true" />
                           <span>{t.common.cancel}</span>
-                        </Button>
+                        </BigButton>
                       </div>
                     </div>
                   ) : (
-                    <div className="flex flex-wrap gap-3 pt-1">
-                      <Button
+                    <div className="flex flex-col sm:flex-row flex-wrap gap-3 pt-1">
+                      <BigButton
                         type="button"
-                        size="lg"
+                        variant={index === 0 ? "default" : "outline"}
                         disabled={busyId === nurse.id}
                         onClick={() => void handleApproveNurse(nurse)}
                       >
                         <ShieldCheck aria-hidden="true" />
                         <span>{t.admin.approveButton}</span>
-                      </Button>
-                      <Button
+                      </BigButton>
+                      <BigButton
                         type="button"
-                        size="lg"
                         variant="outline"
                         disabled={busyId === nurse.id}
                         onClick={() => {
                           setRejectingNurseId(nurse.id);
                           setRejectReason("");
+                          setRejectFieldError(null);
                         }}
                       >
                         <XCircle aria-hidden="true" />
                         <span>{t.admin.rejectButton}</span>
-                      </Button>
+                      </BigButton>
                     </div>
                   )}
                 </CardContent>
@@ -571,151 +596,124 @@ export function AdminPage() {
         )}
       </section>
 
-      {/* Super Admin: Assign Role & Hospital */}
+      {/* Super Admin: Assign Role & Hospital (One-column form) */}
       {isSuperAdmin && (
-        <Card>
-          <CardHeader>
-            <div className="flex items-center gap-2.5">
-              <Users className="size-5 text-[#1F8A5B]" aria-hidden="true" />
-              <CardTitle>{t.admin.rolesSectionTitle}</CardTitle>
-            </div>
-            <p className="text-base text-[#2A5C4A]">{t.admin.rolesHelp}</p>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSaveUserRole} className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="admin-user-select">
-                    {t.register.yourNameLabel}
-                  </Label>
-                  <select
-                    id="admin-user-select"
-                    value={selectedUserId}
-                    onChange={(e) => {
-                      const uid = e.target.value;
-                      setSelectedUserId(uid);
-                      const match = profilesList.find((p) => p.id === uid);
-                      if (match) {
-                        setSelectedRole(match.role);
-                        setSelectedHospitalId(match.hospital_id ?? "");
-                      }
-                    }}
-                    className="flex min-h-[52px] w-full rounded-xl border border-[#B8DEC9] bg-white px-4 py-3 text-base text-[#0F3D2E]"
-                  >
-                    {profilesList.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.full_name || p.id.slice(0, 8)} ({p.role})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="admin-role-select">{t.admin.roleLabel}</Label>
-                  <select
-                    id="admin-role-select"
-                    value={selectedRole}
-                    onChange={(e) =>
-                      setSelectedRole(e.target.value as UserRole)
-                    }
-                    className="flex min-h-[52px] w-full rounded-xl border border-[#B8DEC9] bg-white px-4 py-3 text-base text-[#0F3D2E]"
-                  >
-                    {ALL_ROLES.map((r) => (
-                      <option key={r} value={r}>
-                        {r}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="admin-hospital-select">
-                    {t.admin.hospitalLabel}
-                  </Label>
-                  <select
-                    id="admin-hospital-select"
-                    value={selectedHospitalId}
-                    onChange={(e) => setSelectedHospitalId(e.target.value)}
-                    className="flex min-h-[52px] w-full rounded-xl border border-[#B8DEC9] bg-white px-4 py-3 text-base text-[#0F3D2E]"
-                  >
-                    <option value="">{t.admin.noHospital}</option>
-                    {hospitals.map((h) => (
-                      <option key={h.id} value={h.id}>
-                        {h.name} ({h.city})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <Button
-                type="submit"
-                size="lg"
-                disabled={!selectedUserId || busyId === "role-save"}
+        <InfoCard
+          title={t.admin.rolesSectionTitle}
+          description={t.admin.rolesHelp}
+          icon={<Users className="size-6 text-[#17724B]" aria-hidden="true" />}
+        >
+          <form onSubmit={handleSaveUserRole} className="space-y-5">
+            <FormField id="admin-user-select" label={t.register.yourNameLabel}>
+              <select
+                id="admin-user-select"
+                value={selectedUserId}
+                onChange={(e) => {
+                  const uid = e.target.value;
+                  setSelectedUserId(uid);
+                  const match = profilesList.find((p) => p.id === uid);
+                  if (match) {
+                    setSelectedRole(match.role);
+                    setSelectedHospitalId(match.hospital_id ?? "");
+                  }
+                }}
+                className={selectClasses}
               >
-                <UserCheck aria-hidden="true" />
-                <span>{t.admin.saveRoleButton}</span>
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
+                {profilesList.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.full_name || p.id.slice(0, 8)} ({p.role})
+                  </option>
+                ))}
+              </select>
+            </FormField>
+
+            <FormField id="admin-role-select" label={t.admin.roleLabel}>
+              <select
+                id="admin-role-select"
+                value={selectedRole}
+                onChange={(e) => setSelectedRole(e.target.value as UserRole)}
+                className={selectClasses}
+              >
+                {ALL_ROLES.map((r) => (
+                  <option key={r} value={r}>
+                    {r}
+                  </option>
+                ))}
+              </select>
+            </FormField>
+
+            <FormField id="admin-hospital-select" label={t.admin.hospitalLabel}>
+              <select
+                id="admin-hospital-select"
+                value={selectedHospitalId}
+                onChange={(e) => setSelectedHospitalId(e.target.value)}
+                className={selectClasses}
+              >
+                <option value="">{t.admin.noHospital}</option>
+                {hospitals.map((h) => (
+                  <option key={h.id} value={h.id}>
+                    {h.name} ({h.city})
+                  </option>
+                ))}
+              </select>
+            </FormField>
+
+            <BigButton
+              type="submit"
+              variant={pendingNurses.length === 0 ? "default" : "outline"}
+              disabled={!selectedUserId || busyId === "role-save"}
+            >
+              <UserCheck aria-hidden="true" />
+              <span>{t.admin.saveRoleButton}</span>
+            </BigButton>
+          </form>
+        </InfoCard>
       )}
 
-      {/* Link Verified Doctor to Hospital */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center gap-2.5">
-            <Link2 className="size-5 text-[#1F8A5B]" aria-hidden="true" />
-            <CardTitle>{t.admin.linkDoctorTitle}</CardTitle>
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          <form onSubmit={handleLinkDoctorHospital} className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="admin-link-doctor">
-                  {t.admin.selectDoctorLabel}
-                </Label>
+      {/* Link Verified Doctor to Hospital (One-column form) */}
+      <InfoCard
+        title={t.admin.linkDoctorTitle}
+        icon={<Link2 className="size-6 text-[#17724B]" aria-hidden="true" />}
+      >
+        <div className="space-y-6">
+          <form onSubmit={handleLinkDoctorHospital} className="space-y-5">
+            <FormField id="admin-link-doctor" label={t.admin.selectDoctorLabel}>
+              <select
+                id="admin-link-doctor"
+                value={linkDoctorId}
+                onChange={(e) => setLinkDoctorId(e.target.value)}
+                className={selectClasses}
+              >
+                <option value="">{t.share.selectDoctorPlaceholder}</option>
+                {uniqueVerifiedDoctors.map((doc) => (
+                  <option key={doc.doctor_id} value={doc.doctor_id}>
+                    {doc.display_name} — {doc.specialty}
+                  </option>
+                ))}
+              </select>
+            </FormField>
+
+            {isSuperAdmin && (
+              <FormField id="admin-link-hospital" label={t.admin.hospitalLabel}>
                 <select
-                  id="admin-link-doctor"
-                  value={linkDoctorId}
-                  onChange={(e) => setLinkDoctorId(e.target.value)}
-                  className="flex min-h-[52px] w-full rounded-xl border border-[#B8DEC9] bg-white px-4 py-3 text-base text-[#0F3D2E]"
+                  id="admin-link-hospital"
+                  value={linkHospitalId}
+                  onChange={(e) => setLinkHospitalId(e.target.value)}
+                  className={selectClasses}
                 >
-                  <option value="">{t.share.selectDoctorPlaceholder}</option>
-                  {uniqueVerifiedDoctors.map((doc) => (
-                    <option key={doc.doctor_id} value={doc.doctor_id}>
-                      {doc.display_name} — {doc.specialty}
+                  <option value="">{t.admin.noHospital}</option>
+                  {hospitals.map((h) => (
+                    <option key={h.id} value={h.id}>
+                      {h.name} ({h.city})
                     </option>
                   ))}
                 </select>
-              </div>
+              </FormField>
+            )}
 
-              {isSuperAdmin && (
-                <div className="space-y-2">
-                  <Label htmlFor="admin-link-hospital">
-                    {t.admin.hospitalLabel}
-                  </Label>
-                  <select
-                    id="admin-link-hospital"
-                    value={linkHospitalId}
-                    onChange={(e) => setLinkHospitalId(e.target.value)}
-                    className="flex min-h-[52px] w-full rounded-xl border border-[#B8DEC9] bg-white px-4 py-3 text-base text-[#0F3D2E]"
-                  >
-                    <option value="">{t.admin.noHospital}</option>
-                    {hospitals.map((h) => (
-                      <option key={h.id} value={h.id}>
-                        {h.name} ({h.city})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              )}
-            </div>
-
-            <Button
+            <BigButton
               type="submit"
-              size="lg"
+              variant={!isSuperAdmin && pendingNurses.length === 0 ? "default" : "outline"}
               disabled={
                 !linkDoctorId ||
                 !(isSuperAdmin ? linkHospitalId : profile?.hospital_id) ||
@@ -724,11 +722,11 @@ export function AdminPage() {
             >
               <Link2 aria-hidden="true" />
               <span>{t.admin.linkHospitalButton}</span>
-            </Button>
+            </BigButton>
           </form>
 
           {links.length > 0 && (
-            <div className="border-t border-[#CFEBDD] pt-4 space-y-2">
+            <div className="border-t-2 border-[#D5EDE0] pt-4 space-y-2.5">
               {links
                 .filter((l) =>
                   isSuperAdmin ? true : l.hospital_id === profile?.hospital_id
@@ -743,13 +741,13 @@ export function AdminPage() {
                   return (
                     <p
                       key={l.id}
-                      className="text-sm text-[#2A5C4A] flex items-center gap-2"
+                      className="text-[0.95rem] text-[#1B4838] flex items-start gap-2.5 break-words"
                     >
                       <Building2
-                        className="size-4 text-[#1F8A5B] shrink-0"
+                        className="size-5 text-[#17724B] shrink-0 mt-0.5"
                         aria-hidden="true"
                       />
-                      <span>
+                      <span className="min-w-0 break-words">
                         {doc.display_name} → {hosp.name} ({hosp.city})
                       </span>
                     </p>
@@ -757,8 +755,22 @@ export function AdminPage() {
                 })}
             </div>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </InfoCard>
+
+      {/* Confirm Reject Nurse Dialog */}
+      <ConfirmDialog
+        open={Boolean(confirmRejectNurse)}
+        description={t.confirmDialog.rejectApplicationBody.replace(
+          "{name}",
+          confirmRejectNurse?.full_name || "Applicant"
+        )}
+        confirmLabel={t.admin.rejectButton}
+        cancelLabel={t.common.cancel}
+        busy={busyId === confirmRejectNurse?.id}
+        onConfirm={() => void handleRejectNurseConfirmed()}
+        onCancel={() => setConfirmRejectNurse(null)}
+      />
 
       {/* 60s Credential Viewer Modal */}
       {previewTitle && (
@@ -766,19 +778,20 @@ export function AdminPage() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="nurse-cred-preview-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F3D2E]/65 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B2E22]/70 p-4"
         >
-          <div className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-[#B8DEC9] bg-white shadow-xl">
-            <div className="flex items-center justify-between gap-3 border-b border-[#B8DEC9] bg-[#EAF6EF] px-5 py-4">
+          <div className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border-2 border-[#5C9D7B] bg-white shadow-xl">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#D5EDE0] bg-[#E3F2EA] px-5 py-4">
               <h2
                 id="nurse-cred-preview-title"
-                className="truncate text-lg font-bold text-[#0F3D2E]"
+                className="min-w-0 flex-1 break-words text-[1.1rem] font-bold text-[#0B2E22]"
               >
                 {previewTitle}
               </h2>
-              <Button
+              <BigButton
                 type="button"
                 variant="outline"
+                fullWidthMobile={false}
                 onClick={() => {
                   setPreviewTitle(null);
                   setPreviewUrl(null);
@@ -786,11 +799,11 @@ export function AdminPage() {
               >
                 <X aria-hidden="true" />
                 <span>{t.common.close}</span>
-              </Button>
+              </BigButton>
             </div>
             <div className="flex-1 overflow-auto p-5 bg-white">
               {previewLoading ? (
-                <div className="py-12 text-center text-lg text-[#2A5C4A]">
+                <div className="py-12 text-center text-[1rem] text-[#1B4838]">
                   {t.records.loadingFile}
                 </div>
               ) : previewUrl ? (
@@ -798,14 +811,14 @@ export function AdminPage() {
                   <iframe
                     src={previewUrl}
                     title={previewTitle}
-                    className="h-[65vh] w-full rounded-xl border border-[#B8DEC9]"
+                    className="h-[65vh] w-full rounded-xl border-2 border-[#B8DEC9]"
                   />
                 ) : (
                   <img
                     src={previewUrl}
                     alt={previewTitle}
                     referrerPolicy="no-referrer"
-                    className="mx-auto max-h-[65vh] w-auto rounded-xl object-contain"
+                    className="mx-auto max-h-[65vh] max-w-full w-auto rounded-xl object-contain"
                   />
                 )
               ) : null}
@@ -813,6 +826,6 @@ export function AdminPage() {
           </div>
         </div>
       )}
-    </div>
+    </PageContainer>
   );
 }

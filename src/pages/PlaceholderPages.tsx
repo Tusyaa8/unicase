@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
-import { Button } from "@/src/components/ui/button";
+import { PageContainer } from "@/src/components/ui/page-container";
+import { BigButton } from "@/src/components/ui/big-button";
 import { EmptyState } from "@/src/components/ui/empty-state";
 import { useTranslation } from "@/src/i18n/LanguageContext";
 
@@ -8,20 +9,20 @@ export function NotFoundPage() {
   const { t } = useTranslation();
 
   return (
-    <div className="mx-auto max-w-3xl px-4 sm:px-6 py-12">
+    <PageContainer maxWidth="narrow">
       <EmptyState
-        icon={<ArrowLeft className="size-8 text-[#1F8A5B]" aria-hidden="true" />}
+        icon={<ArrowLeft className="size-8 text-[#17724B]" aria-hidden="true" />}
         title={t.pages.notFound.title}
         description={t.pages.notFound.body}
         action={
-          <Button asChild>
+          <BigButton asChild>
             <Link to="/">
               <ArrowLeft aria-hidden="true" />
               <span>{t.pages.notFound.actionLabel}</span>
             </Link>
-          </Button>
+          </BigButton>
         }
       />
-    </div>
+    </PageContainer>
   );
 }

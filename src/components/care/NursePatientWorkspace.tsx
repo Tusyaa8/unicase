@@ -4,17 +4,17 @@ import {
   AlertTriangle,
   ArrowLeft,
   Ban,
-  CheckCircle2,
   ClipboardCheck,
   Plus,
   ShieldCheck,
   X,
 } from "lucide-react";
-import { Button } from "@/src/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/src/components/ui/card";
+import { BigButton } from "@/src/components/ui/big-button";
+import { InfoCard } from "@/src/components/ui/info-card";
+import { FormField } from "@/src/components/ui/form-field";
 import { Input } from "@/src/components/ui/input";
-import { Label } from "@/src/components/ui/label";
 import { KindError } from "@/src/components/ui/kind-error";
+import { useToast } from "@/src/components/ui/toast";
 import { VitalsRechartsChart } from "@/src/components/vitals/VitalsRechartsChart";
 import { useAuth } from "@/src/context/AuthContext";
 import { useTranslation } from "@/src/i18n/LanguageContext";
@@ -44,6 +44,7 @@ export function NursePatientWorkspace({
 }: NursePatientWorkspaceProps) {
   const { t } = useTranslation();
   const { user } = useAuth();
+  const { showToast } = useToast();
 
   const [activeTab, setActiveTab] = useState<NurseTab>("intake");
   const [showVitalsForm, setShowVitalsForm] = useState(false);
@@ -54,7 +55,6 @@ export function NursePatientWorkspace({
   const [loading, setLoading] = useState(true);
 
   const [actionError, setActionError] = useState<string | null>(null);
-  const [actionSuccess, setActionSuccess] = useState<string | null>(null);
 
   // Vitals entry form state
   const [vDate, setVDate] = useState(() =>
@@ -88,8 +88,6 @@ export function NursePatientWorkspace({
     if (!supabase || !user) return;
     setLoading(true);
     try {
-      // Strictly query ONLY nurse-permitted tables under active grant:
-      // allergies, allergy_record files, and vitals. Never prescriptions/medicines/notes.
       const [allergiesRes, allergyFilesRes, vitalsRes] = await Promise.all([
         supabase
           .from("allergies")
@@ -135,7 +133,6 @@ export function NursePatientWorkspace({
     e.preventDefault();
     if (!supabase || !user) return;
     setActionError(null);
-    setActionSuccess(null);
 
     const parsed = {
       date: vDate,
@@ -192,7 +189,7 @@ export function NursePatientWorkspace({
       setVTemp("");
       setVWeight("");
       setShowVitalsForm(false);
-      setActionSuccess(t.clinicalChart.vitalsForm.savedSuccess);
+      showToast(t.clinicalChart.vitalsForm.savedSuccess, "success");
       await loadNurseChartData();
     } finally {
       setSavingVitals(false);
@@ -212,245 +209,230 @@ export function NursePatientWorkspace({
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 min-w-0">
       {/* Top Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Button type="button" variant="outline" onClick={onBack}>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-w-0">
+        <BigButton type="button" variant="outline" onClick={onBack}>
           <ArrowLeft aria-hidden="true" />
           <span>{t.nurse.backToDesk}</span>
-        </Button>
+        </BigButton>
 
-        <div className="inline-flex items-center gap-2 rounded-xl bg-[#CFEBDD] px-4 py-2 text-sm font-semibold text-[#0F3D2E]">
-          <ShieldCheck className="size-4 text-[#1F8A5B]" aria-hidden="true" />
-          <span>{t.nurse.workspaceBadge}</span>
+        <div className="inline-flex items-center gap-2 rounded-xl border border-[#17724B] bg-[#D5EDE0] px-4 py-2 text-[0.9rem] font-bold text-[#0B2E22] min-w-0">
+          <ShieldCheck className="size-5 shrink-0 text-[#17724B]" aria-hidden="true" />
+          <span className="break-words">{t.nurse.workspaceBadge}</span>
         </div>
       </div>
 
       {/* Explicit Scope & No-Prescribing Guardrail Banner */}
-      <div className="rounded-xl border border-[#1F8A5B] bg-[#CFEBDD] px-5 py-4 space-y-1.5 text-[#0F3D2E]">
-        <p className="text-base font-bold">
+      <div className="rounded-2xl border-2 border-[#17724B] bg-[#D5EDE0] px-5 py-4 space-y-2 text-[#0B2E22] min-w-0">
+        <p className="text-[1rem] font-bold break-words">
           {nurseName ? `${nurseName}${hospitalName ? ` · ${hospitalName}` : ""} — ` : ""}
           {t.nurse.limitedScopeNote}
         </p>
-        <p className="inline-flex items-center gap-2 text-sm font-semibold text-[#9B2915]">
-          <Ban className="size-4 shrink-0" aria-hidden="true" />
-          <span>{t.nurse.noPrescribeRule}</span>
+        <p className="flex items-start gap-2 text-[0.95rem] font-bold text-[#B5301B]">
+          <Ban className="size-5 shrink-0 mt-0.5" aria-hidden="true" />
+          <span className="min-w-0 break-words">{t.nurse.noPrescribeRule}</span>
         </p>
       </div>
 
       {/* Patient Identity + Nurse Action Bar (Vitals only) */}
-      <Card>
-        <CardContent className="p-6 space-y-5">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div className="space-y-1">
-              <p className="text-sm font-semibold uppercase tracking-wide text-[#1F8A5B] tabular-nums">
-                {t.healthCard.cardNumberLabel}: {patient.universal_id}
-              </p>
-              <h1 className="text-2xl sm:text-3xl font-bold text-[#0F3D2E]">
-                {patient.full_name}
-              </h1>
-              <p className="text-base text-[#2A5C4A] tabular-nums">
-                {[
-                  `${t.healthCard.dobLabel}: ${patient.dob}`,
-                  patient.gender
-                    ? `${t.healthCard.genderLabel}: ${patient.gender}`
-                    : null,
-                  patient.hospitals?.name ?? null,
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </p>
-            </div>
-
-            <div className="flex flex-wrap gap-3">
-              <Button
-                type="button"
-                size="lg"
-                onClick={() => {
-                  setActiveTab("vitals");
-                  setShowVitalsForm((prev) => !prev);
-                }}
-              >
-                <Activity aria-hidden="true" />
-                <span>{t.clinicalChart.actions.addVitals}</span>
-              </Button>
-            </div>
+      <InfoCard contentClassName="space-y-5">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 min-w-0">
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <p className="text-[0.9rem] font-bold uppercase tracking-wide text-[#17724B] tabular-nums break-all">
+              {t.healthCard.cardNumberLabel}: {patient.universal_id}
+            </p>
+            <h1 className="text-[1.5rem] sm:text-[1.75rem] font-bold text-[#0B2E22] break-words">
+              {patient.full_name}
+            </h1>
+            <p className="text-[1rem] text-[#1B4838] tabular-nums break-words">
+              {[
+                `${t.healthCard.dobLabel}: ${patient.dob}`,
+                patient.gender
+                  ? `${t.healthCard.genderLabel}: ${patient.gender}`
+                  : null,
+                patient.hospitals?.name ?? null,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
           </div>
 
-          {/* Coral Safety Strip: Allergies & Blood Group ONLY */}
-          <div
-            className="rounded-xl border-2 border-[#C23B22] bg-[#FDECE8] p-5 space-y-4"
-            aria-label={t.clinicalChart.coralStripTitle}
-          >
-            <div className="flex items-center gap-2 text-[#C23B22]">
-              <AlertTriangle className="size-6 shrink-0" aria-hidden="true" />
-              <h2 className="text-lg font-bold">
-                {t.nurse.intakeSection.allergyAlertsTitle}
-              </h2>
+          <div className="shrink-0 w-full sm:w-auto">
+            <BigButton
+              type="button"
+              variant={showVitalsForm ? "outline" : "default"}
+              onClick={() => {
+                setActiveTab("vitals");
+                setShowVitalsForm((prev) => !prev);
+              }}
+            >
+              <Activity aria-hidden="true" />
+              <span>{t.clinicalChart.actions.addVitals}</span>
+            </BigButton>
+          </div>
+        </div>
+
+        {/* Coral Safety Strip: Allergies & Blood Group ONLY */}
+        <div
+          className="rounded-xl border-2 border-[#B5301B] bg-[#FDF1EE] p-4 sm:p-5 space-y-4 min-w-0"
+          aria-label={t.clinicalChart.coralStripTitle}
+        >
+          <div className="flex items-center gap-2 text-[#B5301B]">
+            <AlertTriangle className="size-6 shrink-0" aria-hidden="true" />
+            <h2 className="text-[1.15rem] font-bold break-words">
+              {t.nurse.intakeSection.allergyAlertsTitle}
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="rounded-xl bg-white border-2 border-[#D98A7C] p-4 space-y-1 min-w-0">
+              <p className="text-[0.85rem] font-bold uppercase tracking-wide text-[#B5301B]">
+                {t.clinicalChart.allergiesSection.title}
+              </p>
+              {allergies.length === 0 && allergyFiles.length === 0 ? (
+                <p className="text-[0.95rem] text-[#0B2E22]">
+                  {t.clinicalChart.noAllergiesLabel}
+                </p>
+              ) : (
+                <ul className="space-y-1 text-[0.95rem] font-bold text-[#9B2915]">
+                  {allergies.map((a) => (
+                    <li key={a.id} className="break-words">
+                      {a.allergen}
+                      {a.reaction ? ` (${a.reaction})` : ""}
+                    </li>
+                  ))}
+                  {allergyFiles.map((f) => (
+                    <li key={f.id} className="break-words">
+                      {f.title}
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="rounded-xl bg-white/90 border border-[#EAB6AC] p-3.5 space-y-1">
-                <p className="text-xs font-bold uppercase tracking-wide text-[#C23B22]">
-                  {t.clinicalChart.allergiesSection.title}
-                </p>
-                {allergies.length === 0 && allergyFiles.length === 0 ? (
-                  <p className="text-sm text-[#0F3D2E]">
-                    {t.clinicalChart.noAllergiesLabel}
-                  </p>
-                ) : (
-                  <ul className="space-y-1 text-sm font-bold text-[#9B2915]">
-                    {allergies.map((a) => (
-                      <li key={a.id}>
-                        {a.allergen}
-                        {a.reaction ? ` (${a.reaction})` : ""}
-                      </li>
-                    ))}
-                    {allergyFiles.map((f) => (
-                      <li key={f.id}>{f.title}</li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-
-              <div className="rounded-xl bg-white/90 border border-[#EAB6AC] p-3.5 space-y-1">
-                <p className="text-xs font-bold uppercase tracking-wide text-[#C23B22]">
-                  {t.healthCard.bloodGroupLabel}
-                </p>
-                <p className="text-xl font-bold text-[#0F3D2E]">
-                  {patient.blood_group || t.healthCard.notSet}
-                </p>
-              </div>
+            <div className="rounded-xl bg-white border-2 border-[#D98A7C] p-4 space-y-1 min-w-0">
+              <p className="text-[0.85rem] font-bold uppercase tracking-wide text-[#B5301B]">
+                {t.healthCard.bloodGroupLabel}
+              </p>
+              <p className="text-[1.25rem] font-bold text-[#0B2E22]">
+                {patient.blood_group || t.healthCard.notSet}
+              </p>
             </div>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </InfoCard>
 
       {actionError && (
         <KindError title={t.common.needHelp} description={actionError} />
       )}
 
-      {actionSuccess && (
-        <div
-          role="status"
-          className="flex items-center gap-3 rounded-xl border border-[#1F8A5B] bg-[#CFEBDD] px-5 py-4 text-base font-semibold text-[#0F3D2E]"
-        >
-          <CheckCircle2 className="size-5 shrink-0 text-[#1F8A5B]" aria-hidden="true" />
-          <span>{actionSuccess}</span>
-        </div>
-      )}
-
-      {/* Vitals Recording Drawer */}
+      {/* Vitals Recording Drawer (strictly one column) */}
       {showVitalsForm && (
-        <Card className="border-2 border-[#1F8A5B]">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle>{t.clinicalChart.vitalsForm.title}</CardTitle>
-            <Button
+        <InfoCard
+          highlighted
+          title={t.clinicalChart.vitalsForm.title}
+          headerAction={
+            <BigButton
               type="button"
-              variant="ghost"
-              size="sm"
+              variant="outline"
               onClick={() => setShowVitalsForm(false)}
             >
               <X aria-hidden="true" />
               <span>{t.common.close}</span>
-            </Button>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSaveVitals} className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="nurse-v-date">{t.vitals.dateLabel}</Label>
-                  <Input
-                    id="nurse-v-date"
-                    type="date"
-                    value={vDate}
-                    onChange={(e) => setVDate(e.target.value)}
-                    required
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="nurse-v-sys">{t.vitals.bpSystolicLabel}</Label>
-                  <Input
-                    id="nurse-v-sys"
-                    type="number"
-                    value={vBpSys}
-                    onChange={(e) => setVBpSys(e.target.value)}
-                    placeholder="120"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="nurse-v-dia">{t.vitals.bpDiastolicLabel}</Label>
-                  <Input
-                    id="nurse-v-dia"
-                    type="number"
-                    value={vBpDia}
-                    onChange={(e) => setVBpDia(e.target.value)}
-                    placeholder="80"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="nurse-v-pulse">{t.vitals.pulseLabel}</Label>
-                  <Input
-                    id="nurse-v-pulse"
-                    type="number"
-                    value={vPulse}
-                    onChange={(e) => setVPulse(e.target.value)}
-                    placeholder="72"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="nurse-v-temp">
-                    {t.vitals.temperatureLabel}
-                  </Label>
-                  <Input
-                    id="nurse-v-temp"
-                    type="number"
-                    step="0.1"
-                    value={vTemp}
-                    onChange={(e) => setVTemp(e.target.value)}
-                    placeholder="36.8"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="nurse-v-weight">{t.vitals.weightLabel}</Label>
-                  <Input
-                    id="nurse-v-weight"
-                    type="number"
-                    step="0.1"
-                    value={vWeight}
-                    onChange={(e) => setVWeight(e.target.value)}
-                    placeholder="64"
-                  />
-                </div>
-              </div>
-              <Button type="submit" size="lg" disabled={savingVitals}>
-                <Activity aria-hidden="true" />
-                <span>{t.vitals.saveButton}</span>
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
+            </BigButton>
+          }
+        >
+          <form onSubmit={handleSaveVitals} className="space-y-4">
+            <FormField id="nurse-v-date" label={t.vitals.dateLabel} required>
+              <Input
+                id="nurse-v-date"
+                type="date"
+                value={vDate}
+                onChange={(e) => setVDate(e.target.value)}
+                required
+              />
+            </FormField>
+
+            <FormField id="nurse-v-sys" label={t.vitals.bpSystolicLabel}>
+              <Input
+                id="nurse-v-sys"
+                type="number"
+                value={vBpSys}
+                onChange={(e) => setVBpSys(e.target.value)}
+                placeholder="120"
+              />
+            </FormField>
+
+            <FormField id="nurse-v-dia" label={t.vitals.bpDiastolicLabel}>
+              <Input
+                id="nurse-v-dia"
+                type="number"
+                value={vBpDia}
+                onChange={(e) => setVBpDia(e.target.value)}
+                placeholder="80"
+              />
+            </FormField>
+
+            <FormField id="nurse-v-pulse" label={t.vitals.pulseLabel}>
+              <Input
+                id="nurse-v-pulse"
+                type="number"
+                value={vPulse}
+                onChange={(e) => setVPulse(e.target.value)}
+                placeholder="72"
+              />
+            </FormField>
+
+            <FormField id="nurse-v-temp" label={t.vitals.temperatureLabel}>
+              <Input
+                id="nurse-v-temp"
+                type="number"
+                step="0.1"
+                value={vTemp}
+                onChange={(e) => setVTemp(e.target.value)}
+                placeholder="36.8"
+              />
+            </FormField>
+
+            <FormField id="nurse-v-weight" label={t.vitals.weightLabel}>
+              <Input
+                id="nurse-v-weight"
+                type="number"
+                step="0.1"
+                value={vWeight}
+                onChange={(e) => setVWeight(e.target.value)}
+                placeholder="64"
+              />
+            </FormField>
+
+            <BigButton type="submit" disabled={savingVitals}>
+              <Activity aria-hidden="true" />
+              <span>{t.vitals.saveButton}</span>
+            </BigButton>
+          </form>
+        </InfoCard>
       )}
 
       {/* Strictly Two Nurse Tabs: Guided Intake & Vitals ONLY */}
       <div
         role="tablist"
         aria-label={t.nurse.title}
-        className="flex flex-wrap gap-2 rounded-2xl border border-[#B8DEC9] bg-white p-2"
+        className="flex flex-wrap gap-2 rounded-2xl border-2 border-[#75B090] bg-white p-2 min-w-0"
       >
         <button
           role="tab"
           type="button"
           aria-selected={activeTab === "intake"}
           onClick={() => setActiveTab("intake")}
-          className={`inline-flex min-h-[48px] items-center gap-2 rounded-xl px-5 py-2.5 text-base font-semibold transition-colors cursor-pointer ${
+          className={`inline-flex min-h-[56px] flex-1 sm:flex-none items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-[1rem] font-bold transition-colors cursor-pointer ${
             activeTab === "intake"
-              ? "bg-[#1F8A5B] text-white"
-              : "text-[#0F3D2E] hover:bg-[#EAF6EF]"
+              ? "bg-[#17724B] text-white"
+              : "text-[#0B2E22] hover:bg-[#EAF6EF]"
           }`}
         >
-          <ClipboardCheck className="size-4" aria-hidden="true" />
-          <span>{t.nurse.tabs.intake}</span>
+          <ClipboardCheck className="size-5 shrink-0" aria-hidden="true" />
+          <span className="break-words">{t.nurse.tabs.intake}</span>
         </button>
 
         <button
@@ -458,74 +440,67 @@ export function NursePatientWorkspace({
           type="button"
           aria-selected={activeTab === "vitals"}
           onClick={() => setActiveTab("vitals")}
-          className={`inline-flex min-h-[48px] items-center gap-2 rounded-xl px-5 py-2.5 text-base font-semibold transition-colors cursor-pointer ${
+          className={`inline-flex min-h-[56px] flex-1 sm:flex-none items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-[1rem] font-bold transition-colors cursor-pointer ${
             activeTab === "vitals"
-              ? "bg-[#1F8A5B] text-white"
-              : "text-[#0F3D2E] hover:bg-[#EAF6EF]"
+              ? "bg-[#17724B] text-white"
+              : "text-[#0B2E22] hover:bg-[#EAF6EF]"
           }`}
         >
-          <Activity className="size-4" aria-hidden="true" />
-          <span>{t.nurse.tabs.vitals}</span>
+          <Activity className="size-5 shrink-0" aria-hidden="true" />
+          <span className="break-words">{t.nurse.tabs.vitals}</span>
         </button>
       </div>
 
       {loading ? (
-        <Card>
-          <CardContent className="p-8 text-center text-lg text-[#2A5C4A]">
+        <InfoCard>
+          <p className="py-4 text-center text-[1rem] text-[#1B4838]">
             {t.common.loading}
-          </CardContent>
-        </Card>
+          </p>
+        </InfoCard>
       ) : activeTab === "intake" ? (
         <div className="space-y-6">
-          {/* Intake Card & Latest Vitals Snapshot */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>{t.nurse.intakeSection.cardSummaryTitle}</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3 text-base text-[#0F3D2E]">
-                <div className="grid grid-cols-2 gap-3 rounded-xl bg-[#EAF6EF] border border-[#B8DEC9] p-4">
-                  <div>
-                    <p className="text-xs font-semibold text-[#2A5C4A]">
-                      {t.healthCard.cardNumberLabel}
-                    </p>
-                    <p className="font-mono font-bold tabular-nums">
-                      {patient.universal_id}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold text-[#2A5C4A]">
-                      {t.healthCard.bloodGroupLabel}
-                    </p>
-                    <p className="font-bold">
-                      {patient.blood_group || t.healthCard.notSet}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold text-[#2A5C4A]">
-                      {t.healthCard.dobLabel}
-                    </p>
-                    <p className="font-semibold tabular-nums">{patient.dob}</p>
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold text-[#2A5C4A]">
-                      {t.healthCard.genderLabel}
-                    </p>
-                    <p className="font-semibold">
-                      {patient.gender || t.healthCard.notSet}
-                    </p>
-                  </div>
+            <InfoCard title={t.nurse.intakeSection.cardSummaryTitle}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl bg-[#EAF6EF] border-2 border-[#75B090] p-4 text-[#0B2E22]">
+                <div className="min-w-0">
+                  <p className="text-[0.85rem] font-semibold text-[#1B4838]">
+                    {t.healthCard.cardNumberLabel}
+                  </p>
+                  <p className="font-mono font-bold tabular-nums break-all">
+                    {patient.universal_id}
+                  </p>
                 </div>
-              </CardContent>
-            </Card>
+                <div className="min-w-0">
+                  <p className="text-[0.85rem] font-semibold text-[#1B4838]">
+                    {t.healthCard.bloodGroupLabel}
+                  </p>
+                  <p className="font-bold">
+                    {patient.blood_group || t.healthCard.notSet}
+                  </p>
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[0.85rem] font-semibold text-[#1B4838]">
+                    {t.healthCard.dobLabel}
+                  </p>
+                  <p className="font-semibold tabular-nums">{patient.dob}</p>
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[0.85rem] font-semibold text-[#1B4838]">
+                    {t.healthCard.genderLabel}
+                  </p>
+                  <p className="font-semibold break-words">
+                    {patient.gender || t.healthCard.notSet}
+                  </p>
+                </div>
+              </div>
+            </InfoCard>
 
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between gap-2">
-                <CardTitle>{t.nurse.intakeSection.latestVitalsTitle}</CardTitle>
-                <Button
+            <InfoCard
+              title={t.nurse.intakeSection.latestVitalsTitle}
+              headerAction={
+                <BigButton
                   type="button"
-                  size="sm"
-                  variant="secondary"
+                  variant="outline"
                   onClick={() => {
                     setActiveTab("vitals");
                     setShowVitalsForm(true);
@@ -533,156 +508,139 @@ export function NursePatientWorkspace({
                 >
                   <Plus aria-hidden="true" />
                   <span>{t.clinicalChart.actions.addVitals}</span>
-                </Button>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                {!latestVital ? (
-                  <div className="rounded-xl bg-[#EAF6EF] border border-[#B8DEC9] p-4 space-y-3">
-                    <p className="text-base text-[#2A5C4A]">
-                      {t.nurse.intakeSection.noVitalsYet}
+                </BigButton>
+              }
+            >
+              {!latestVital ? (
+                <div className="rounded-xl bg-[#EAF6EF] border-2 border-[#75B090] p-4 space-y-3">
+                  <p className="text-[1rem] text-[#1B4838]">
+                    {t.nurse.intakeSection.noVitalsYet}
+                  </p>
+                  <BigButton
+                    type="button"
+                    variant="outline"
+                    onClick={() => {
+                      setActiveTab("vitals");
+                      setShowVitalsForm(true);
+                    }}
+                  >
+                    <Activity aria-hidden="true" />
+                    <span>{t.nurse.intakeSection.recordVitalsNow}</span>
+                  </BigButton>
+                </div>
+              ) : (
+                <div className="rounded-xl bg-[#EAF6EF] border-2 border-[#75B090] p-4 space-y-1.5 min-w-0">
+                  <p className="text-[0.9rem] font-bold text-[#17724B] tabular-nums">
+                    {latestVital.date}
+                  </p>
+                  <p className="text-[1.1rem] font-bold text-[#0B2E22] tabular-nums break-words">
+                    {[
+                      latestVital.bp_systolic && latestVital.bp_diastolic
+                        ? `${t.vitals.bpLabel}: ${latestVital.bp_systolic}/${latestVital.bp_diastolic}`
+                        : null,
+                      latestVital.pulse !== null
+                        ? `${latestVital.pulse} ${t.vitals.pulseUnit}`
+                        : null,
+                      latestVital.temperature !== null
+                        ? `${latestVital.temperature} ${t.vitals.tempUnit}`
+                        : null,
+                      latestVital.weight_kg !== null
+                        ? `${latestVital.weight_kg} ${t.vitals.weightUnit}`
+                        : null,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
+                </div>
+              )}
+            </InfoCard>
+          </div>
+
+          <InfoCard
+            title={t.nurse.intakeSection.checklistTitle}
+            description={t.nurse.intakeSection.checklistSubtitle}
+            contentClassName="space-y-4"
+          >
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {intakeChecklist.map((label, idx) => (
+                <div
+                  key={label}
+                  className="flex items-start gap-3 rounded-xl border-2 border-[#75B090] bg-[#EAF6EF] p-4 min-w-0"
+                >
+                  <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#17724B] text-[0.9rem] font-bold text-white tabular-nums">
+                    {idx + 1}
+                  </span>
+                  <p className="text-[1rem] font-semibold text-[#0B2E22] break-words min-w-0">
+                    {label}
+                  </p>
+                </div>
+              ))}
+            </div>
+            <p className="rounded-xl border-2 border-[#75B090] bg-white px-4 py-3 text-[0.95rem] font-semibold text-[#1B4838] break-words">
+              {t.nurse.intakeSection.readinessNote}
+            </p>
+          </InfoCard>
+        </div>
+      ) : (
+        <div className="space-y-6">
+          <InfoCard
+            title={t.nurse.vitalsSection.title}
+            description={t.nurse.vitalsSection.subtitle}
+            headerAction={
+              <BigButton
+                type="button"
+                variant="outline"
+                onClick={() => setShowVitalsForm((prev) => !prev)}
+              >
+                <Plus aria-hidden="true" />
+                <span>{t.clinicalChart.actions.addVitals}</span>
+              </BigButton>
+            }
+          >
+            <VitalsRechartsChart
+              rows={vitals}
+              emptyLabel={t.vitals.chartEmpty}
+              bpLabel={t.vitals.bpLabel}
+              pulseLabel={t.vitals.pulseLabel}
+            />
+          </InfoCard>
+
+          <InfoCard title={t.nurse.vitalsSection.historyTitle}>
+            {vitals.length === 0 ? (
+              <p className="text-[1rem] text-[#1B4838]">{t.vitals.emptyTitle}</p>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {vitals.map((v) => (
+                  <div
+                    key={v.id}
+                    className="rounded-xl border-2 border-[#75B090] bg-[#EAF6EF] p-4 space-y-1 min-w-0"
+                  >
+                    <p className="text-[0.9rem] font-bold text-[#17724B] tabular-nums">
+                      {v.date}
                     </p>
-                    <Button
-                      type="button"
-                      size="sm"
-                      onClick={() => {
-                        setActiveTab("vitals");
-                        setShowVitalsForm(true);
-                      }}
-                    >
-                      <Activity aria-hidden="true" />
-                      <span>{t.nurse.intakeSection.recordVitalsNow}</span>
-                    </Button>
-                  </div>
-                ) : (
-                  <div className="rounded-xl bg-[#EAF6EF] border border-[#B8DEC9] p-4 space-y-1.5">
-                    <p className="text-sm font-bold text-[#1F8A5B] tabular-nums">
-                      {latestVital.date}
-                    </p>
-                    <p className="text-lg font-bold text-[#0F3D2E] tabular-nums">
+                    <p className="text-[1rem] font-semibold text-[#0B2E22] tabular-nums break-words">
                       {[
-                        latestVital.bp_systolic && latestVital.bp_diastolic
-                          ? `${t.vitals.bpLabel}: ${latestVital.bp_systolic}/${latestVital.bp_diastolic}`
+                        v.bp_systolic && v.bp_diastolic
+                          ? `${t.vitals.bpLabel}: ${v.bp_systolic}/${v.bp_diastolic}`
                           : null,
-                        latestVital.pulse !== null
-                          ? `${latestVital.pulse} ${t.vitals.pulseUnit}`
+                        v.pulse !== null
+                          ? `${v.pulse} ${t.vitals.pulseUnit}`
                           : null,
-                        latestVital.temperature !== null
-                          ? `${latestVital.temperature} ${t.vitals.tempUnit}`
+                        v.temperature !== null
+                          ? `${v.temperature} ${t.vitals.tempUnit}`
                           : null,
-                        latestVital.weight_kg !== null
-                          ? `${latestVital.weight_kg} ${t.vitals.weightUnit}`
+                        v.weight_kg !== null
+                          ? `${v.weight_kg} ${t.vitals.weightUnit}`
                           : null,
                       ]
                         .filter(Boolean)
                         .join(" · ")}
                     </p>
                   </div>
-                )}
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* Guided Intake Check-In Areas */}
-          <Card>
-            <CardHeader>
-              <CardTitle>{t.nurse.intakeSection.checklistTitle}</CardTitle>
-              <p className="text-base text-[#2A5C4A]">
-                {t.nurse.intakeSection.checklistSubtitle}
-              </p>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {intakeChecklist.map((label, idx) => (
-                  <div
-                    key={label}
-                    className="flex items-start gap-3 rounded-xl border border-[#B8DEC9] bg-[#EAF6EF] p-4"
-                  >
-                    <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-[#1F8A5B] text-sm font-bold text-white tabular-nums">
-                      {idx + 1}
-                    </span>
-                    <p className="text-base font-medium text-[#0F3D2E]">
-                      {label}
-                    </p>
-                  </div>
                 ))}
               </div>
-              <p className="rounded-xl border border-[#B8DEC9] bg-white px-4 py-3 text-sm font-medium text-[#2A5C4A]">
-                {t.nurse.intakeSection.readinessNote}
-              </p>
-            </CardContent>
-          </Card>
-        </div>
-      ) : (
-        /* VITALS TAB */
-        <div className="space-y-6">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between gap-2">
-              <div>
-                <CardTitle>{t.nurse.vitalsSection.title}</CardTitle>
-                <p className="text-base text-[#2A5C4A]">
-                  {t.nurse.vitalsSection.subtitle}
-                </p>
-              </div>
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={() => setShowVitalsForm((prev) => !prev)}
-              >
-                <Plus aria-hidden="true" />
-                <span>{t.clinicalChart.actions.addVitals}</span>
-              </Button>
-            </CardHeader>
-            <CardContent>
-              <VitalsRechartsChart
-                rows={vitals}
-                emptyLabel={t.vitals.chartEmpty}
-                bpLabel={t.vitals.bpLabel}
-                pulseLabel={t.vitals.pulseLabel}
-              />
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>{t.nurse.vitalsSection.historyTitle}</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              {vitals.length === 0 ? (
-                <p className="text-base text-[#2A5C4A]">{t.vitals.emptyTitle}</p>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {vitals.map((v) => (
-                    <div
-                      key={v.id}
-                      className="rounded-xl border border-[#B8DEC9] bg-[#EAF6EF] p-4 space-y-1"
-                    >
-                      <p className="text-sm font-bold text-[#1F8A5B] tabular-nums">
-                        {v.date}
-                      </p>
-                      <p className="text-base font-semibold text-[#0F3D2E] tabular-nums">
-                        {[
-                          v.bp_systolic && v.bp_diastolic
-                            ? `${t.vitals.bpLabel}: ${v.bp_systolic}/${v.bp_diastolic}`
-                            : null,
-                          v.pulse !== null
-                            ? `${v.pulse} ${t.vitals.pulseUnit}`
-                            : null,
-                          v.temperature !== null
-                            ? `${v.temperature} ${t.vitals.tempUnit}`
-                            : null,
-                          v.weight_kg !== null
-                            ? `${v.weight_kg} ${t.vitals.weightUnit}`
-                            : null,
-                        ]
-                          .filter(Boolean)
-                          .join(" · ")}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </CardContent>
-          </Card>
+            )}
+          </InfoCard>
         </div>
       )}
     </div>

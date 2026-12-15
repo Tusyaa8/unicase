@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { KeyRound, ShieldCheck } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
-import { Button } from "@/src/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/src/components/ui/card";
+import { BigButton } from "@/src/components/ui/big-button";
+import { Card, CardContent } from "@/src/components/ui/card";
+import { InfoCard } from "@/src/components/ui/info-card";
+import { PageContainer } from "@/src/components/ui/page-container";
+import { FormField } from "@/src/components/ui/form-field";
 import { Input } from "@/src/components/ui/input";
-import { Label } from "@/src/components/ui/label";
 import { KindError } from "@/src/components/ui/kind-error";
 import { useAuth } from "@/src/context/AuthContext";
 import { useTranslation } from "@/src/i18n/LanguageContext";
@@ -67,7 +69,6 @@ export function MfaGate({ children }: MfaGateProps) {
         return;
       }
 
-      // Enroll a fresh TOTP factor (clean up unverified leftovers first if present)
       const unverified = factorsRes.data?.all?.filter(
         (f) => f.factor_type === "totp" && f.status !== "verified"
       );
@@ -149,13 +150,13 @@ export function MfaGate({ children }: MfaGateProps) {
 
   if (checking) {
     return (
-      <div className="mx-auto max-w-xl px-4 sm:px-6 py-10">
+      <PageContainer maxWidth="narrow">
         <Card>
-          <CardContent className="p-8 text-center text-lg text-[#2A5C4A]">
+          <CardContent className="p-8 text-center text-[1rem] text-[#1B4838]">
             {t.common.loading}
           </CardContent>
         </Card>
-      </div>
+      </PageContainer>
     );
   }
 
@@ -164,59 +165,57 @@ export function MfaGate({ children }: MfaGateProps) {
   }
 
   return (
-    <div className="mx-auto max-w-xl px-4 sm:px-6 py-10 space-y-6">
-      <div className="space-y-2">
-        <div className="inline-flex items-center gap-2 rounded-xl bg-[#CFEBDD] px-3.5 py-2 text-sm font-semibold text-[#0F3D2E]">
-          <ShieldCheck className="size-4 text-[#1F8A5B]" aria-hidden="true" />
+    <PageContainer maxWidth="narrow">
+      <div className="space-y-2 min-w-0">
+        <div className="inline-flex items-center gap-2 rounded-xl bg-[#D5EDE0] px-3.5 py-2 text-[0.9rem] font-bold text-[#0B2E22]">
+          <ShieldCheck className="size-4 text-[#17724B] shrink-0" aria-hidden="true" />
           <span>AAL2</span>
         </div>
-        <h1 className="text-3xl font-bold text-[#0F3D2E]">
+        <h1 className="text-[1.6rem] sm:text-[1.8rem] font-bold text-[#0B2E22] break-words">
           {needsEnrollment ? t.mfa.setupTitle : t.mfa.challengeTitle}
         </h1>
-        <p className="text-lg text-[#2A5C4A]">
+        <p className="text-[1rem] text-[#1B4838] break-words">
           {needsEnrollment ? t.mfa.setupSubtitle : t.mfa.challengeSubtitle}
         </p>
       </div>
 
       {errorMsg && <KindError title={t.common.needHelp} description={errorMsg} />}
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <KeyRound className="size-5 text-[#1F8A5B]" aria-hidden="true" />
-            <span>
-              {needsEnrollment ? t.mfa.setupTitle : t.mfa.challengeTitle}
-            </span>
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-6">
+      <InfoCard
+        title={needsEnrollment ? t.mfa.setupTitle : t.mfa.challengeTitle}
+        icon={<KeyRound className="size-6 text-[#17724B]" aria-hidden="true" />}
+      >
+        <div className="space-y-6">
           {needsEnrollment && enrollInfo && (
             <div className="space-y-4">
-              <p className="text-base text-[#0F3D2E]">{t.mfa.step1Qr}</p>
-              <div className="flex justify-center rounded-2xl border border-[#B8DEC9] bg-white p-5">
+              <p className="text-[1rem] text-[#0B2E22] break-words">
+                {t.mfa.step1Qr}
+              </p>
+              <div className="flex justify-center rounded-2xl border-2 border-[#75B293] bg-white p-5">
                 {enrollInfo.uri ? (
                   <QRCodeSVG
                     value={enrollInfo.uri}
                     size={200}
                     level="M"
-                    fgColor="#0F3D2E"
+                    fgColor="#0B2E22"
                     bgColor="#FFFFFF"
+                    className="max-w-full h-auto"
                   />
                 ) : enrollInfo.qrCode ? (
                   <img
                     src={enrollInfo.qrCode}
                     alt={t.mfa.setupTitle}
-                    className="size-48"
+                    className="size-48 max-w-full"
                   />
                 ) : null}
               </div>
 
               {enrollInfo.secret && (
-                <div className="rounded-xl border border-[#B8DEC9] bg-[#EAF6EF] p-4 space-y-1">
-                  <p className="text-sm text-[#2A5C4A]">
+                <div className="rounded-xl border-2 border-[#75B293] bg-[#E3F2EA] p-4 space-y-1">
+                  <p className="text-[0.95rem] font-semibold text-[#1B4838]">
                     {t.mfa.manualSecretLabel}
                   </p>
-                  <p className="font-mono text-base font-bold tracking-wider text-[#0F3D2E] break-all select-all">
+                  <p className="font-mono text-[1rem] font-bold tracking-wider text-[#0B2E22] break-all select-all">
                     {enrollInfo.secret}
                   </p>
                 </div>
@@ -224,36 +223,38 @@ export function MfaGate({ children }: MfaGateProps) {
             </div>
           )}
 
-          <form onSubmit={handleVerify} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="mfa-totp-code">{t.mfa.codeLabel}</Label>
+          <form onSubmit={handleVerify} className="space-y-5" noValidate>
+            <FormField
+              id="mfa-totp-code"
+              label={t.mfa.codeLabel}
+              required
+              error={errorMsg}
+            >
               <Input
                 id="mfa-totp-code"
                 inputMode="numeric"
                 autoComplete="one-time-code"
                 maxLength={6}
                 value={code}
-                onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+                onChange={(e) => {
+                  setCode(e.target.value.replace(/\D/g, ""));
+                  setErrorMsg(null);
+                }}
                 placeholder={t.mfa.codePlaceholder}
-                className="text-center font-mono text-2xl tracking-[0.35em]"
+                className="text-center font-mono text-[1.4rem] tracking-[0.35em]"
                 required
               />
-            </div>
+            </FormField>
 
-            <Button
-              type="submit"
-              size="lg"
-              disabled={verifying}
-              className="w-full"
-            >
+            <BigButton type="submit" disabled={verifying} className="w-full sm:w-full">
               <ShieldCheck aria-hidden="true" />
               <span>
                 {verifying ? t.mfa.verifyingButton : t.mfa.verifyButton}
               </span>
-            </Button>
+            </BigButton>
           </form>
-        </CardContent>
-      </Card>
-    </div>
+        </div>
+      </InfoCard>
+    </PageContainer>
   );
 }

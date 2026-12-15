@@ -21,14 +21,18 @@ import {
   UploadCloud,
   UserPlus,
 } from "lucide-react";
-import { Button } from "@/src/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/src/components/ui/card";
+import { BigButton } from "@/src/components/ui/big-button";
+import { Card, CardContent } from "@/src/components/ui/card";
+import { InfoCard } from "@/src/components/ui/info-card";
+import { PageContainer } from "@/src/components/ui/page-container";
+import { FormField } from "@/src/components/ui/form-field";
 import { Input } from "@/src/components/ui/input";
-import { Label } from "@/src/components/ui/label";
 import { StepProgress } from "@/src/components/ui/step-progress";
 import { EmptyState } from "@/src/components/ui/empty-state";
 import { KindError } from "@/src/components/ui/kind-error";
+import { ConfirmDialog } from "@/src/components/ui/confirm-dialog";
 import { DatabaseNotConnected } from "@/src/components/ui/database-not-connected";
+import { useToast } from "@/src/components/ui/toast";
 import { useActivePatient } from "@/src/hooks/useActivePatient";
 import { useAuth } from "@/src/context/AuthContext";
 import { useTranslation } from "@/src/i18n/LanguageContext";
@@ -53,8 +57,12 @@ interface QueuedFile {
   errorText?: string;
 }
 
+const selectClasses =
+  "flex min-h-[56px] w-full min-w-0 rounded-xl border-2 border-[#5C9D7B] bg-white px-4 py-3 text-[1rem] text-[#0B2E22] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#0B2E22] focus-visible:ring-offset-2";
+
 export function UploadReportPage() {
   const { t } = useTranslation();
+  const { showToast } = useToast();
   const { profile } = useAuth();
   const {
     isConfigured,
@@ -69,9 +77,11 @@ export function UploadReportPage() {
   const [step, setStep] = useState<number>(1);
   const [category, setCategory] = useState<FileCategory>("prescription");
   const [queuedFiles, setQueuedFiles] = useState<QueuedFile[]>([]);
+  const [confirmRemoveFile, setConfirmRemoveFile] = useState<QueuedFile | null>(null);
   const [isDragging, setIsDragging] = useState(false);
 
   const [title, setTitle] = useState("");
+  const [titleError, setTitleError] = useState<string | null>(null);
   const [reportDate, setReportDate] = useState(
     () => new Date().toISOString().split("T")[0]
   );
@@ -112,32 +122,32 @@ export function UploadReportPage() {
     {
       value: "prescription",
       label: t.records.categories.prescription,
-      icon: <Pill className="size-7 text-[#1F8A5B]" aria-hidden="true" />,
+      icon: <Pill className="size-7 text-[#17724B]" aria-hidden="true" />,
     },
     {
       value: "lab_report",
       label: t.records.categories.lab_report,
-      icon: <FlaskConical className="size-7 text-[#1F8A5B]" aria-hidden="true" />,
+      icon: <FlaskConical className="size-7 text-[#17724B]" aria-hidden="true" />,
     },
     {
       value: "scan_xray",
       label: t.records.categories.scan_xray,
-      icon: <Scan className="size-7 text-[#1F8A5B]" aria-hidden="true" />,
+      icon: <Scan className="size-7 text-[#17724B]" aria-hidden="true" />,
     },
     {
       value: "discharge_summary",
       label: t.records.categories.discharge_summary,
-      icon: <Hospital className="size-7 text-[#1F8A5B]" aria-hidden="true" />,
+      icon: <Hospital className="size-7 text-[#17724B]" aria-hidden="true" />,
     },
     {
       value: "vaccination",
       label: t.records.categories.vaccination,
-      icon: <Syringe className="size-7 text-[#1F8A5B]" aria-hidden="true" />,
+      icon: <Syringe className="size-7 text-[#17724B]" aria-hidden="true" />,
     },
     {
       value: "other",
       label: t.records.categories.other,
-      icon: <FileText className="size-7 text-[#1F8A5B]" aria-hidden="true" />,
+      icon: <FileText className="size-7 text-[#17724B]" aria-hidden="true" />,
     },
   ];
 
@@ -186,8 +196,10 @@ export function UploadReportPage() {
     }
   };
 
-  const removeQueuedFile = (id: string) => {
-    setQueuedFiles((prev) => prev.filter((item) => item.id !== id));
+  const handleRemoveConfirmed = () => {
+    if (!confirmRemoveFile) return;
+    setQueuedFiles((prev) => prev.filter((item) => item.id !== confirmRemoveFile.id));
+    setConfirmRemoveFile(null);
   };
 
   const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
@@ -199,6 +211,7 @@ export function UploadReportPage() {
   const handleSaveReport = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage(null);
+    setTitleError(null);
 
     if (queuedFiles.length === 0) {
       setErrorMessage(t.records.upload.errors.noFilesSelected);
@@ -216,6 +229,7 @@ export function UploadReportPage() {
     });
 
     if (!parsedMeta.success) {
+      setTitleError(t.records.upload.errors.titleRequired);
       setErrorMessage(t.records.upload.errors.titleRequired);
       return;
     }
@@ -337,6 +351,7 @@ export function UploadReportPage() {
 
       if (!anyFailed) {
         setUploadSuccess(true);
+        showToast(t.records.upload.successTitle, "success");
       } else {
         setErrorMessage(
           t.records.upload.errors.uploadFailed.replace("{name}", "")
@@ -352,6 +367,7 @@ export function UploadReportPage() {
     setStep(1);
     setQueuedFiles([]);
     setTitle("");
+    setTitleError(null);
     setDoctorName("");
     setTagsRaw("");
     setNotes("");
@@ -361,138 +377,138 @@ export function UploadReportPage() {
 
   if (!isConfigured) {
     return (
-      <div className="mx-auto max-w-3xl px-4 sm:px-6 py-10 space-y-6">
+      <PageContainer maxWidth="narrow">
         <div className="space-y-2">
-          <h1 className="text-3xl font-bold text-[#0F3D2E]">
+          <h1 className="text-[1.6rem] sm:text-[1.8rem] font-bold text-[#0B2E22] break-words">
             {t.records.upload.title}
           </h1>
-          <p className="text-lg text-[#2A5C4A]">{t.records.upload.subtitle}</p>
+          <p className="text-[1rem] text-[#1B4838] break-words">
+            {t.records.upload.subtitle}
+          </p>
         </div>
         <DatabaseNotConnected />
-      </div>
+      </PageContainer>
     );
   }
 
   if (authLoading || loadingPatients) {
     return (
-      <div className="mx-auto max-w-3xl px-4 sm:px-6 py-10">
+      <PageContainer maxWidth="narrow">
         <Card>
-          <CardContent className="p-8 text-center text-lg font-medium text-[#2A5C4A]">
+          <CardContent className="p-8 text-center text-[1rem] text-[#1B4838]">
             {t.common.loading}
           </CardContent>
         </Card>
-      </div>
+      </PageContainer>
     );
   }
 
   if (!user) {
     return (
-      <div className="mx-auto max-w-3xl px-4 sm:px-6 py-10">
+      <PageContainer maxWidth="narrow">
         <EmptyState
-          icon={<FilePlus2 className="size-8 text-[#1F8A5B]" aria-hidden="true" />}
+          icon={<FilePlus2 className="size-8 text-[#17724B]" aria-hidden="true" />}
           title={t.common.signInToContinueTitle}
           description={t.common.signInToContinueBody}
           action={
-            <Button asChild size="lg">
+            <BigButton asChild>
               <Link to="/login">
                 <LogIn aria-hidden="true" />
                 <span>{t.nav.signIn}</span>
               </Link>
-            </Button>
+            </BigButton>
           }
           secondaryAction={
-            <Button asChild size="lg" variant="secondary">
+            <BigButton asChild variant="outline">
               <Link to="/register">
                 <UserPlus aria-hidden="true" />
                 <span>{t.nav.register}</span>
               </Link>
-            </Button>
+            </BigButton>
           }
         />
-      </div>
+      </PageContainer>
     );
   }
 
   if (!activePatient) {
     return (
-      <div className="mx-auto max-w-3xl px-4 sm:px-6 py-10">
+      <PageContainer maxWidth="narrow">
         <EmptyState
-          icon={<CreditCard className="size-8 text-[#1F8A5B]" aria-hidden="true" />}
+          icon={<CreditCard className="size-8 text-[#17724B]" aria-hidden="true" />}
           title={t.healthCard.noCardTitle}
           description={t.healthCard.noCardBody}
           action={
-            <Button asChild size="lg">
+            <BigButton asChild>
               <Link to="/register">
                 <UserPlus aria-hidden="true" />
                 <span>{t.healthCard.createCardAction}</span>
               </Link>
-            </Button>
+            </BigButton>
           }
         />
-      </div>
+      </PageContainer>
     );
   }
 
   if (uploadSuccess) {
     return (
-      <div className="mx-auto max-w-3xl px-4 sm:px-6 py-10">
+      <PageContainer maxWidth="narrow">
         <EmptyState
           icon={
-            <CheckCircle2 className="size-9 text-[#1F8A5B]" aria-hidden="true" />
+            <CheckCircle2 className="size-9 text-[#17724B]" aria-hidden="true" />
           }
           title={t.records.upload.successTitle}
           description={t.records.upload.successBody}
           action={
-            <Button asChild size="lg">
+            <BigButton asChild>
               <Link to="/app/records">
                 <FolderOpen aria-hidden="true" />
                 <span>{t.records.upload.viewMyRecords}</span>
               </Link>
-            </Button>
+            </BigButton>
           }
           secondaryAction={
-            <Button
+            <BigButton
               type="button"
-              size="lg"
-              variant="secondary"
+              variant="outline"
               onClick={resetForAnother}
             >
               <FilePlus2 aria-hidden="true" />
               <span>{t.records.upload.addAnotherReport}</span>
-            </Button>
+            </BigButton>
           }
         />
-      </div>
+      </PageContainer>
     );
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-4 sm:px-6 py-10 space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-2">
-          <h1 className="text-3xl font-bold text-[#0F3D2E]">
+    <PageContainer maxWidth="narrow">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 min-w-0">
+        <div className="space-y-2 min-w-0 flex-1">
+          <h1 className="text-[1.6rem] sm:text-[1.8rem] font-bold text-[#0B2E22] break-words">
             {t.records.upload.title}
           </h1>
-          <p className="text-lg text-[#2A5C4A]">{t.records.upload.subtitle}</p>
+          <p className="text-[1rem] text-[#1B4838] break-words">
+            {t.records.upload.subtitle}
+          </p>
         </div>
-        <Button asChild variant="outline">
+        <BigButton asChild variant="outline">
           <Link to="/app/records">
             <ArrowLeft aria-hidden="true" />
             <span>{t.records.upload.viewMyRecords}</span>
           </Link>
-        </Button>
+        </BigButton>
       </div>
 
       {patients.length > 1 && (
-        <div className="flex flex-wrap items-center gap-3">
-          <Label htmlFor="upload-patient-select" className="mb-0">
-            {t.healthCard.selectCardLabel}:
-          </Label>
+        <FormField id="upload-patient-select" label={t.healthCard.selectCardLabel}>
           <select
             id="upload-patient-select"
             value={activePatient.id}
             onChange={(e) => setSelectedPatientId(e.target.value)}
-            className="min-h-[48px] rounded-xl border border-[#B8DEC9] bg-white px-4 py-2 text-base font-semibold text-[#0F3D2E]"
+            className={selectClasses}
           >
             {patients.map((p) => (
               <option key={p.id} value={p.id}>
@@ -500,11 +516,11 @@ export function UploadReportPage() {
               </option>
             ))}
           </select>
-        </div>
+        </FormField>
       )}
 
       <Card>
-        <CardContent className="p-6 sm:p-8">
+        <CardContent className="p-5 sm:p-6">
           <StepProgress currentStep={step} totalSteps={3} />
         </CardContent>
       </Card>
@@ -515,15 +531,12 @@ export function UploadReportPage() {
 
       {/* Step 1: Large icon tiles */}
       {step === 1 && (
-        <Card>
-          <CardHeader>
-            <CardTitle>{t.records.upload.step1Title}</CardTitle>
-            <p className="text-base text-[#2A5C4A]">
-              {t.records.upload.step1Help}
-            </p>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
+        <InfoCard
+          title={t.records.upload.step1Title}
+          description={t.records.upload.step1Help}
+        >
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 gap-3.5">
               {categoryTiles.map((tile) => {
                 const selected = category === tile.value;
                 return (
@@ -533,14 +546,14 @@ export function UploadReportPage() {
                     onClick={() => setCategory(tile.value)}
                     aria-pressed={selected}
                     className={cn(
-                      "flex min-h-[108px] flex-col items-center justify-center gap-2.5 rounded-2xl border p-4 text-center transition-colors cursor-pointer",
+                      "flex min-h-[112px] min-w-0 flex-col items-center justify-center gap-2.5 rounded-2xl border-2 p-4 text-center transition-colors cursor-pointer",
                       selected
-                        ? "border-[#1F8A5B] bg-[#CFEBDD] text-[#0F3D2E]"
-                        : "border-[#B8DEC9] bg-white text-[#0F3D2E] hover:bg-[#EAF6EF]"
+                        ? "border-[#17724B] bg-[#D5EDE0] text-[#0B2E22]"
+                        : "border-[#75B293] bg-white text-[#0B2E22] hover:bg-[#E3F2EA]"
                     )}
                   >
                     {tile.icon}
-                    <span className="text-base font-bold leading-snug">
+                    <span className="text-[1rem] font-bold leading-snug break-words max-w-full">
                       {tile.label}
                     </span>
                   </button>
@@ -548,26 +561,28 @@ export function UploadReportPage() {
               })}
             </div>
 
-            <div className="flex justify-end">
-              <Button type="button" size="lg" onClick={() => setStep(2)}>
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-t-2 border-[#D5EDE0] pt-4">
+              <p className="text-[0.95rem] font-bold text-[#1B4838]">
+                {t.common.stepOf
+                  .replace("{current}", "1")
+                  .replace("{total}", "3")}
+              </p>
+              <BigButton type="button" onClick={() => setStep(2)}>
                 <span>{t.common.next}</span>
                 <ArrowRight aria-hidden="true" />
-              </Button>
+              </BigButton>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </InfoCard>
       )}
 
       {/* Step 2: Take photo or choose files + drag and drop */}
       {step === 2 && (
-        <Card>
-          <CardHeader>
-            <CardTitle>{t.records.upload.step2Title}</CardTitle>
-            <p className="text-base text-[#2A5C4A]">
-              {t.records.upload.step2Help}
-            </p>
-          </CardHeader>
-          <CardContent className="space-y-6">
+        <InfoCard
+          title={t.records.upload.step2Title}
+          description={t.records.upload.step2Help}
+        >
+          <div className="space-y-6">
             <input
               ref={cameraInputRef}
               type="file"
@@ -592,23 +607,22 @@ export function UploadReportPage() {
             />
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <Button
+              <BigButton
                 type="button"
-                size="lg"
+                variant="outline"
                 onClick={() => cameraInputRef.current?.click()}
               >
                 <Camera aria-hidden="true" />
                 <span>{t.records.upload.takePhotoButton}</span>
-              </Button>
-              <Button
+              </BigButton>
+              <BigButton
                 type="button"
-                size="lg"
-                variant="secondary"
+                variant="outline"
                 onClick={() => fileInputRef.current?.click()}
               >
                 <UploadCloud aria-hidden="true" />
                 <span>{t.records.upload.chooseFilesButton}</span>
-              </Button>
+              </BigButton>
             </div>
 
             {/* Desktop drag-and-drop zone */}
@@ -622,68 +636,71 @@ export function UploadReportPage() {
               className={cn(
                 "rounded-2xl border-2 border-dashed p-6 sm:p-8 text-center transition-colors",
                 isDragging
-                  ? "border-[#1F8A5B] bg-[#CFEBDD]"
-                  : "border-[#B8DEC9] bg-[#EAF6EF]"
+                  ? "border-[#17724B] bg-[#D5EDE0]"
+                  : "border-[#75B293] bg-[#E3F2EA]"
               )}
             >
               <UploadCloud
-                className="mx-auto mb-3 size-9 text-[#1F8A5B]"
+                className="mx-auto mb-3 size-9 text-[#17724B]"
                 aria-hidden="true"
               />
-              <p className="text-base font-semibold text-[#0F3D2E]">
+              <p className="text-[1rem] font-bold text-[#0B2E22] break-words">
                 {t.records.upload.dropHereText}
               </p>
-              <p className="mt-1.5 text-sm text-[#2A5C4A]">
+              <p className="mt-1.5 text-[0.95rem] text-[#1B4838] break-words">
                 {t.records.upload.supportedFormatsHint}
               </p>
             </div>
 
             {queuedFiles.length > 0 && (
               <div className="space-y-3">
-                <p className="text-base font-bold text-[#0F3D2E]">
+                <p className="text-[1rem] font-bold text-[#0B2E22]">
                   {t.records.upload.selectedFilesTitle} ({queuedFiles.length})
                 </p>
                 <ul className="space-y-2.5">
                   {queuedFiles.map((item) => (
                     <li
                       key={item.id}
-                      className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-[#B8DEC9] bg-white px-4 py-3"
+                      className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border-2 border-[#75B293] bg-white px-4 py-3 min-w-0"
                     >
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-base font-semibold text-[#0F3D2E]">
+                        <p className="break-all text-[1rem] font-bold text-[#0B2E22]">
                           {item.safeName}
                         </p>
-                        <p className="text-sm text-[#2A5C4A] tabular-nums">
+                        <p className="text-[0.9rem] text-[#1B4838] tabular-nums">
                           {(item.sizeBytes / (1024 * 1024)).toFixed(2)} MB
                         </p>
                       </div>
-                      <Button
+                      <BigButton
                         type="button"
                         variant="outline"
-                        size="sm"
-                        onClick={() => removeQueuedFile(item.id)}
+                        onClick={() => setConfirmRemoveFile(item)}
                       >
                         <Trash2 aria-hidden="true" />
                         <span>{t.common.remove}</span>
-                      </Button>
+                      </BigButton>
                     </li>
                   ))}
                 </ul>
               </div>
             )}
 
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-              <Button
+            <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-between gap-3 border-t-2 border-[#D5EDE0] pt-4">
+              <BigButton
                 type="button"
                 variant="outline"
                 onClick={() => setStep(1)}
               >
                 <ArrowLeft aria-hidden="true" />
                 <span>{t.common.back}</span>
-              </Button>
-              <Button
+              </BigButton>
+              <p className="text-[0.95rem] font-bold text-[#1B4838] text-center">
+                {t.common.stepOf
+                  .replace("{current}", "2")
+                  .replace("{total}", "3")}
+              </p>
+              <BigButton
                 type="button"
-                size="lg"
                 onClick={() => {
                   if (queuedFiles.length === 0) {
                     setErrorMessage(t.records.upload.errors.noFilesSelected);
@@ -695,193 +712,197 @@ export function UploadReportPage() {
               >
                 <span>{t.common.next}</span>
                 <ArrowRight aria-hidden="true" />
-              </Button>
+              </BigButton>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </InfoCard>
       )}
 
-      {/* Step 3: Title & Date + More details + Upload progress */}
+      {/* Step 3: 1-column Title & Date + More details + Upload progress */}
       {step === 3 && (
-        <Card>
-          <CardHeader>
-            <CardTitle>{t.records.upload.step3Title}</CardTitle>
-            <p className="text-base text-[#2A5C4A]">
-              {t.records.upload.step3Help}
-            </p>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSaveReport} className="space-y-6" noValidate>
-              <div className="space-y-2">
-                <Label htmlFor="upload-title">
-                  {t.records.upload.reportTitleLabel}
-                </Label>
-                <Input
-                  id="upload-title"
-                  type="text"
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  placeholder={t.records.upload.reportTitlePlaceholder}
-                  required
-                />
-              </div>
+        <InfoCard
+          title={t.records.upload.step3Title}
+          description={t.records.upload.step3Help}
+        >
+          <form onSubmit={handleSaveReport} className="space-y-5" noValidate>
+            <FormField
+              id="upload-title"
+              label={t.records.upload.reportTitleLabel}
+              required
+              error={titleError}
+            >
+              <Input
+                id="upload-title"
+                type="text"
+                value={title}
+                onChange={(e) => {
+                  setTitle(e.target.value);
+                  setTitleError(null);
+                }}
+                placeholder={t.records.upload.reportTitlePlaceholder}
+                required
+              />
+            </FormField>
 
-              <div className="space-y-2">
-                <Label htmlFor="upload-date">
-                  {t.records.upload.reportDateLabel}
-                </Label>
-                <Input
-                  id="upload-date"
-                  type="date"
-                  value={reportDate}
-                  onChange={(e) => setReportDate(e.target.value)}
-                />
-              </div>
+            <FormField id="upload-date" label={t.records.upload.reportDateLabel}>
+              <Input
+                id="upload-date"
+                type="date"
+                value={reportDate}
+                onChange={(e) => setReportDate(e.target.value)}
+              />
+            </FormField>
 
-              <div>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  onClick={() => setShowMoreDetails((prev) => !prev)}
-                  aria-expanded={showMoreDetails}
-                  className="px-2"
-                >
-                  {showMoreDetails ? (
-                    <ChevronUp aria-hidden="true" />
-                  ) : (
-                    <ChevronDown aria-hidden="true" />
-                  )}
-                  <span>{t.records.upload.moreDetailsToggle}</span>
-                </Button>
-
-                {showMoreDetails && (
-                  <div className="mt-4 space-y-4 rounded-xl border border-[#B8DEC9] bg-[#EAF6EF] p-5">
-                    <div className="space-y-2">
-                      <Label htmlFor="upload-hospital">
-                        {t.records.upload.hospitalLabel}
-                      </Label>
-                      <select
-                        id="upload-hospital"
-                        value={hospitalId}
-                        onChange={(e) => setHospitalId(e.target.value)}
-                        className="flex min-h-[52px] w-full rounded-xl border border-[#B8DEC9] bg-white px-4 py-3 text-base text-[#0F3D2E]"
-                      >
-                        <option value="">{t.records.upload.hospitalNone}</option>
-                        {hospitals.map((h) => (
-                          <option key={h.id} value={h.id}>
-                            {h.name} — {h.city}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label htmlFor="upload-doctor">
-                        {t.records.upload.doctorLabel}
-                      </Label>
-                      <Input
-                        id="upload-doctor"
-                        type="text"
-                        value={doctorName}
-                        onChange={(e) => setDoctorName(e.target.value)}
-                        placeholder={t.records.upload.doctorPlaceholder}
-                      />
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label htmlFor="upload-tags">
-                        {t.records.upload.tagsLabel}
-                      </Label>
-                      <Input
-                        id="upload-tags"
-                        type="text"
-                        value={tagsRaw}
-                        onChange={(e) => setTagsRaw(e.target.value)}
-                        placeholder={t.records.upload.tagsPlaceholder}
-                      />
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label htmlFor="upload-notes">
-                        {t.records.upload.notesLabel}
-                      </Label>
-                      <textarea
-                        id="upload-notes"
-                        rows={3}
-                        value={notes}
-                        onChange={(e) => setNotes(e.target.value)}
-                        placeholder={t.records.upload.notesPlaceholder}
-                        className="w-full rounded-xl border border-[#B8DEC9] bg-white px-4 py-3 text-base text-[#0F3D2E] placeholder:text-[#2A5C4A]/70 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1F8A5B]"
-                      />
-                    </div>
-                  </div>
+            <div className="space-y-4">
+              <BigButton
+                type="button"
+                variant="outline"
+                onClick={() => setShowMoreDetails((prev) => !prev)}
+                aria-expanded={showMoreDetails}
+              >
+                {showMoreDetails ? (
+                  <ChevronUp aria-hidden="true" />
+                ) : (
+                  <ChevronDown aria-hidden="true" />
                 )}
-              </div>
+                <span>{t.records.upload.moreDetailsToggle}</span>
+              </BigButton>
 
-              {/* Per-file progress bars */}
-              <div className="space-y-3">
-                {queuedFiles.map((item) => (
-                  <div
-                    key={item.id}
-                    className="rounded-xl border border-[#B8DEC9] bg-white p-4 space-y-2"
+              {showMoreDetails && (
+                <div className="space-y-5 rounded-xl border-2 border-[#75B293] bg-[#E3F2EA] p-5">
+                  <FormField
+                    id="upload-hospital"
+                    label={t.records.upload.hospitalLabel}
                   >
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="truncate text-base font-semibold text-[#0F3D2E]">
-                        {item.safeName}
-                      </span>
-                      <span className="shrink-0 text-sm font-semibold text-[#2A5C4A] tabular-nums">
-                        {item.status === "done"
-                          ? t.records.upload.progressDone
-                          : item.status === "uploading"
-                            ? t.records.upload.progressUploading
-                            : item.status === "error"
-                              ? t.records.upload.progressError
-                              : t.records.upload.progressWaiting}
-                      </span>
-                    </div>
-                    <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#CFEBDD]">
-                      <div
-                        className={cn(
-                          "h-full rounded-full transition-all duration-200",
-                          item.status === "error"
-                            ? "bg-[#C23B22]"
-                            : "bg-[#1F8A5B]"
-                        )}
-                        style={{ width: `${item.progress}%` }}
-                      />
-                    </div>
-                    {item.errorText && (
-                      <p className="text-sm font-medium text-[#C23B22]">
-                        {item.errorText}
-                      </p>
-                    )}
-                  </div>
-                ))}
-              </div>
+                    <select
+                      id="upload-hospital"
+                      value={hospitalId}
+                      onChange={(e) => setHospitalId(e.target.value)}
+                      className={selectClasses}
+                    >
+                      <option value="">{t.records.upload.hospitalNone}</option>
+                      {hospitals.map((h) => (
+                        <option key={h.id} value={h.id}>
+                          {h.name} — {h.city}
+                        </option>
+                      ))}
+                    </select>
+                  </FormField>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => setStep(2)}
-                  disabled={uploading}
+                  <FormField
+                    id="upload-doctor"
+                    label={t.records.upload.doctorLabel}
+                  >
+                    <Input
+                      id="upload-doctor"
+                      type="text"
+                      value={doctorName}
+                      onChange={(e) => setDoctorName(e.target.value)}
+                      placeholder={t.records.upload.doctorPlaceholder}
+                    />
+                  </FormField>
+
+                  <FormField id="upload-tags" label={t.records.upload.tagsLabel}>
+                    <Input
+                      id="upload-tags"
+                      type="text"
+                      value={tagsRaw}
+                      onChange={(e) => setTagsRaw(e.target.value)}
+                      placeholder={t.records.upload.tagsPlaceholder}
+                    />
+                  </FormField>
+
+                  <FormField id="upload-notes" label={t.records.upload.notesLabel}>
+                    <textarea
+                      id="upload-notes"
+                      rows={3}
+                      value={notes}
+                      onChange={(e) => setNotes(e.target.value)}
+                      placeholder={t.records.upload.notesPlaceholder}
+                      className="w-full min-w-0 rounded-xl border-2 border-[#5C9D7B] bg-white px-4 py-3 text-[1rem] text-[#0B2E22] placeholder:text-[#1B4838]/75 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#0B2E22] focus-visible:ring-offset-2"
+                    />
+                  </FormField>
+                </div>
+              )}
+            </div>
+
+            {/* Per-file progress bars */}
+            <div className="space-y-3">
+              {queuedFiles.map((item) => (
+                <div
+                  key={item.id}
+                  className="rounded-xl border-2 border-[#75B293] bg-white p-4 space-y-2 min-w-0"
                 >
-                  <ArrowLeft aria-hidden="true" />
-                  <span>{t.common.back}</span>
-                </Button>
-                <Button type="submit" size="lg" disabled={uploading}>
-                  <FilePlus2 aria-hidden="true" />
-                  <span>
-                    {uploading
-                      ? t.records.upload.uploadingLabel
-                      : t.records.upload.uploadButton}
-                  </span>
-                </Button>
-              </div>
-            </form>
-          </CardContent>
-        </Card>
+                  <div className="flex flex-wrap items-center justify-between gap-2 min-w-0">
+                    <span className="min-w-0 flex-1 break-all text-[1rem] font-bold text-[#0B2E22]">
+                      {item.safeName}
+                    </span>
+                    <span className="shrink-0 text-[0.9rem] font-bold text-[#1B4838] tabular-nums">
+                      {item.status === "done"
+                        ? t.records.upload.progressDone
+                        : item.status === "uploading"
+                          ? t.records.upload.progressUploading
+                          : item.status === "error"
+                            ? t.records.upload.progressError
+                            : t.records.upload.progressWaiting}
+                    </span>
+                  </div>
+                  <div className="h-3 w-full overflow-hidden rounded-full bg-[#D5EDE0]">
+                    <div
+                      className={cn(
+                        "h-full rounded-full transition-all duration-200",
+                        item.status === "error"
+                          ? "bg-[#B5301B]"
+                          : "bg-[#17724B]"
+                      )}
+                      style={{ width: `${item.progress}%` }}
+                    />
+                  </div>
+                  {item.errorText && (
+                    <p className="text-[0.95rem] font-semibold text-[#B5301B] break-words">
+                      {item.errorText}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-between gap-3 border-t-2 border-[#D5EDE0] pt-4">
+              <BigButton
+                type="button"
+                variant="outline"
+                onClick={() => setStep(2)}
+                disabled={uploading}
+              >
+                <ArrowLeft aria-hidden="true" />
+                <span>{t.common.back}</span>
+              </BigButton>
+              <p className="text-[0.95rem] font-bold text-[#1B4838] text-center">
+                {t.common.stepOf
+                  .replace("{current}", "3")
+                  .replace("{total}", "3")}
+              </p>
+              <BigButton type="submit" disabled={uploading}>
+                <FilePlus2 aria-hidden="true" />
+                <span>
+                  {uploading
+                    ? t.records.upload.uploadingLabel
+                    : t.records.upload.uploadButton}
+                </span>
+              </BigButton>
+            </div>
+          </form>
+        </InfoCard>
       )}
-    </div>
+
+      <ConfirmDialog
+        open={Boolean(confirmRemoveFile)}
+        description={t.confirmDialog.removeRowBody}
+        confirmLabel={t.common.remove}
+        cancelLabel={t.common.cancel}
+        onConfirm={handleRemoveConfirmed}
+        onCancel={() => setConfirmRemoveFile(null)}
+      />
+    </PageContainer>
   );
 }

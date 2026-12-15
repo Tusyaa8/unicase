@@ -1,15 +1,16 @@
 import { useCallback, useEffect, useState } from "react";
 import {
-  CheckCircle2,
   HeartHandshake,
   Search,
   ShieldOff,
   UserCheck,
 } from "lucide-react";
-import { Button } from "@/src/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/src/components/ui/card";
+import { BigButton } from "@/src/components/ui/big-button";
+import { InfoCard } from "@/src/components/ui/info-card";
+import { FormField } from "@/src/components/ui/form-field";
+import { ConfirmDialog } from "@/src/components/ui/confirm-dialog";
+import { useToast } from "@/src/components/ui/toast";
 import { Input } from "@/src/components/ui/input";
-import { Label } from "@/src/components/ui/label";
 import { KindError } from "@/src/components/ui/kind-error";
 import { useAuth } from "@/src/context/AuthContext";
 import { useTranslation } from "@/src/i18n/LanguageContext";
@@ -29,12 +30,13 @@ export function EmergencyHelperSettings({
   patient,
 }: EmergencyHelperSettingsProps) {
   const { t, language } = useTranslation();
+  const { showToast } = useToast();
   const { user } = useAuth();
 
   const [helperRow, setHelperRow] = useState<EmergencyHelperRow | null>(null);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [feedback, setFeedback] = useState<string | null>(null);
+  const [confirmDisableOpen, setConfirmDisableOpen] = useState(false);
 
   // Setup state
   const [emailInput, setEmailInput] = useState("");
@@ -82,7 +84,6 @@ export function EmergencyHelperSettings({
     e.preventDefault();
     if (!supabase || !emailInput.trim()) return;
     setErrorMsg(null);
-    setFeedback(null);
     setCandidate(null);
     setSearching(true);
     try {
@@ -109,7 +110,6 @@ export function EmergencyHelperSettings({
     e.preventDefault();
     if (!supabase || !user?.email || !candidate || !optedIn) return;
     setErrorMsg(null);
-    setFeedback(null);
     setSaving(true);
     try {
       const { error: pwError } = await supabase.auth.signInWithPassword({
@@ -158,13 +158,15 @@ export function EmergencyHelperSettings({
         },
       });
 
+      const candidateName = candidate.full_name;
       setCandidate(null);
       setEmailInput("");
       setRelation("");
       setOptedIn(false);
       setPassword("");
-      setFeedback(
-        t.emergencyHelper.enabledSuccess.replace("{name}", candidate.full_name)
+      showToast(
+        t.emergencyHelper.enabledSuccess.replace("{name}", candidateName),
+        "success"
       );
       emitNotificationsUpdated();
       await loadHelper();
@@ -176,7 +178,6 @@ export function EmergencyHelperSettings({
   const handleDisable = async () => {
     if (!supabase || !user || !helperRow) return;
     setErrorMsg(null);
-    setFeedback(null);
     setSaving(true);
     try {
       const { error } = await supabase
@@ -199,7 +200,8 @@ export function EmergencyHelperSettings({
         },
       });
 
-      setFeedback(t.emergencyHelper.disabledSuccess);
+      setConfirmDisableOpen(false);
+      showToast(t.emergencyHelper.disabledSuccess, "info");
       emitNotificationsUpdated();
       await loadHelper();
     } finally {
@@ -214,51 +216,37 @@ export function EmergencyHelperSettings({
   const isActive = Boolean(helperRow?.is_enabled);
 
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex items-start gap-3">
-          <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#CFEBDD] text-[#0F3D2E]">
-            <HeartHandshake className="size-6 text-[#1F8A5B]" aria-hidden="true" />
-          </div>
-          <div className="space-y-1">
-            <CardTitle>{t.emergencyHelper.sectionTitle}</CardTitle>
-            <p className="text-base text-[#2A5C4A]">
-              {t.emergencyHelper.sectionSubtitle}
-            </p>
-          </div>
-        </div>
-      </CardHeader>
+    <>
+      <InfoCard
+        title={t.emergencyHelper.sectionTitle}
+        description={t.emergencyHelper.sectionSubtitle}
+        icon={
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#D5EDE0] text-[#17724B]">
+            <HeartHandshake className="size-5" aria-hidden="true" />
+          </span>
+        }
+      >
+        <div className="space-y-5 min-w-0">
+          {errorMsg && <KindError title={t.common.needHelp} description={errorMsg} />}
 
-      <CardContent className="space-y-5">
-        {errorMsg && <KindError title={t.common.needHelp} description={errorMsg} />}
-
-        {feedback && (
-          <div
-            role="status"
-            className="flex items-center gap-3 rounded-xl border border-[#1F8A5B] bg-[#CFEBDD] px-4 py-3 text-base font-semibold text-[#0F3D2E]"
-          >
-            <CheckCircle2 className="size-5 shrink-0 text-[#1F8A5B]" aria-hidden="true" />
-            <span>{feedback}</span>
-          </div>
-        )}
-
-        {loading ? (
-          <p className="text-base text-[#2A5C4A]">{t.common.loading}</p>
-        ) : isActive && helperRow ? (
-          <div className="rounded-xl border-2 border-[#1F8A5B] bg-[#EAF6EF] p-5 space-y-4">
-            <div className="flex flex-wrap items-start justify-between gap-4">
-              <div className="space-y-1">
-                <p className="text-sm font-bold text-[#1F8A5B]">
+          {loading ? (
+            <p className="text-[1rem] text-[#1B4838]">{t.common.loading}</p>
+          ) : isActive && helperRow ? (
+            <div className="rounded-xl border-2 border-[#17724B] bg-[#F1F8F4] p-4 sm:p-5 space-y-4 min-w-0">
+              <div className="space-y-1 min-w-0">
+                <p className="text-[0.9rem] font-bold text-[#17724B]">
                   {t.emergencyHelper.statusOn.replace("{name}", helperRow.helper_name)}
                 </p>
-                <p className="text-xl font-bold text-[#0F3D2E]">
+                <p className="text-[1.15rem] font-bold text-[#0B2E22] break-words">
                   {helperRow.helper_name} ({helperRow.relation})
                 </p>
                 {helperRow.helper_email && (
-                  <p className="text-sm text-[#2A5C4A]">{helperRow.helper_email}</p>
+                  <p className="text-[0.95rem] text-[#1B4838] break-all">
+                    {helperRow.helper_email}
+                  </p>
                 )}
                 {helperRow.opted_in_at && (
-                  <p className="text-sm text-[#2A5C4A]">
+                  <p className="text-[0.9rem] text-[#1B4838]">
                     {t.emergencyHelper.lastUpdatedLabel.replace(
                       "{date}",
                       formatDate(helperRow.opted_in_at)
@@ -267,12 +255,11 @@ export function EmergencyHelperSettings({
                 )}
               </div>
 
-              <Button
+              <BigButton
                 type="button"
                 variant="coral"
-                size="lg"
                 disabled={saving}
-                onClick={() => void handleDisable()}
+                onClick={() => setConfirmDisableOpen(true)}
               >
                 <ShieldOff aria-hidden="true" />
                 <span>
@@ -280,42 +267,43 @@ export function EmergencyHelperSettings({
                     ? t.emergencyHelper.disabling
                     : t.emergencyHelper.disableButton}
                 </span>
-              </Button>
-            </div>
+              </BigButton>
 
-            <p className="text-sm text-[#2A5C4A]">{t.emergencyHelper.offDefaultNote}</p>
-          </div>
-        ) : (
-          <div className="space-y-5">
-            <div className="rounded-xl border border-[#B8DEC9] bg-[#EAF6EF] p-4 space-y-1">
-              <p className="text-base font-bold text-[#0F3D2E]">
-                {t.emergencyHelper.statusOff}
-              </p>
-              <p className="text-sm text-[#2A5C4A]">
+              <p className="text-[0.9rem] text-[#1B4838]">
                 {t.emergencyHelper.offDefaultNote}
               </p>
             </div>
+          ) : (
+            <div className="space-y-5 min-w-0">
+              <div className="rounded-xl border-2 border-[#76B292] bg-[#F1F8F4] p-4 space-y-1">
+                <p className="text-[1rem] font-bold text-[#0B2E22]">
+                  {t.emergencyHelper.statusOff}
+                </p>
+                <p className="text-[0.95rem] text-[#1B4838]">
+                  {t.emergencyHelper.offDefaultNote}
+                </p>
+              </div>
 
-            <form onSubmit={handleFindCandidate} className="space-y-3">
-              <Label htmlFor={`helper-email-${patient.id}`}>
-                {t.emergencyHelper.emailLabel}
-              </Label>
-              <div className="flex flex-col sm:flex-row gap-3">
-                <Input
+              <form onSubmit={handleFindCandidate} className="space-y-4">
+                <FormField
                   id={`helper-email-${patient.id}`}
-                  type="email"
-                  value={emailInput}
-                  onChange={(e) => {
-                    setEmailInput(e.target.value);
-                    setCandidate(null);
-                  }}
-                  placeholder={t.emergencyHelper.emailPlaceholder}
-                  className="flex-1"
-                />
-                <Button
+                  label={t.emergencyHelper.emailLabel}
+                >
+                  <Input
+                    id={`helper-email-${patient.id}`}
+                    type="email"
+                    value={emailInput}
+                    onChange={(e) => {
+                      setEmailInput(e.target.value);
+                      setCandidate(null);
+                    }}
+                    placeholder={t.emergencyHelper.emailPlaceholder}
+                  />
+                </FormField>
+
+                <BigButton
                   type="submit"
-                  size="lg"
-                  variant="secondary"
+                  variant="outline"
                   disabled={searching || !emailInput.trim()}
                 >
                   <Search aria-hidden="true" />
@@ -324,77 +312,87 @@ export function EmergencyHelperSettings({
                       ? t.emergencyHelper.findingPerson
                       : t.emergencyHelper.findPersonButton}
                   </span>
-                </Button>
-              </div>
-            </form>
-
-            {candidate && (
-              <form
-                onSubmit={handleEnable}
-                className="rounded-xl border-2 border-[#1F8A5B] bg-[#EAF6EF] p-5 space-y-4"
-              >
-                <div className="flex items-center gap-2.5 text-[#0F3D2E]">
-                  <UserCheck className="size-5 text-[#1F8A5B]" aria-hidden="true" />
-                  <span className="text-base font-bold">
-                    {t.emergencyHelper.foundCandidateLabel}: {candidate.full_name}
-                  </span>
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor={`helper-rel-${patient.id}`}>
-                    {t.emergencyHelper.relationLabel}
-                  </Label>
-                  <Input
-                    id={`helper-rel-${patient.id}`}
-                    value={relation}
-                    onChange={(e) => setRelation(e.target.value)}
-                    placeholder={t.emergencyHelper.relationPlaceholder}
-                  />
-                </div>
-
-                <label className="flex items-start gap-3 rounded-xl border border-[#B8DEC9] bg-white p-4 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={optedIn}
-                    onChange={(e) => setOptedIn(e.target.checked)}
-                    className="mt-1 size-5 accent-[#1F8A5B]"
-                  />
-                  <span className="text-base font-medium text-[#0F3D2E]">
-                    {t.emergencyHelper.optInCheckbox}
-                  </span>
-                </label>
-
-                <div className="space-y-2">
-                  <Label htmlFor={`helper-pass-${patient.id}`}>
-                    {t.share.passwordLabel}
-                  </Label>
-                  <Input
-                    id={`helper-pass-${patient.id}`}
-                    type="password"
-                    autoComplete="current-password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder={t.share.passwordPlaceholder}
-                  />
-                </div>
-
-                <Button
-                  type="submit"
-                  size="lg"
-                  disabled={saving || !optedIn || !password}
-                >
-                  <HeartHandshake aria-hidden="true" />
-                  <span>
-                    {saving
-                      ? t.emergencyHelper.enabling
-                      : t.emergencyHelper.enableButton}
-                  </span>
-                </Button>
+                </BigButton>
               </form>
-            )}
-          </div>
-        )}
-      </CardContent>
-    </Card>
+
+              {candidate && (
+                <form
+                  onSubmit={handleEnable}
+                  className="rounded-xl border-2 border-[#17724B] bg-[#F1F8F4] p-4 sm:p-5 space-y-4 min-w-0"
+                >
+                  <div className="flex items-center gap-2.5 text-[#0B2E22]">
+                    <UserCheck className="size-5 shrink-0 text-[#17724B]" aria-hidden="true" />
+                    <span className="text-[1rem] font-bold break-words">
+                      {t.emergencyHelper.foundCandidateLabel}: {candidate.full_name}
+                    </span>
+                  </div>
+
+                  <FormField
+                    id={`helper-rel-${patient.id}`}
+                    label={t.emergencyHelper.relationLabel}
+                  >
+                    <Input
+                      id={`helper-rel-${patient.id}`}
+                      value={relation}
+                      onChange={(e) => setRelation(e.target.value)}
+                      placeholder={t.emergencyHelper.relationPlaceholder}
+                    />
+                  </FormField>
+
+                  <label className="flex min-h-[56px] items-start gap-3 rounded-xl border-2 border-[#76B292] bg-white p-4 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={optedIn}
+                      onChange={(e) => setOptedIn(e.target.checked)}
+                      className="mt-1 size-5 shrink-0 accent-[#17724B]"
+                    />
+                    <span className="text-[1rem] font-semibold text-[#0B2E22]">
+                      {t.emergencyHelper.optInCheckbox}
+                    </span>
+                  </label>
+
+                  <FormField
+                    id={`helper-pass-${patient.id}`}
+                    label={t.share.passwordLabel}
+                    required
+                  >
+                    <Input
+                      id={`helper-pass-${patient.id}`}
+                      type="password"
+                      autoComplete="current-password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder={t.share.passwordPlaceholder}
+                    />
+                  </FormField>
+
+                  <BigButton
+                    type="submit"
+                    disabled={saving || !optedIn || !password}
+                  >
+                    <HeartHandshake aria-hidden="true" />
+                    <span>
+                      {saving
+                        ? t.emergencyHelper.enabling
+                        : t.emergencyHelper.enableButton}
+                    </span>
+                  </BigButton>
+                </form>
+              )}
+            </div>
+          )}
+        </div>
+      </InfoCard>
+
+      <ConfirmDialog
+        open={confirmDisableOpen}
+        description={t.confirmDialog.disableHelperBody}
+        confirmLabel={t.emergencyHelper.disableButton}
+        cancelLabel={t.confirmDialog.cancelButton}
+        busy={saving}
+        onCancel={() => setConfirmDisableOpen(false)}
+        onConfirm={() => void handleDisable()}
+      />
+    </>
   );
 }

@@ -9,13 +9,17 @@ import {
   Trash2,
   UserPlus,
 } from "lucide-react";
-import { Button } from "@/src/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/src/components/ui/card";
+import { BigButton } from "@/src/components/ui/big-button";
+import { Card, CardContent } from "@/src/components/ui/card";
+import { InfoCard } from "@/src/components/ui/info-card";
+import { PageContainer } from "@/src/components/ui/page-container";
+import { FormField } from "@/src/components/ui/form-field";
 import { Input } from "@/src/components/ui/input";
-import { Label } from "@/src/components/ui/label";
 import { EmptyState } from "@/src/components/ui/empty-state";
 import { KindError } from "@/src/components/ui/kind-error";
+import { ConfirmDialog } from "@/src/components/ui/confirm-dialog";
 import { DatabaseNotConnected } from "@/src/components/ui/database-not-connected";
+import { useToast } from "@/src/components/ui/toast";
 import { VitalsRechartsChart } from "@/src/components/vitals/VitalsRechartsChart";
 import { useActivePatient } from "@/src/hooks/useActivePatient";
 import { useTranslation } from "@/src/i18n/LanguageContext";
@@ -23,8 +27,12 @@ import { supabase } from "@/src/lib/supabase";
 import { vitalsSchema } from "@/src/lib/file-validation";
 import type { VitalRow } from "@/src/types/database";
 
+const selectClasses =
+  "flex min-h-[56px] w-full min-w-0 rounded-xl border-2 border-[#5C9D7B] bg-white px-4 py-3 text-[1rem] text-[#0B2E22] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#0B2E22] focus-visible:ring-offset-2";
+
 export function VitalsPage() {
   const { t } = useTranslation();
+  const { showToast } = useToast();
   const {
     isConfigured,
     user,
@@ -46,6 +54,8 @@ export function VitalsPage() {
   const [heightCm, setHeightCm] = useState("");
   const [weightKg, setWeightKg] = useState("");
   const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [confirmDeleteRow, setConfirmDeleteRow] = useState<VitalRow | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const fetchVitals = useCallback(async () => {
@@ -167,119 +177,128 @@ export function VitalsPage() {
       setTemperature("");
       setHeightCm("");
       setWeightKg("");
+      showToast(t.vitals.saveButton, "success");
       await fetchVitals();
     } finally {
       setSaving(false);
     }
   };
 
-  const handleDelete = async (id: string) => {
-    if (!supabase) return;
-    await supabase.from("vitals").delete().eq("id", id);
-    await fetchVitals();
+  const handleDeleteConfirmed = async () => {
+    if (!supabase || !confirmDeleteRow) return;
+    setDeleting(true);
+    try {
+      await supabase.from("vitals").delete().eq("id", confirmDeleteRow.id);
+      setConfirmDeleteRow(null);
+      showToast(t.common.remove, "info");
+      await fetchVitals();
+    } finally {
+      setDeleting(false);
+    }
   };
 
   if (!isConfigured) {
     return (
-      <div className="mx-auto max-w-4xl px-4 sm:px-6 py-10 space-y-6">
+      <PageContainer>
         <div className="space-y-2">
-          <h1 className="text-3xl font-bold text-[#0F3D2E]">
+          <h1 className="text-[1.6rem] sm:text-[1.8rem] font-bold text-[#0B2E22] break-words">
             {t.vitals.pageTitle}
           </h1>
-          <p className="text-lg text-[#2A5C4A]">{t.vitals.pageSubtitle}</p>
+          <p className="text-[1rem] text-[#1B4838] break-words">
+            {t.vitals.pageSubtitle}
+          </p>
         </div>
         <DatabaseNotConnected />
-      </div>
+      </PageContainer>
     );
   }
 
   if (authLoading || loadingPatients) {
     return (
-      <div className="mx-auto max-w-4xl px-4 sm:px-6 py-10">
+      <PageContainer>
         <Card>
-          <CardContent className="p-8 text-center text-lg text-[#2A5C4A]">
+          <CardContent className="p-8 text-center text-[1rem] text-[#1B4838]">
             {t.common.loading}
           </CardContent>
         </Card>
-      </div>
+      </PageContainer>
     );
   }
 
   if (!user) {
     return (
-      <div className="mx-auto max-w-3xl px-4 sm:px-6 py-10">
+      <PageContainer maxWidth="narrow">
         <EmptyState
-          icon={<Activity className="size-8 text-[#1F8A5B]" aria-hidden="true" />}
+          icon={<Activity className="size-8 text-[#17724B]" aria-hidden="true" />}
           title={t.common.signInToContinueTitle}
           description={t.common.signInToContinueBody}
           action={
-            <Button asChild size="lg">
+            <BigButton asChild>
               <Link to="/login">
                 <LogIn aria-hidden="true" />
                 <span>{t.nav.signIn}</span>
               </Link>
-            </Button>
+            </BigButton>
           }
           secondaryAction={
-            <Button asChild size="lg" variant="secondary">
+            <BigButton asChild variant="outline">
               <Link to="/register">
                 <UserPlus aria-hidden="true" />
                 <span>{t.nav.register}</span>
               </Link>
-            </Button>
+            </BigButton>
           }
         />
-      </div>
+      </PageContainer>
     );
   }
 
   if (!activePatient) {
     return (
-      <div className="mx-auto max-w-3xl px-4 sm:px-6 py-10">
+      <PageContainer maxWidth="narrow">
         <EmptyState
-          icon={<CreditCard className="size-8 text-[#1F8A5B]" aria-hidden="true" />}
+          icon={<CreditCard className="size-8 text-[#17724B]" aria-hidden="true" />}
           title={t.healthCard.noCardTitle}
           description={t.healthCard.noCardBody}
           action={
-            <Button asChild size="lg">
+            <BigButton asChild>
               <Link to="/register">
                 <UserPlus aria-hidden="true" />
                 <span>{t.healthCard.createCardAction}</span>
               </Link>
-            </Button>
+            </BigButton>
           }
         />
-      </div>
+      </PageContainer>
     );
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-4 sm:px-6 py-10 space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-2">
-          <h1 className="text-3xl font-bold text-[#0F3D2E]">
+    <PageContainer className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 min-w-0">
+        <div className="space-y-2 min-w-0 flex-1">
+          <h1 className="text-[1.6rem] sm:text-[1.8rem] font-bold text-[#0B2E22] break-words">
             {t.vitals.pageTitle}
           </h1>
-          <p className="text-lg text-[#2A5C4A]">{t.vitals.pageSubtitle}</p>
+          <p className="text-[1rem] text-[#1B4838] break-words">
+            {t.vitals.pageSubtitle}
+          </p>
         </div>
-        <Button asChild variant="outline">
+        <BigButton asChild variant="outline">
           <Link to="/app/records">
             <ArrowLeft aria-hidden="true" />
             <span>{t.vitals.backToRecords}</span>
           </Link>
-        </Button>
+        </BigButton>
       </div>
 
       {patients.length > 1 && (
-        <div className="flex flex-wrap items-center gap-3">
-          <Label htmlFor="vitals-patient-select" className="mb-0">
-            {t.healthCard.selectCardLabel}:
-          </Label>
+        <FormField id="vitals-patient-select" label={t.healthCard.selectCardLabel}>
           <select
             id="vitals-patient-select"
             value={activePatient.id}
             onChange={(e) => setSelectedPatientId(e.target.value)}
-            className="min-h-[48px] rounded-xl border border-[#B8DEC9] bg-white px-4 py-2 text-base font-semibold text-[#0F3D2E]"
+            className={selectClasses}
           >
             {patients.map((p) => (
               <option key={p.id} value={p.id}>
@@ -287,158 +306,139 @@ export function VitalsPage() {
               </option>
             ))}
           </select>
-        </div>
+        </FormField>
       )}
 
       {errorMessage && (
         <KindError title={t.common.needHelp} description={errorMessage} />
       )}
 
-      {/* Simple Vitals Form */}
-      <Card>
-        <CardHeader>
-          <CardTitle>{t.vitals.formTitle}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-5" noValidate>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="vital-date">{t.vitals.dateLabel}</Label>
-                <Input
-                  id="vital-date"
-                  type="date"
-                  value={date}
-                  onChange={(e) => setDate(e.target.value)}
-                  required
-                />
-              </div>
+      {/* Simple One-Column Vitals Form */}
+      <InfoCard title={t.vitals.formTitle}>
+        <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+          <FormField id="vital-date" label={t.vitals.dateLabel} required>
+            <Input
+              id="vital-date"
+              type="date"
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
+              required
+            />
+          </FormField>
 
-              <div className="space-y-2">
-                <Label htmlFor="vital-sys">{t.vitals.bpSystolicLabel}</Label>
-                <Input
-                  id="vital-sys"
-                  type="number"
-                  min={40}
-                  max={300}
-                  value={bpSystolic}
-                  onChange={(e) => setBpSystolic(e.target.value)}
-                  placeholder="120"
-                />
-              </div>
+          <FormField id="vital-sys" label={t.vitals.bpSystolicLabel}>
+            <Input
+              id="vital-sys"
+              type="number"
+              min={40}
+              max={300}
+              value={bpSystolic}
+              onChange={(e) => setBpSystolic(e.target.value)}
+              placeholder="120"
+            />
+          </FormField>
 
-              <div className="space-y-2">
-                <Label htmlFor="vital-dia">{t.vitals.bpDiastolicLabel}</Label>
-                <Input
-                  id="vital-dia"
-                  type="number"
-                  min={20}
-                  max={200}
-                  value={bpDiastolic}
-                  onChange={(e) => setBpDiastolic(e.target.value)}
-                  placeholder="80"
-                />
-              </div>
-            </div>
+          <FormField id="vital-dia" label={t.vitals.bpDiastolicLabel}>
+            <Input
+              id="vital-dia"
+              type="number"
+              min={20}
+              max={200}
+              value={bpDiastolic}
+              onChange={(e) => setBpDiastolic(e.target.value)}
+              placeholder="80"
+            />
+          </FormField>
 
-            <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="vital-pulse">{t.vitals.pulseLabel}</Label>
-                <Input
-                  id="vital-pulse"
-                  type="number"
-                  min={20}
-                  max={250}
-                  value={pulse}
-                  onChange={(e) => setPulse(e.target.value)}
-                  placeholder="72"
-                />
-              </div>
+          <FormField id="vital-pulse" label={t.vitals.pulseLabel}>
+            <Input
+              id="vital-pulse"
+              type="number"
+              min={20}
+              max={250}
+              value={pulse}
+              onChange={(e) => setPulse(e.target.value)}
+              placeholder="72"
+            />
+          </FormField>
 
-              <div className="space-y-2">
-                <Label htmlFor="vital-temp">{t.vitals.temperatureLabel}</Label>
-                <Input
-                  id="vital-temp"
-                  type="number"
-                  step="0.1"
-                  min={30}
-                  max={45}
-                  value={temperature}
-                  onChange={(e) => setTemperature(e.target.value)}
-                  placeholder="36.8"
-                />
-              </div>
+          <FormField id="vital-temp" label={t.vitals.temperatureLabel}>
+            <Input
+              id="vital-temp"
+              type="number"
+              step="0.1"
+              min={30}
+              max={45}
+              value={temperature}
+              onChange={(e) => setTemperature(e.target.value)}
+              placeholder="36.8"
+            />
+          </FormField>
 
-              <div className="space-y-2">
-                <Label htmlFor="vital-height">{t.vitals.heightLabel}</Label>
-                <Input
-                  id="vital-height"
-                  type="number"
-                  step="0.1"
-                  min={30}
-                  max={250}
-                  value={heightCm}
-                  onChange={(e) => setHeightCm(e.target.value)}
-                  placeholder="165"
-                />
-              </div>
+          <FormField id="vital-height" label={t.vitals.heightLabel}>
+            <Input
+              id="vital-height"
+              type="number"
+              step="0.1"
+              min={30}
+              max={250}
+              value={heightCm}
+              onChange={(e) => setHeightCm(e.target.value)}
+              placeholder="165"
+            />
+          </FormField>
 
-              <div className="space-y-2">
-                <Label htmlFor="vital-weight">{t.vitals.weightLabel}</Label>
-                <Input
-                  id="vital-weight"
-                  type="number"
-                  step="0.1"
-                  min={1}
-                  max={300}
-                  value={weightKg}
-                  onChange={(e) => setWeightKg(e.target.value)}
-                  placeholder="64"
-                />
-              </div>
-            </div>
+          <FormField id="vital-weight" label={t.vitals.weightLabel}>
+            <Input
+              id="vital-weight"
+              type="number"
+              step="0.1"
+              min={1}
+              max={300}
+              value={weightKg}
+              onChange={(e) => setWeightKg(e.target.value)}
+              placeholder="64"
+            />
+          </FormField>
 
-            <Button type="submit" size="lg" disabled={saving}>
-              <Plus aria-hidden="true" />
-              <span>
-                {saving ? t.vitals.savingButton : t.vitals.saveButton}
-              </span>
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
+          <BigButton type="submit" disabled={saving}>
+            <Plus aria-hidden="true" />
+            <span>
+              {saving ? t.vitals.savingButton : t.vitals.saveButton}
+            </span>
+          </BigButton>
+        </form>
+      </InfoCard>
 
       {/* Small Trend Chart */}
-      <Card>
-        <CardHeader>
-          <CardTitle>{t.vitals.chartTitle}</CardTitle>
-          <p className="text-base text-[#2A5C4A]">{t.vitals.chartSubtitle}</p>
-        </CardHeader>
-        <CardContent>
-          <VitalsRechartsChart
-            rows={rows}
-            emptyLabel={t.vitals.chartEmpty}
-            bpLabel={t.vitals.bpLabel}
-            pulseLabel={t.vitals.pulseLabel}
-          />
-        </CardContent>
-      </Card>
+      <InfoCard
+        title={t.vitals.chartTitle}
+        description={t.vitals.chartSubtitle}
+      >
+        <VitalsRechartsChart
+          rows={rows}
+          emptyLabel={t.vitals.chartEmpty}
+          bpLabel={t.vitals.bpLabel}
+          pulseLabel={t.vitals.pulseLabel}
+        />
+      </InfoCard>
 
       {/* Saved Readings */}
       {loadingRows ? (
         <Card>
-          <CardContent className="p-8 text-center text-lg text-[#2A5C4A]">
+          <CardContent className="p-8 text-center text-[1rem] text-[#1B4838]">
             {t.common.loading}
           </CardContent>
         </Card>
       ) : rows.length === 0 ? (
         <EmptyState
-          icon={<Activity className="size-8 text-[#1F8A5B]" aria-hidden="true" />}
+          icon={<Activity className="size-8 text-[#17724B]" aria-hidden="true" />}
           title={t.vitals.emptyTitle}
           description={t.vitals.emptyBody}
         />
       ) : (
         <div className="space-y-3">
-          <h2 className="text-xl font-bold text-[#0F3D2E]">
+          <h2 className="text-[1.3rem] font-bold text-[#0B2E22]">
             {t.vitals.historyTitle}
           </h2>
           {rows.map((row) => {
@@ -464,28 +464,38 @@ export function VitalsPage() {
             return (
               <Card key={row.id}>
                 <CardContent className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="space-y-1">
-                    <p className="text-base font-bold text-[#0F3D2E] tabular-nums">
+                  <div className="space-y-1 min-w-0 flex-1">
+                    <p className="text-[1.05rem] font-bold text-[#0B2E22] tabular-nums break-words">
                       {row.date}
                     </p>
-                    <p className="text-base text-[#2A5C4A] tabular-nums">
+                    <p className="text-[1rem] text-[#1B4838] tabular-nums break-words">
                       {parts.join(" · ")}
                     </p>
                   </div>
-                  <Button
+                  <BigButton
                     type="button"
                     variant="outline"
-                    onClick={() => void handleDelete(row.id)}
+                    onClick={() => setConfirmDeleteRow(row)}
                   >
                     <Trash2 aria-hidden="true" />
                     <span>{t.common.remove}</span>
-                  </Button>
+                  </BigButton>
                 </CardContent>
               </Card>
             );
           })}
         </div>
       )}
-    </div>
+
+      <ConfirmDialog
+        open={Boolean(confirmDeleteRow)}
+        description={t.confirmDialog.removeRowBody}
+        confirmLabel={t.common.remove}
+        cancelLabel={t.common.cancel}
+        busy={deleting}
+        onConfirm={() => void handleDeleteConfirmed()}
+        onCancel={() => setConfirmDeleteRow(null)}
+      />
+    </PageContainer>
   );
 }

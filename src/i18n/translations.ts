@@ -10,6 +10,34 @@ export interface TranslationDictionary {
     english: string;
     tamil: string;
   };
+  accessibility: {
+    toolbarLabel: string;
+    textSizeLabel: string;
+    decreaseText: string;
+    normalText: string;
+    increaseText: string;
+    highContrast: string;
+  };
+  dobSelect: {
+    dayLabel: string;
+    dayPlaceholder: string;
+    monthLabel: string;
+    monthPlaceholder: string;
+    yearLabel: string;
+    yearPlaceholder: string;
+    months: string[];
+  };
+  confirmDialog: {
+    title: string;
+    cancelButton: string;
+    confirmButton: string;
+    stopSharingBody: string;
+    disableHelperBody: string;
+    disableRxBody: string;
+    rejectApplicationBody: string;
+    suspendDoctorBody: string;
+    removeRowBody: string;
+  };
   nav: {
     home: string;
     forPatients: string;
@@ -31,6 +59,9 @@ export interface TranslationDictionary {
     clinic: string;
     openMenu: string;
     closeMenu: string;
+    alerts: string;
+    menuShort: string;
+    closeShort: string;
   };
   common: {
     backToHome: string;
@@ -1032,6 +1063,52 @@ export const translations: Record<Language, TranslationDictionary> = {
       english: "English",
       tamil: "தமிழ்",
     },
+    accessibility: {
+      toolbarLabel: "Reading comfort and display settings",
+      textSizeLabel: "Text size",
+      decreaseText: "Smaller text",
+      normalText: "Normal text",
+      increaseText: "Larger text",
+      highContrast: "High contrast",
+    },
+    dobSelect: {
+      dayLabel: "Day",
+      dayPlaceholder: "Day",
+      monthLabel: "Month",
+      monthPlaceholder: "Month",
+      yearLabel: "Year",
+      yearPlaceholder: "Year",
+      months: [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
+      ],
+    },
+    confirmDialog: {
+      title: "Are you sure?",
+      cancelButton: "No, keep it",
+      confirmButton: "Yes, continue",
+      stopSharingBody:
+        "This doctor or clinic will immediately lose access to your Health Card and records.",
+      disableHelperBody:
+        "Your emergency helper will no longer be able to approve requests for you.",
+      disableRxBody:
+        "Pharmacies scanning this prescription code will see that it has been disabled.",
+      rejectApplicationBody:
+        "This staff application will be rejected with the reason you entered.",
+      suspendDoctorBody:
+        "This doctor will no longer be able to open patient charts until re-verified.",
+      removeRowBody: "This medicine row will be removed from the prescription.",
+    },
     nav: {
       home: "Home",
       forPatients: "For Patients",
@@ -1053,6 +1130,9 @@ export const translations: Record<Language, TranslationDictionary> = {
       clinic: "Clinic",
       openMenu: "Open menu",
       closeMenu: "Close menu",
+      alerts: "Alerts",
+      menuShort: "Menu",
+      closeShort: "Close",
     },
     common: {
       backToHome: "Back to Home",
@@ -2159,6 +2239,52 @@ export const translations: Record<Language, TranslationDictionary> = {
       english: "English",
       tamil: "தமிழ்",
     },
+    accessibility: {
+      toolbarLabel: "எழுத்து அளவு மற்றும் காட்சி அமைப்புகள்",
+      textSizeLabel: "எழுத்து அளவு",
+      decreaseText: "சிறிய எழுத்து",
+      normalText: "சாதாரண எழுத்து",
+      increaseText: "பெரிய எழுத்து",
+      highContrast: "உயர் மாறுபாடு",
+    },
+    dobSelect: {
+      dayLabel: "நாள்",
+      dayPlaceholder: "நாள்",
+      monthLabel: "மாதம்",
+      monthPlaceholder: "மாதம்",
+      yearLabel: "ஆண்டு",
+      yearPlaceholder: "ஆண்டு",
+      months: [
+        "ஜனவரி",
+        "பிப்ரவரி",
+        "மார்ச்",
+        "ஏப்ரல்",
+        "மே",
+        "ஜூன்",
+        "ஜூலை",
+        "ஆகஸ்ட்",
+        "செப்டம்பர்",
+        "அக்டோபர்",
+        "நவம்பர்",
+        "டிசம்பர்",
+      ],
+    },
+    confirmDialog: {
+      title: "உறுதியாக உள்ளீர்களா?",
+      cancelButton: "வேண்டாம், வைத்திரு",
+      confirmButton: "ஆம், தொடரவும்",
+      stopSharingBody:
+        "இந்த மருத்துவர் அல்லது மருத்துவமனை உடனடியாக உங்கள் உடல்நல அட்டை மற்றும் பதிவுகளைப் பார்க்க முடியாது.",
+      disableHelperBody:
+        "உங்கள் அவசர உதவியாளர் இனி உங்கள் சார்பாக அனுமதி அளிக்க முடியாது.",
+      disableRxBody:
+        "இந்த மருந்துச் சீட்டுக் குறியீட்டை ஸ்கேன் செய்யும் மருந்தகங்கள் இது நிறுத்தப்பட்டதைக் காணும்.",
+      rejectApplicationBody:
+        "நீங்கள் குறிப்பிட்ட காரணத்துடன் இந்தப் பணியாளர் விண்ணப்பம் நிராகரிக்கப்படும்.",
+      suspendDoctorBody:
+        "மீண்டும் சரிபார்க்கப்படும் வரை இந்த மருத்துவர் நோயாளி பதிவுகளைத் திறக்க முடியாது.",
+      removeRowBody: "இந்த மருந்து வரி மருந்துச் சீட்டில் இருந்து நீக்கப்படும்.",
+    },
     nav: {
       home: "முகப்பு",
       forPatients: "நோயாளிகளுக்கு",
@@ -2180,6 +2306,9 @@ export const translations: Record<Language, TranslationDictionary> = {
       clinic: "மருத்துவமனை",
       openMenu: "பட்டியலைத் திற",
       closeMenu: "பட்டியலை மூடு",
+      alerts: "அறிவிப்பு",
+      menuShort: "பட்டியல்",
+      closeShort: "மூடு",
     },
     common: {
       backToHome: "முகப்புக்குச் செல்லவும்",

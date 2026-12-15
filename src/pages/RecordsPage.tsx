@@ -22,10 +22,12 @@ import {
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
-import { Button } from "@/src/components/ui/button";
+import { BigButton } from "@/src/components/ui/big-button";
 import { Card, CardContent } from "@/src/components/ui/card";
+import { InfoCard } from "@/src/components/ui/info-card";
+import { PageContainer } from "@/src/components/ui/page-container";
+import { FormField } from "@/src/components/ui/form-field";
 import { Input } from "@/src/components/ui/input";
-import { Label } from "@/src/components/ui/label";
 import { EmptyState } from "@/src/components/ui/empty-state";
 import { KindError } from "@/src/components/ui/kind-error";
 import { DatabaseNotConnected } from "@/src/components/ui/database-not-connected";
@@ -51,20 +53,23 @@ const CATEGORY_ORDER: FileCategory[] = [
   "other",
 ];
 
+const selectClasses =
+  "flex min-h-[56px] w-full min-w-0 rounded-xl border-2 border-[#5C9D7B] bg-white px-4 py-3 text-[1rem] text-[#0B2E22] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#0B2E22] focus-visible:ring-offset-2";
+
 function CategoryIcon({ category }: { category: FileCategory }) {
   switch (category) {
     case "prescription":
-      return <Pill className="size-5 text-[#1F8A5B]" aria-hidden="true" />;
+      return <Pill className="size-6 text-[#17724B]" aria-hidden="true" />;
     case "lab_report":
-      return <FlaskConical className="size-5 text-[#1F8A5B]" aria-hidden="true" />;
+      return <FlaskConical className="size-6 text-[#17724B]" aria-hidden="true" />;
     case "scan_xray":
-      return <Scan className="size-5 text-[#1F8A5B]" aria-hidden="true" />;
+      return <Scan className="size-6 text-[#17724B]" aria-hidden="true" />;
     case "discharge_summary":
-      return <Hospital className="size-5 text-[#1F8A5B]" aria-hidden="true" />;
+      return <Hospital className="size-6 text-[#17724B]" aria-hidden="true" />;
     case "vaccination":
-      return <Syringe className="size-5 text-[#1F8A5B]" aria-hidden="true" />;
+      return <Syringe className="size-6 text-[#17724B]" aria-hidden="true" />;
     default:
-      return <FileText className="size-5 text-[#1F8A5B]" aria-hidden="true" />;
+      return <FileText className="size-6 text-[#17724B]" aria-hidden="true" />;
   }
 }
 
@@ -140,7 +145,6 @@ export function RecordsPage() {
     }
   }, [isConfigured, user, activePatient, fetchRecords]);
 
-  // Countdown for 60s private signed URL
   useEffect(() => {
     if (!viewerFile || !signedUrl) return;
     if (secondsRemaining <= 0) {
@@ -252,121 +256,122 @@ export function RecordsPage() {
 
   if (!isConfigured) {
     return (
-      <div className="mx-auto max-w-5xl px-4 sm:px-6 py-10 space-y-6">
+      <PageContainer>
         <div className="space-y-2">
-          <h1 className="text-3xl font-bold text-[#0F3D2E]">
+          <h1 className="text-[1.6rem] sm:text-[1.8rem] font-bold text-[#0B2E22] break-words">
             {t.records.pageTitle}
           </h1>
-          <p className="text-lg text-[#2A5C4A]">{t.records.pageSubtitle}</p>
+          <p className="text-[1rem] text-[#1B4838] break-words">
+            {t.records.pageSubtitle}
+          </p>
         </div>
         <DatabaseNotConnected />
-      </div>
+      </PageContainer>
     );
   }
 
   if (authLoading || loadingPatients) {
     return (
-      <div className="mx-auto max-w-5xl px-4 sm:px-6 py-10">
+      <PageContainer>
         <Card>
-          <CardContent className="p-8 text-center text-lg font-medium text-[#2A5C4A]">
+          <CardContent className="p-8 text-center text-[1rem] font-medium text-[#1B4838]">
             {t.common.loading}
           </CardContent>
         </Card>
-      </div>
+      </PageContainer>
     );
   }
 
   if (!user) {
     return (
-      <div className="mx-auto max-w-3xl px-4 sm:px-6 py-10">
+      <PageContainer maxWidth="narrow">
         <EmptyState
-          icon={<FileText className="size-8 text-[#1F8A5B]" aria-hidden="true" />}
+          icon={<FileText className="size-8 text-[#17724B]" aria-hidden="true" />}
           title={t.common.signInToContinueTitle}
           description={t.common.signInToContinueBody}
           action={
-            <Button asChild size="lg">
+            <BigButton asChild>
               <Link to="/login">
                 <LogIn aria-hidden="true" />
                 <span>{t.nav.signIn}</span>
               </Link>
-            </Button>
+            </BigButton>
           }
           secondaryAction={
-            <Button asChild size="lg" variant="secondary">
+            <BigButton asChild variant="outline">
               <Link to="/register">
                 <UserPlus aria-hidden="true" />
                 <span>{t.nav.register}</span>
               </Link>
-            </Button>
+            </BigButton>
           }
         />
-      </div>
+      </PageContainer>
     );
   }
 
   if (!activePatient) {
     return (
-      <div className="mx-auto max-w-3xl px-4 sm:px-6 py-10">
+      <PageContainer maxWidth="narrow">
         <EmptyState
-          icon={<CreditCard className="size-8 text-[#1F8A5B]" aria-hidden="true" />}
+          icon={<CreditCard className="size-8 text-[#17724B]" aria-hidden="true" />}
           title={t.healthCard.noCardTitle}
           description={t.healthCard.noCardBody}
           action={
-            <Button asChild size="lg">
+            <BigButton asChild>
               <Link to="/register">
                 <UserPlus aria-hidden="true" />
                 <span>{t.healthCard.createCardAction}</span>
               </Link>
-            </Button>
+            </BigButton>
           }
         />
-      </div>
+      </PageContainer>
     );
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-4 sm:px-6 py-10 space-y-8">
-      {/* Header + 3 main actions */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
-        <div className="space-y-2">
-          <h1 className="text-3xl font-bold text-[#0F3D2E]">
+    <PageContainer className="space-y-8">
+      {/* Header + 1 primary action + 2 outlined secondary actions */}
+      <div className="space-y-4 min-w-0">
+        <div className="space-y-2 min-w-0">
+          <h1 className="text-[1.6rem] sm:text-[1.8rem] font-bold text-[#0B2E22] break-words">
             {t.records.pageTitle}
           </h1>
-          <p className="text-lg text-[#2A5C4A]">{t.records.pageSubtitle}</p>
+          <p className="text-[1rem] text-[#1B4838] break-words">
+            {t.records.pageSubtitle}
+          </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <Button asChild size="lg">
+        <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3">
+          <BigButton asChild>
             <Link to="/app/upload">
               <FilePlus2 aria-hidden="true" />
               <span>{t.records.addReportButton}</span>
             </Link>
-          </Button>
-          <Button asChild size="lg" variant="secondary">
+          </BigButton>
+          <BigButton asChild variant="outline">
             <Link to="/app/family-history">
               <Users aria-hidden="true" />
               <span>{t.records.familyHistoryButton}</span>
             </Link>
-          </Button>
-          <Button asChild size="lg" variant="outline">
+          </BigButton>
+          <BigButton asChild variant="outline">
             <Link to="/app/vitals">
               <Activity aria-hidden="true" />
               <span>{t.records.vitalsButton}</span>
             </Link>
-          </Button>
+          </BigButton>
         </div>
       </div>
 
       {patients.length > 1 && (
-        <div className="flex flex-wrap items-center gap-3">
-          <Label htmlFor="records-patient-select" className="mb-0">
-            {t.healthCard.selectCardLabel}:
-          </Label>
+        <FormField id="records-patient-select" label={t.healthCard.selectCardLabel}>
           <select
             id="records-patient-select"
             value={activePatient.id}
             onChange={(e) => setSelectedPatientId(e.target.value)}
-            className="min-h-[48px] rounded-xl border border-[#B8DEC9] bg-white px-4 py-2 text-base font-semibold text-[#0F3D2E]"
+            className={selectClasses}
           >
             {patients.map((p) => (
               <option key={p.id} value={p.id}>
@@ -374,82 +379,76 @@ export function RecordsPage() {
               </option>
             ))}
           </select>
-        </div>
+        </FormField>
       )}
 
-      {/* Search & Filters */}
+      {/* Search & Filters (one-column with visible labels) */}
       {files.length > 0 && (
-        <Card>
-          <CardContent className="p-6 space-y-4">
-            <div className="relative">
-              <Search
-                className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-[#2A5C4A]"
-                aria-hidden="true"
-              />
-              <Input
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={t.records.searchPlaceholder}
-                aria-label={t.records.searchPlaceholder}
-                className="pl-12"
-              />
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-              <div>
-                <Label htmlFor="filter-type">{t.records.filterTypeLabel}</Label>
-                <select
-                  id="filter-type"
-                  value={categoryFilter}
-                  onChange={(e) => setCategoryFilter(e.target.value)}
-                  className="flex min-h-[48px] w-full rounded-xl border border-[#B8DEC9] bg-white px-3.5 py-2 text-base text-[#0F3D2E]"
-                >
-                  <option value="all">{t.records.filterAllTypes}</option>
-                  {CATEGORY_ORDER.map((cat) => (
-                    <option key={cat} value={cat}>
-                      {t.records.categories[cat]}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <Label htmlFor="filter-date">{t.records.filterDateLabel}</Label>
+        <InfoCard>
+          <div className="space-y-5">
+            <FormField id="records-search" label={t.records.searchPlaceholder}>
+              <div className="relative">
+                <Search
+                  className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-[#1B4838]"
+                  aria-hidden="true"
+                />
                 <Input
-                  id="filter-date"
-                  type="date"
-                  value={dateFilter}
-                  onChange={(e) => setDateFilter(e.target.value)}
-                  className="min-h-[48px]"
+                  id="records-search"
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder={t.records.searchPlaceholder}
+                  className="pl-12"
                 />
               </div>
+            </FormField>
 
-              <div>
-                <Label htmlFor="filter-hospital">
-                  {t.records.filterHospitalLabel}
-                </Label>
-                <select
-                  id="filter-hospital"
-                  value={hospitalFilter}
-                  onChange={(e) => setHospitalFilter(e.target.value)}
-                  className="flex min-h-[48px] w-full rounded-xl border border-[#B8DEC9] bg-white px-3.5 py-2 text-base text-[#0F3D2E]"
-                >
-                  <option value="all">{t.records.filterAllHospitals}</option>
-                  {hospitals.map((h) => (
-                    <option key={h.id} value={h.id}>
-                      {h.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
+            <FormField id="filter-type" label={t.records.filterTypeLabel}>
+              <select
+                id="filter-type"
+                value={categoryFilter}
+                onChange={(e) => setCategoryFilter(e.target.value)}
+                className={selectClasses}
+              >
+                <option value="all">{t.records.filterAllTypes}</option>
+                {CATEGORY_ORDER.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {t.records.categories[cat]}
+                  </option>
+                ))}
+              </select>
+            </FormField>
+
+            <FormField id="filter-date" label={t.records.filterDateLabel}>
+              <Input
+                id="filter-date"
+                type="date"
+                value={dateFilter}
+                onChange={(e) => setDateFilter(e.target.value)}
+              />
+            </FormField>
+
+            <FormField id="filter-hospital" label={t.records.filterHospitalLabel}>
+              <select
+                id="filter-hospital"
+                value={hospitalFilter}
+                onChange={(e) => setHospitalFilter(e.target.value)}
+                className={selectClasses}
+              >
+                <option value="all">{t.records.filterAllHospitals}</option>
+                {hospitals.map((h) => (
+                  <option key={h.id} value={h.id}>
+                    {h.name}
+                  </option>
+                ))}
+              </select>
+            </FormField>
 
             {hasActiveFilters && (
               <div>
-                <Button
+                <BigButton
                   type="button"
-                  variant="ghost"
+                  variant="outline"
                   onClick={() => {
                     setSearchQuery("");
                     setCategoryFilter("all");
@@ -457,12 +456,13 @@ export function RecordsPage() {
                     setHospitalFilter("all");
                   }}
                 >
+                  <RotateCcw aria-hidden="true" />
                   <span>{t.records.clearFilters}</span>
-                </Button>
+                </BigButton>
               </div>
             )}
-          </CardContent>
-        </Card>
+          </div>
+        </InfoCard>
       )}
 
       {loadError && (
@@ -479,33 +479,25 @@ export function RecordsPage() {
       {/* Records content */}
       {loadingFiles ? (
         <Card>
-          <CardContent className="p-8 text-center text-lg text-[#2A5C4A]">
+          <CardContent className="p-8 text-center text-[1rem] text-[#1B4838]">
             {t.common.loading}
           </CardContent>
         </Card>
       ) : files.length === 0 ? (
         <EmptyState
-          icon={<FilePlus2 className="size-8 text-[#1F8A5B]" aria-hidden="true" />}
+          icon={<FilePlus2 className="size-8 text-[#17724B]" aria-hidden="true" />}
           title={t.records.noRecordsTitle}
           description={t.records.noRecordsBody}
-          action={
-            <Button asChild size="lg">
-              <Link to="/app/upload">
-                <FilePlus2 aria-hidden="true" />
-                <span>{t.records.addReportButton}</span>
-              </Link>
-            </Button>
-          }
         />
       ) : filteredFiles.length === 0 ? (
         <EmptyState
-          icon={<Search className="size-8 text-[#1F8A5B]" aria-hidden="true" />}
+          icon={<Search className="size-8 text-[#17724B]" aria-hidden="true" />}
           title={t.records.noFilterMatchTitle}
           description={t.records.noFilterMatchBody}
           action={
-            <Button
+            <BigButton
               type="button"
-              variant="secondary"
+              variant="outline"
               onClick={() => {
                 setSearchQuery("");
                 setCategoryFilter("all");
@@ -513,21 +505,22 @@ export function RecordsPage() {
                 setHospitalFilter("all");
               }}
             >
+              <RotateCcw aria-hidden="true" />
               <span>{t.records.clearFilters}</span>
-            </Button>
+            </BigButton>
           }
         />
       ) : (
         <div className="space-y-8">
           {Array.from(groupedFiles.entries()).map(([cat, items]) => (
-            <section key={cat} className="space-y-4">
-              <div className="flex items-center gap-3">
-                <div className="flex size-10 items-center justify-center rounded-xl bg-[#CFEBDD]">
+            <section key={cat} className="space-y-4 min-w-0">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#D5EDE0]">
                   <CategoryIcon category={cat} />
                 </div>
-                <h2 className="text-xl sm:text-2xl font-bold text-[#0F3D2E]">
+                <h2 className="text-[1.3rem] sm:text-[1.5rem] font-bold text-[#0B2E22] break-words min-w-0">
                   {t.records.categories[cat]}{" "}
-                  <span className="font-normal text-[#2A5C4A] tabular-nums">
+                  <span className="font-normal text-[#1B4838] tabular-nums">
                     ({items.length})
                   </span>
                 </h2>
@@ -536,12 +529,12 @@ export function RecordsPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {items.map((file) => (
                   <Card key={file.id}>
-                    <CardContent className="p-6 flex flex-col justify-between gap-4 h-full">
-                      <div className="space-y-2">
-                        <h3 className="text-lg font-bold text-[#0F3D2E]">
+                    <CardContent className="p-5 sm:p-6 flex flex-col justify-between gap-4 h-full">
+                      <div className="space-y-2 min-w-0">
+                        <h3 className="text-[1.1rem] font-bold text-[#0B2E22] break-words">
                           {file.title}
                         </h3>
-                        <p className="text-sm text-[#2A5C4A] leading-relaxed">
+                        <p className="text-[0.95rem] text-[#1B4838] leading-relaxed break-words">
                           {[
                             file.report_date,
                             file.hospitals?.name,
@@ -552,21 +545,21 @@ export function RecordsPage() {
                             .join(" · ")}
                         </p>
                         {file.notes && (
-                          <p className="text-base text-[#0F3D2E] pt-1">
+                          <p className="text-[1rem] text-[#0B2E22] pt-1 break-words">
                             {file.notes}
                           </p>
                         )}
                       </div>
 
                       <div>
-                        <Button
+                        <BigButton
                           type="button"
-                          variant="secondary"
+                          variant="outline"
                           onClick={() => void openFileViewer(file)}
                         >
                           <ExternalLink aria-hidden="true" />
                           <span>{t.records.viewFile}</span>
-                        </Button>
+                        </BigButton>
                       </div>
                     </CardContent>
                   </Card>
@@ -583,18 +576,18 @@ export function RecordsPage() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="viewer-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F3D2E]/65 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B2E22]/75 p-4"
         >
-          <div className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[#B8DEC9] bg-white shadow-xl">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#B8DEC9] bg-[#EAF6EF] px-5 py-4">
+          <div className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border-2 border-[#5C9D7B] bg-white shadow-xl">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#D5EDE0] bg-[#E3F2EA] px-5 py-4">
               <div className="min-w-0 flex-1">
                 <h2
                   id="viewer-modal-title"
-                  className="truncate text-xl font-bold text-[#0F3D2E]"
+                  className="break-words text-[1.15rem] font-bold text-[#0B2E22]"
                 >
                   {viewerFile.title}
                 </h2>
-                <p className="text-sm text-[#2A5C4A] tabular-nums">
+                <p className="text-[0.9rem] text-[#1B4838] tabular-nums">
                   {signedUrl
                     ? t.records.signedUrlNote.replace(
                         "{seconds}",
@@ -605,19 +598,20 @@ export function RecordsPage() {
                       : t.records.signedUrlExpired}
                 </p>
               </div>
-              <Button
+              <BigButton
                 type="button"
                 variant="outline"
+                fullWidthMobile={false}
                 onClick={closeViewer}
               >
                 <X aria-hidden="true" />
                 <span>{t.common.close}</span>
-              </Button>
+              </BigButton>
             </div>
 
             <div className="flex-1 overflow-auto p-5 bg-white">
               {viewerLoading ? (
-                <div className="py-16 text-center text-lg text-[#2A5C4A]">
+                <div className="py-16 text-center text-[1rem] text-[#1B4838]">
                   {t.records.loadingFile}
                 </div>
               ) : viewerError ? (
@@ -625,61 +619,60 @@ export function RecordsPage() {
                   title={t.common.needHelp}
                   description={viewerError}
                   action={
-                    <Button
+                    <BigButton
                       type="button"
                       onClick={() => void openFileViewer(viewerFile)}
                     >
                       <RefreshCw aria-hidden="true" />
                       <span>{t.records.refreshLink}</span>
-                    </Button>
+                    </BigButton>
                   }
                 />
               ) : !signedUrl ? (
                 <div className="py-12 text-center space-y-4">
-                  <p className="text-lg font-medium text-[#0F3D2E]">
+                  <p className="text-[1.1rem] font-bold text-[#0B2E22]">
                     {t.records.signedUrlExpired}
                   </p>
-                  <Button
+                  <BigButton
                     type="button"
-                    size="lg"
                     onClick={() => void openFileViewer(viewerFile)}
                   >
                     <RefreshCw aria-hidden="true" />
                     <span>{t.records.refreshLink}</span>
-                  </Button>
+                  </BigButton>
                 </div>
               ) : viewerFile.mime_type.startsWith("image/") ? (
                 <div className="space-y-4">
-                  <div className="flex flex-wrap items-center justify-center gap-2.5">
-                    <Button
+                  <div className="flex flex-wrap items-center justify-center gap-3">
+                    <BigButton
                       type="button"
                       variant="outline"
-                      size="sm"
+                      fullWidthMobile={false}
                       onClick={() => setZoom((z) => Math.max(0.5, z - 0.25))}
                     >
                       <ZoomOut aria-hidden="true" />
                       <span>{t.records.zoomOut}</span>
-                    </Button>
-                    <Button
+                    </BigButton>
+                    <BigButton
                       type="button"
                       variant="outline"
-                      size="sm"
+                      fullWidthMobile={false}
                       onClick={() => setZoom(1)}
                     >
                       <RotateCcw aria-hidden="true" />
                       <span>{t.records.zoomReset}</span>
-                    </Button>
-                    <Button
+                    </BigButton>
+                    <BigButton
                       type="button"
                       variant="outline"
-                      size="sm"
+                      fullWidthMobile={false}
                       onClick={() => setZoom((z) => Math.min(3, z + 0.25))}
                     >
                       <ZoomIn aria-hidden="true" />
                       <span>{t.records.zoomIn}</span>
-                    </Button>
+                    </BigButton>
                   </div>
-                  <div className="overflow-auto rounded-xl border border-[#B8DEC9] bg-[#EAF6EF] p-4 text-center">
+                  <div className="overflow-auto rounded-xl border-2 border-[#75B293] bg-[#E3F2EA] p-4 text-center">
                     <img
                       src={signedUrl}
                       alt={viewerFile.title}
@@ -688,7 +681,7 @@ export function RecordsPage() {
                         transform: `scale(${zoom})`,
                         transformOrigin: "top center",
                       }}
-                      className="mx-auto max-h-[60vh] w-auto object-contain transition-transform duration-150"
+                      className="mx-auto max-h-[60vh] max-w-full w-auto object-contain transition-transform duration-150"
                     />
                   </div>
                 </div>
@@ -697,7 +690,7 @@ export function RecordsPage() {
                   <iframe
                     src={signedUrl}
                     title={viewerFile.title}
-                    className="h-[60vh] w-full rounded-xl border border-[#B8DEC9]"
+                    className="h-[60vh] w-full rounded-xl border-2 border-[#75B293]"
                   />
                 </div>
               ) : viewerFile.mime_type.startsWith("audio/") ? (
@@ -707,10 +700,10 @@ export function RecordsPage() {
               ) : (
                 <div className="py-10 text-center space-y-4">
                   <FileText
-                    className="mx-auto size-12 text-[#1F8A5B]"
+                    className="mx-auto size-12 text-[#17724B]"
                     aria-hidden="true"
                   />
-                  <p className="text-base text-[#2A5C4A]">
+                  <p className="text-[1rem] text-[#1B4838]">
                     {viewerFile.mime_type}
                   </p>
                 </div>
@@ -718,8 +711,8 @@ export function RecordsPage() {
             </div>
 
             {signedUrl && (
-              <div className="flex flex-wrap items-center justify-end gap-3 border-t border-[#B8DEC9] bg-[#EAF6EF] px-5 py-3.5">
-                <Button asChild variant="secondary">
+              <div className="flex flex-wrap items-center justify-end gap-3 border-t-2 border-[#D5EDE0] bg-[#E3F2EA] px-5 py-4">
+                <BigButton asChild variant="outline">
                   <a
                     href={signedUrl}
                     download={viewerFile.title}
@@ -729,12 +722,12 @@ export function RecordsPage() {
                     <Download aria-hidden="true" />
                     <span>{t.records.downloadFile}</span>
                   </a>
-                </Button>
+                </BigButton>
               </div>
             )}
           </div>
         </div>
       )}
-    </div>
+    </PageContainer>
   );
 }

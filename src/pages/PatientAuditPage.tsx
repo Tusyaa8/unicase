@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowLeft,
-  CheckCircle2,
   Clock,
   CreditCard,
   Eye,
@@ -12,12 +11,16 @@ import {
   ShieldOff,
   UserPlus,
 } from "lucide-react";
-import { Button } from "@/src/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/src/components/ui/card";
-import { Label } from "@/src/components/ui/label";
+import { BigButton } from "@/src/components/ui/big-button";
+import { Card, CardContent } from "@/src/components/ui/card";
+import { InfoCard } from "@/src/components/ui/info-card";
+import { PageContainer } from "@/src/components/ui/page-container";
+import { FormField } from "@/src/components/ui/form-field";
 import { EmptyState } from "@/src/components/ui/empty-state";
 import { KindError } from "@/src/components/ui/kind-error";
+import { ConfirmDialog } from "@/src/components/ui/confirm-dialog";
 import { DatabaseNotConnected } from "@/src/components/ui/database-not-connected";
+import { useToast } from "@/src/components/ui/toast";
 import { useActivePatient } from "@/src/hooks/useActivePatient";
 import { useTranslation } from "@/src/i18n/LanguageContext";
 import { supabase } from "@/src/lib/supabase";
@@ -28,6 +31,7 @@ import type {
 
 export function PatientAuditPage() {
   const { t, language } = useTranslation();
+  const { showToast } = useToast();
   const {
     isConfigured,
     user,
@@ -42,8 +46,8 @@ export function PatientAuditPage() {
   const [activeGrants, setActiveGrants] = useState<AccessGrantRow[]>([]);
   const [loading, setLoading] = useState(false);
   const [busyGrantId, setBusyGrantId] = useState<string | null>(null);
+  const [confirmGrant, setConfirmGrant] = useState<AccessGrantRow | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [feedback, setFeedback] = useState<string | null>(null);
 
   const loadAuditAndGrants = useCallback(async () => {
     if (!supabase || !user || !activePatient) return;
@@ -87,11 +91,11 @@ export function PatientAuditPage() {
     }
   }, [isConfigured, user, activePatient, loadAuditAndGrants]);
 
-  const handleStopSharing = async (grant: AccessGrantRow) => {
-    if (!supabase || !user || !activePatient) return;
+  const handleStopSharingConfirmed = async () => {
+    if (!supabase || !user || !activePatient || !confirmGrant) return;
+    const grant = confirmGrant;
     setBusyGrantId(grant.id);
     setErrorMsg(null);
-    setFeedback(null);
     try {
       const { error } = await supabase
         .from("access_grants")
@@ -100,6 +104,7 @@ export function PatientAuditPage() {
 
       if (error) {
         setErrorMsg(t.share.errorAction);
+        showToast(t.share.errorAction, "error");
         return;
       }
 
@@ -114,7 +119,8 @@ export function PatientAuditPage() {
         },
       });
 
-      setFeedback(t.share.sharingStopped);
+      setConfirmGrant(null);
+      showToast(t.share.sharingStopped, "success");
       await loadAuditAndGrants();
     } finally {
       setBusyGrantId(null);
@@ -173,170 +179,160 @@ export function PatientAuditPage() {
 
   if (!isConfigured) {
     return (
-      <div className="mx-auto max-w-4xl px-4 sm:px-6 py-10 space-y-6">
-        <h1 className="text-3xl font-bold text-[#0F3D2E]">{t.audit.pageTitle}</h1>
+      <PageContainer>
+        <h1 className="text-[1.6rem] sm:text-[1.8rem] font-bold text-[#0B2E22] break-words">
+          {t.audit.pageTitle}
+        </h1>
         <DatabaseNotConnected />
-      </div>
+      </PageContainer>
     );
   }
 
   if (authLoading || loadingPatients) {
     return (
-      <div className="mx-auto max-w-4xl px-4 sm:px-6 py-10">
+      <PageContainer>
         <Card>
-          <CardContent className="p-8 text-center text-lg text-[#2A5C4A]">
+          <CardContent className="p-8 text-center text-[1rem] text-[#1B4838]">
             {t.common.loading}
           </CardContent>
         </Card>
-      </div>
+      </PageContainer>
     );
   }
 
   if (!user) {
     return (
-      <div className="mx-auto max-w-3xl px-4 sm:px-6 py-10">
+      <PageContainer maxWidth="narrow">
         <EmptyState
-          icon={<ShieldCheck className="size-8 text-[#1F8A5B]" aria-hidden="true" />}
+          icon={<ShieldCheck className="size-8 text-[#17724B]" aria-hidden="true" />}
           title={t.common.signInToContinueTitle}
           description={t.common.signInToContinueBody}
           action={
-            <Button asChild size="lg">
+            <BigButton asChild>
               <Link to="/login">
                 <LogIn aria-hidden="true" />
                 <span>{t.nav.signIn}</span>
               </Link>
-            </Button>
+            </BigButton>
           }
         />
-      </div>
+      </PageContainer>
     );
   }
 
   if (!activePatient) {
     return (
-      <div className="mx-auto max-w-3xl px-4 sm:px-6 py-10">
+      <PageContainer maxWidth="narrow">
         <EmptyState
-          icon={<CreditCard className="size-8 text-[#1F8A5B]" aria-hidden="true" />}
+          icon={<CreditCard className="size-8 text-[#17724B]" aria-hidden="true" />}
           title={t.healthCard.noCardTitle}
           description={t.healthCard.noCardBody}
           action={
-            <Button asChild size="lg">
+            <BigButton asChild>
               <Link to="/register">
                 <UserPlus aria-hidden="true" />
                 <span>{t.healthCard.createCardAction}</span>
               </Link>
-            </Button>
+            </BigButton>
           }
         />
-      </div>
+      </PageContainer>
     );
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-4 sm:px-6 py-10 space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Button asChild variant="outline">
+    <PageContainer className="space-y-8">
+      <div className="flex flex-wrap items-center justify-between gap-3 min-w-0">
+        <BigButton asChild variant="outline">
           <Link to="/app?tab=share">
             <ArrowLeft aria-hidden="true" />
             <span>{t.share.pageTitle}</span>
           </Link>
-        </Button>
-
-        {patients.length > 1 && (
-          <div className="flex items-center gap-3">
-            <Label htmlFor="audit-patient-select" className="mb-0">
-              {t.healthCard.selectCardLabel}:
-            </Label>
-            <select
-              id="audit-patient-select"
-              value={activePatient.id}
-              onChange={(e) => setSelectedPatientId(e.target.value)}
-              className="min-h-[48px] rounded-xl border border-[#B8DEC9] bg-white px-4 py-2 text-base font-semibold text-[#0F3D2E]"
-            >
-              {patients.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.full_name} ({p.universal_id})
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
+        </BigButton>
       </div>
 
-      <div className="space-y-2">
-        <h1 className="text-3xl font-bold text-[#0F3D2E]">
+      {patients.length > 1 && (
+        <FormField id="audit-patient-select" label={t.healthCard.selectCardLabel}>
+          <select
+            id="audit-patient-select"
+            value={activePatient.id}
+            onChange={(e) => setSelectedPatientId(e.target.value)}
+            className="flex min-h-[56px] w-full rounded-xl border-2 border-[#5C9D7B] bg-white px-4 py-3 text-[1rem] font-semibold text-[#0B2E22] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#0B2E22] focus-visible:ring-offset-2"
+          >
+            {patients.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.full_name} ({p.universal_id})
+              </option>
+            ))}
+          </select>
+        </FormField>
+      )}
+
+      <div className="space-y-2 min-w-0">
+        <h1 className="text-[1.6rem] sm:text-[1.8rem] font-bold text-[#0B2E22] break-words">
           {t.audit.pageTitle}
         </h1>
-        <p className="text-lg text-[#2A5C4A]">{t.audit.pageSubtitle}</p>
+        <p className="text-[1rem] text-[#1B4838] break-words">
+          {t.audit.pageSubtitle}
+        </p>
       </div>
 
       {errorMsg && <KindError title={t.common.needHelp} description={errorMsg} />}
 
-      {feedback && (
-        <div
-          role="status"
-          className="flex items-center gap-3 rounded-xl border border-[#1F8A5B] bg-[#CFEBDD] px-5 py-4 text-base font-semibold text-[#0F3D2E]"
-        >
-          <CheckCircle2 className="size-5 shrink-0 text-[#1F8A5B]" aria-hidden="true" />
-          <span>{feedback}</span>
-        </div>
-      )}
-
       {/* Quick Stop sharing shortcut for active grants */}
       {activeGrants.length > 0 && (
-        <Card className="border-2 border-[#1F8A5B]">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <ShieldCheck className="size-5 text-[#1F8A5B]" aria-hidden="true" />
-              <span>{t.share.activeTitle}</span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
+        <InfoCard
+          highlighted
+          title={t.share.activeTitle}
+          icon={<ShieldCheck className="size-6 text-[#17724B]" aria-hidden="true" />}
+        >
+          <div className="space-y-3">
             {activeGrants.map((grant) => (
               <div
                 key={grant.id}
-                className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-[#B8DEC9] bg-[#EAF6EF] p-4"
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border-2 border-[#75B293] bg-[#E3F2EA] p-4 min-w-0"
               >
-                <div className="space-y-1">
-                  <p className="text-base font-bold text-[#0F3D2E]">
+                <div className="space-y-1 min-w-0 flex-1">
+                  <p className="text-[1.05rem] font-bold text-[#0B2E22] break-words">
                     {grant.grantee_name || "Doctor"}
                   </p>
                   {grant.hospital_name && (
-                    <p className="text-sm text-[#2A5C4A]">{grant.hospital_name}</p>
+                    <p className="text-[0.95rem] text-[#1B4838] break-words">
+                      {grant.hospital_name}
+                    </p>
                   )}
                   {grant.granted_via_emergency_helper && (
-                    <p className="inline-flex items-center gap-1.5 rounded-lg border border-[#F0B45B] bg-[#FFF4DF] px-2.5 py-1 text-xs font-bold text-[#8A4F08]">
-                      <HeartHandshake className="size-3.5" aria-hidden="true" />
+                    <p className="inline-flex items-center gap-1.5 rounded-lg border border-[#E7B673] bg-[#FFF4DF] px-2.5 py-1 text-[0.85rem] font-bold text-[#7A4405]">
+                      <HeartHandshake className="size-4 shrink-0" aria-hidden="true" />
                       <span>{t.audit.emergencyHelperTag}</span>
                     </p>
                   )}
                 </div>
-                <Button
+                <BigButton
                   type="button"
                   variant="coral"
-                  size="lg"
                   disabled={busyGrantId === grant.id}
-                  onClick={() => void handleStopSharing(grant)}
+                  onClick={() => setConfirmGrant(grant)}
                 >
                   <ShieldOff aria-hidden="true" />
                   <span>{t.audit.stopSharingShortcut}</span>
-                </Button>
+                </BigButton>
               </div>
             ))}
-          </CardContent>
-        </Card>
+          </div>
+        </InfoCard>
       )}
 
       {/* Plain-language audit trail */}
       {loading ? (
         <Card>
-          <CardContent className="p-8 text-center text-lg text-[#2A5C4A]">
+          <CardContent className="p-8 text-center text-[1rem] text-[#1B4838]">
             {t.common.loading}
           </CardContent>
         </Card>
       ) : entries.length === 0 ? (
         <EmptyState
-          icon={<Eye className="size-8 text-[#1F8A5B]" aria-hidden="true" />}
+          icon={<Eye className="size-8 text-[#17724B]" aria-hidden="true" />}
           title={t.audit.emptyTitle}
           description={t.audit.emptyBody}
         />
@@ -350,35 +346,35 @@ export function PatientAuditPage() {
             return (
               <Card
                 key={entry.id}
-                className={isHelperDelegate ? "border-[#F0B45B]" : undefined}
+                className={isHelperDelegate ? "border-2 border-[#E7B673]" : undefined}
               >
                 <CardContent className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="flex items-start gap-3">
+                  <div className="flex items-start gap-3.5 min-w-0">
                     <div
-                      className={`mt-1 flex size-10 shrink-0 items-center justify-center rounded-xl ${
+                      className={`mt-1 flex size-11 shrink-0 items-center justify-center rounded-xl ${
                         isHelperDelegate
-                          ? "bg-[#FFF4DF] text-[#8A4F08]"
-                          : "bg-[#CFEBDD] text-[#0F3D2E]"
+                          ? "bg-[#FFF4DF] text-[#7A4405]"
+                          : "bg-[#D5EDE0] text-[#0B2E22]"
                       }`}
                     >
                       {isHelperDelegate ? (
-                        <HeartHandshake className="size-5 text-[#8A4F08]" aria-hidden="true" />
+                        <HeartHandshake className="size-5 text-[#7A4405]" aria-hidden="true" />
                       ) : (
-                        <Clock className="size-5 text-[#1F8A5B]" aria-hidden="true" />
+                        <Clock className="size-5 text-[#17724B]" aria-hidden="true" />
                       )}
                     </div>
-                    <div className="space-y-1">
+                    <div className="space-y-1.5 min-w-0 flex-1">
                       {isHelperDelegate && (
-                        <p className="inline-flex items-center gap-1.5 rounded-lg border border-[#F0B45B] bg-[#FFF4DF] px-2.5 py-1 text-xs font-bold text-[#8A4F08]">
-                          <HeartHandshake className="size-3.5" aria-hidden="true" />
+                        <p className="inline-flex items-center gap-1.5 rounded-lg border border-[#E7B673] bg-[#FFF4DF] px-2.5 py-1 text-[0.85rem] font-bold text-[#7A4405]">
+                          <HeartHandshake className="size-4 shrink-0" aria-hidden="true" />
                           <span>{t.audit.emergencyHelperTag}</span>
                         </p>
                       )}
-                      <p className="text-base font-semibold text-[#0F3D2E] leading-snug">
+                      <p className="text-[1rem] font-semibold text-[#0B2E22] leading-snug break-words">
                         {formatPlainSentence(entry)}
                       </p>
                       {entry.ip && (
-                        <p className="text-sm text-[#2A5C4A] font-mono">
+                        <p className="text-[0.9rem] text-[#1B4838] font-mono break-all">
                           {t.audit.ipLabel}: {entry.ip}
                         </p>
                       )}
@@ -390,6 +386,19 @@ export function PatientAuditPage() {
           })}
         </div>
       )}
-    </div>
+
+      <ConfirmDialog
+        open={Boolean(confirmGrant)}
+        description={t.confirmDialog.stopSharingBody.replace(
+          "{name}",
+          confirmGrant?.grantee_name || "Doctor"
+        )}
+        confirmLabel={t.audit.stopSharingShortcut}
+        cancelLabel={t.common.cancel}
+        busy={busyGrantId === confirmGrant?.id}
+        onConfirm={() => void handleStopSharingConfirmed()}
+        onCancel={() => setConfirmGrant(null)}
+      />
+    </PageContainer>
   );
 }

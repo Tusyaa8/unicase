@@ -2,21 +2,22 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
-  CheckCircle2,
   ClipboardCheck,
   FilePlus2,
   Lock,
   LogIn,
   Send,
 } from "lucide-react";
-import { Button } from "@/src/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/src/components/ui/card";
+import { PageContainer } from "@/src/components/ui/page-container";
+import { BigButton } from "@/src/components/ui/big-button";
+import { InfoCard } from "@/src/components/ui/info-card";
+import { FormField } from "@/src/components/ui/form-field";
 import { Input } from "@/src/components/ui/input";
-import { Label } from "@/src/components/ui/label";
 import { EmptyState } from "@/src/components/ui/empty-state";
 import { KindError } from "@/src/components/ui/kind-error";
 import { DatabaseNotConnected } from "@/src/components/ui/database-not-connected";
 import { AllergyWarning, WaitingStatus } from "@/src/components/ui/status-banner";
+import { useToast } from "@/src/components/ui/toast";
 import { MfaGate } from "@/src/components/security/MfaGate";
 import { NursePatientWorkspace } from "@/src/components/care/NursePatientWorkspace";
 import { useAuth } from "@/src/context/AuthContext";
@@ -37,6 +38,7 @@ function NursePatientChartGate({
 }) {
   const { t } = useTranslation();
   const { user } = useAuth();
+  const { showToast } = useToast();
   const navigate = useNavigate();
 
   const [patient, setPatient] = useState<PatientRow | null>(null);
@@ -44,7 +46,6 @@ function NursePatientChartGate({
   const [showAskForm, setShowAskForm] = useState(false);
   const [reason, setReason] = useState("");
   const [sending, setSending] = useState(false);
-  const [sentNotice, setSentNotice] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const checkAccessAndLoad = useCallback(async () => {
@@ -52,7 +53,6 @@ function NursePatientChartGate({
     setLoading(true);
     setErrorMsg(null);
     try {
-      // RLS patients_select_consented_care_team enforces has_active_grant(id, 'patient_card')
       const { data, error } = await supabase
         .from("patients")
         .select("*, hospitals:primary_hospital_id(name, city)")
@@ -113,7 +113,7 @@ function NursePatientChartGate({
         patientId,
       });
 
-      setSentNotice(true);
+      showToast(t.nurse.requestSentMessage, "success");
       setShowAskForm(false);
       setReason("");
     } finally {
@@ -123,107 +123,90 @@ function NursePatientChartGate({
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-5xl px-4 sm:px-6 py-10">
-        <Card>
-          <CardContent className="p-8 text-center text-lg text-[#2A5C4A]">
+      <PageContainer maxWidth="narrow">
+        <InfoCard>
+          <p className="py-4 text-center text-[1rem] text-[#1B4838]">
             {t.common.loading}
-          </CardContent>
-        </Card>
-      </div>
+          </p>
+        </InfoCard>
+      </PageContainer>
     );
   }
 
   if (!patient) {
     return (
-      <div className="mx-auto max-w-3xl px-4 sm:px-6 py-10 space-y-6">
-        <Button asChild variant="outline">
-          <Link to="/nurse">
-            <ArrowLeft aria-hidden="true" />
-            <span>{t.nurse.backToDesk}</span>
-          </Link>
-        </Button>
+      <PageContainer maxWidth="narrow">
+        <div>
+          <BigButton asChild variant="outline">
+            <Link to="/nurse">
+              <ArrowLeft aria-hidden="true" />
+              <span>{t.nurse.backToDesk}</span>
+            </Link>
+          </BigButton>
+        </div>
 
         {errorMsg && <KindError title={t.common.needHelp} description={errorMsg} />}
 
-        {sentNotice && (
-          <div
-            role="status"
-            className="flex items-center gap-3 rounded-xl border border-[#1F8A5B] bg-[#CFEBDD] px-5 py-4 text-base font-semibold text-[#0F3D2E]"
-          >
-            <CheckCircle2 className="size-5 shrink-0 text-[#1F8A5B]" aria-hidden="true" />
-            <span>{t.nurse.requestSentMessage}</span>
-          </div>
-        )}
+        <InfoCard
+          highlighted
+          icon={<Lock className="size-6 shrink-0 text-[#17724B]" aria-hidden="true" />}
+          title={t.clinicalChart.noPermissionTitle}
+          description={t.clinicalChart.noPermissionBody}
+          contentClassName="space-y-4"
+        >
+          <p className="text-[0.95rem] font-semibold text-[#17724B]">
+            {t.nurse.limitedScopeNote}
+          </p>
 
-        <Card className="border-2 border-[#B8DEC9]">
-          <CardHeader>
-            <div className="mb-2 flex size-14 items-center justify-center rounded-2xl bg-[#EAF6EF]">
-              <Lock className="size-7 text-[#1F8A5B]" aria-hidden="true" />
-            </div>
-            <CardTitle className="text-2xl">
-              {t.clinicalChart.noPermissionTitle}
-            </CardTitle>
-            <p className="text-lg text-[#2A5C4A]">
-              {t.clinicalChart.noPermissionBody}
-            </p>
-            <p className="text-sm font-semibold text-[#1F8A5B]">
-              {t.nurse.limitedScopeNote}
-            </p>
-          </CardHeader>
-          <CardContent>
-            {!showAskForm ? (
-              <Button
-                type="button"
-                size="lg"
-                onClick={() => setShowAskForm(true)}
+          {!showAskForm ? (
+            <BigButton type="button" onClick={() => setShowAskForm(true)}>
+              <Send aria-hidden="true" />
+              <span>{t.nurse.askPermissionButton}</span>
+            </BigButton>
+          ) : (
+            <form onSubmit={handleAskPermission} className="space-y-4">
+              <FormField
+                id="nurse-route-ask-reason"
+                label={t.doctor.requestReasonLabel}
+                optionalText={t.common.optional}
               >
-                <Send aria-hidden="true" />
-                <span>{t.nurse.askPermissionButton}</span>
-              </Button>
-            ) : (
-              <form onSubmit={handleAskPermission} className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="nurse-route-ask-reason">
-                    {t.doctor.requestReasonLabel}
-                  </Label>
-                  <Input
-                    id="nurse-route-ask-reason"
-                    value={reason}
-                    onChange={(e) => setReason(e.target.value)}
-                    placeholder={t.scan.requestReasonPlaceholder}
-                  />
-                </div>
-                <div className="flex flex-wrap gap-3">
-                  <Button type="submit" size="lg" disabled={sending}>
-                    <Send aria-hidden="true" />
-                    <span>{t.doctor.sendRequestButton}</span>
-                  </Button>
-                  <Button
-                    type="button"
-                    size="lg"
-                    variant="outline"
-                    onClick={() => setShowAskForm(false)}
-                  >
-                    <span>{t.common.cancel}</span>
-                  </Button>
-                </div>
-              </form>
-            )}
-          </CardContent>
-        </Card>
-      </div>
+                <Input
+                  id="nurse-route-ask-reason"
+                  value={reason}
+                  onChange={(e) => setReason(e.target.value)}
+                  placeholder={t.scan.requestReasonPlaceholder}
+                />
+              </FormField>
+
+              <div className="flex flex-col sm:flex-row flex-wrap gap-3">
+                <BigButton type="submit" disabled={sending}>
+                  <Send aria-hidden="true" />
+                  <span>{t.doctor.sendRequestButton}</span>
+                </BigButton>
+                <BigButton
+                  type="button"
+                  variant="outline"
+                  onClick={() => setShowAskForm(false)}
+                >
+                  <span>{t.common.cancel}</span>
+                </BigButton>
+              </div>
+            </form>
+          )}
+        </InfoCard>
+      </PageContainer>
     );
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-4 sm:px-6 py-10">
+    <PageContainer>
       <NursePatientWorkspace
         patient={patient}
         nurseName={nurseRow.full_name}
         hospitalName={nurseRow.hospitals?.name ?? null}
         onBack={() => navigate("/nurse")}
       />
-    </div>
+    </PageContainer>
   );
 }
 
@@ -267,119 +250,127 @@ export function NursePatientPage() {
 
   if (!isConfigured) {
     return (
-      <div className="mx-auto max-w-4xl px-4 sm:px-6 py-10 space-y-6">
-        <h1 className="text-3xl font-bold text-[#0F3D2E]">{t.nurse.title}</h1>
+      <PageContainer maxWidth="narrow">
+        <h1 className="text-[1.6rem] sm:text-[1.8rem] font-bold text-[#0B2E22]">
+          {t.nurse.title}
+        </h1>
         <DatabaseNotConnected />
-      </div>
+      </PageContainer>
     );
   }
 
   if (authLoading || checkingRole) {
     return (
-      <div className="mx-auto max-w-4xl px-4 sm:px-6 py-10">
-        <Card>
-          <CardContent className="p-8 text-center text-lg text-[#2A5C4A]">
+      <PageContainer maxWidth="narrow">
+        <InfoCard>
+          <p className="py-4 text-center text-[1rem] text-[#1B4838]">
             {t.common.loading}
-          </CardContent>
-        </Card>
-      </div>
+          </p>
+        </InfoCard>
+      </PageContainer>
     );
   }
 
   if (!user) {
     return (
-      <div className="mx-auto max-w-3xl px-4 sm:px-6 py-10">
+      <PageContainer maxWidth="narrow">
         <EmptyState
-          icon={<ClipboardCheck className="size-8 text-[#1F8A5B]" aria-hidden="true" />}
+          icon={<ClipboardCheck className="size-8 text-[#17724B]" aria-hidden="true" />}
           title={t.nurse.notNurseTitle}
           description={t.nurse.notNurseBody}
           action={
-            <Button asChild size="lg">
+            <BigButton asChild>
               <Link to="/login">
                 <LogIn aria-hidden="true" />
                 <span>{t.nav.signIn}</span>
               </Link>
-            </Button>
+            </BigButton>
           }
           secondaryAction={
-            <Button asChild size="lg" variant="secondary">
+            <BigButton asChild variant="outline">
               <Link to="/nurse/apply">
                 <FilePlus2 aria-hidden="true" />
                 <span>{t.nurse.applyActionLink}</span>
               </Link>
-            </Button>
+            </BigButton>
           }
         />
-      </div>
+      </PageContainer>
     );
   }
 
   if (!nurseRow) {
     return (
-      <div className="mx-auto max-w-3xl px-4 sm:px-6 py-10">
+      <PageContainer maxWidth="narrow">
         <EmptyState
-          icon={<ClipboardCheck className="size-8 text-[#1F8A5B]" aria-hidden="true" />}
+          icon={<ClipboardCheck className="size-8 text-[#17724B]" aria-hidden="true" />}
           title={t.nurse.notNurseTitle}
           description={t.nurse.notNurseBody}
           action={
-            <Button asChild size="lg">
+            <BigButton asChild>
               <Link to="/nurse/apply">
                 <FilePlus2 aria-hidden="true" />
                 <span>{t.nurse.applyActionLink}</span>
               </Link>
-            </Button>
+            </BigButton>
           }
         />
-      </div>
+      </PageContainer>
     );
   }
 
   if (nurseRow.status === "pending") {
     return (
-      <div className="mx-auto max-w-3xl px-4 sm:px-6 py-10 space-y-6">
-        <h1 className="text-3xl font-bold text-[#0F3D2E]">{t.nurse.title}</h1>
+      <PageContainer maxWidth="narrow">
+        <h1 className="text-[1.6rem] sm:text-[1.8rem] font-bold text-[#0B2E22]">
+          {t.nurse.title}
+        </h1>
         <WaitingStatus message={t.nurse.pendingBody} />
-      </div>
+      </PageContainer>
     );
   }
 
   if (nurseRow.status === "rejected") {
     return (
-      <div className="mx-auto max-w-3xl px-4 sm:px-6 py-10 space-y-6">
-        <h1 className="text-3xl font-bold text-[#0F3D2E]">{t.nurse.title}</h1>
+      <PageContainer maxWidth="narrow">
+        <h1 className="text-[1.6rem] sm:text-[1.8rem] font-bold text-[#0B2E22]">
+          {t.nurse.title}
+        </h1>
         <AllergyWarning
           message={`${t.doctor.rejectedTitle}${nurseRow.rejection_reason ? ` — ${t.doctor.rejectedReasonLabel}: ${nurseRow.rejection_reason}` : ""}`}
         />
-        <Button asChild size="lg">
+        <BigButton asChild>
           <Link to="/nurse/apply">
             <FilePlus2 aria-hidden="true" />
             <span>{t.nurse.applyActionLink}</span>
           </Link>
-        </Button>
-      </div>
+        </BigButton>
+      </PageContainer>
     );
   }
 
   if (nurseRow.status === "suspended") {
     return (
-      <div className="mx-auto max-w-3xl px-4 sm:px-6 py-10 space-y-6">
-        <h1 className="text-3xl font-bold text-[#0F3D2E]">{t.nurse.title}</h1>
+      <PageContainer maxWidth="narrow">
+        <h1 className="text-[1.6rem] sm:text-[1.8rem] font-bold text-[#0B2E22]">
+          {t.nurse.title}
+        </h1>
         <AllergyWarning
           message={`${t.doctor.suspendedTitle} — ${t.doctor.suspendedBody}`}
         />
-      </div>
+      </PageContainer>
     );
   }
 
   if (!id) {
     return (
-      <div className="mx-auto max-w-3xl px-4 sm:px-6 py-10">
+      <PageContainer maxWidth="narrow">
         <EmptyState
-          icon={<Lock className="size-8 text-[#1F8A5B]" aria-hidden="true" />}
+          icon={<Lock className="size-8 text-[#17724B]" aria-hidden="true" />}
           title={t.clinicalChart.noPermissionTitle}
           description={t.clinicalChart.noPermissionBody}
         />
-      </div>
+      </PageContainer>
     );
   }
 

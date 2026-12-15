@@ -11,6 +11,8 @@
     "lint": "tsc --noEmit"
   },
   "dependencies": {
+    "@fontsource/atkinson-hyperlegible": "^5.3.1",
+    "@fontsource/noto-sans-tamil": "^5.3.1",
     "@google/genai": "^2.4.0",
     "@radix-ui/react-slot": "^1.5.3",
     "@supabase/supabase-js": "^2.120.0",

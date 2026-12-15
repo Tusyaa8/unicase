@@ -8,14 +8,17 @@ import {
   Stethoscope,
   UserPlus,
 } from "lucide-react";
-import { Button } from "@/src/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/src/components/ui/card";
+import { BigButton } from "@/src/components/ui/big-button";
+import { Card, CardContent } from "@/src/components/ui/card";
+import { InfoCard } from "@/src/components/ui/info-card";
+import { PageContainer } from "@/src/components/ui/page-container";
+import { FormField } from "@/src/components/ui/form-field";
 import { Input } from "@/src/components/ui/input";
-import { Label } from "@/src/components/ui/label";
 import { EmptyState } from "@/src/components/ui/empty-state";
 import { KindError } from "@/src/components/ui/kind-error";
 import { DatabaseNotConnected } from "@/src/components/ui/database-not-connected";
 import { AllergyWarning, WaitingStatus } from "@/src/components/ui/status-banner";
+import { useToast } from "@/src/components/ui/toast";
 import { useAuth } from "@/src/context/AuthContext";
 import { useTranslation } from "@/src/i18n/LanguageContext";
 import {
@@ -40,12 +43,16 @@ const SPECIALTY_OPTIONS = [
   "Other",
 ];
 
+const selectClasses =
+  "flex min-h-[56px] w-full min-w-0 rounded-xl border-2 border-[#5C9D7B] bg-white px-4 py-3 text-[1rem] text-[#0B2E22] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#0B2E22] focus-visible:ring-offset-2";
+
 interface StaffApplyPageProps {
   mode: "doctor" | "nurse";
 }
 
 export function StaffApplyPage({ mode }: StaffApplyPageProps) {
   const { t } = useTranslation();
+  const { showToast } = useToast();
   const { isConfigured, user, profile, loading: authLoading } = useAuth();
 
   const [hospitals, setHospitals] = useState<HospitalRow[]>([]);
@@ -66,6 +73,7 @@ export function StaffApplyPage({ mode }: StaffApplyPageProps) {
 
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [submittedOk, setSubmittedOk] = useState(false);
 
   const loadData = useCallback(async () => {
@@ -124,54 +132,70 @@ export function StaffApplyPage({ mode }: StaffApplyPageProps) {
     }
   }, [profile?.full_name, profile?.phone, user?.email, fullName, officialEmail, phone]);
 
+  const clearFieldError = (key: string) => {
+    setFieldErrors((prev) => {
+      if (!prev[key]) return prev;
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!supabase || !user) return;
     setErrorMsg(null);
+    const nextErrors: Record<string, string> = {};
 
-    if (
-      !fullName.trim() ||
-      !regNo.trim() ||
-      (mode === "doctor" && !council.trim()) ||
-      !hospitalId ||
-      !officialEmail.trim() ||
-      !phone.trim()
-    ) {
+    if (!fullName.trim()) nextErrors.fullName = t.register.errors.nameRequired;
+    if (!regNo.trim()) nextErrors.regNo = t.register.errors.fixBeforeContinuing;
+    if (mode === "doctor" && !council.trim()) {
+      nextErrors.council = t.register.errors.fixBeforeContinuing;
+    }
+    if (!hospitalId) nextErrors.hospitalId = t.register.errors.fixBeforeContinuing;
+    if (!officialEmail.trim()) {
+      nextErrors.officialEmail = t.register.errors.invalidEmail;
+    }
+    if (!phone.trim()) nextErrors.phone = t.register.errors.fixBeforeContinuing;
+    if (!idFile) nextErrors.idFile = t.doctor.missingDocsError;
+    if (!certFile) nextErrors.certFile = t.doctor.missingDocsError;
+
+    if (idFile) {
+      const idCheck = validateCredentialFile(idFile);
+      if (!idCheck.ok) {
+        nextErrors.idFile =
+          idCheck.reason === "too_large"
+            ? t.records.upload.errors.tooLarge
+                .replace("{name}", idFile.name)
+                .replace("{size}", idCheck.sizeMb)
+            : t.records.upload.errors.unsupportedType.replace("{name}", idFile.name);
+      }
+    }
+
+    if (certFile) {
+      const certCheck = validateCredentialFile(certFile);
+      if (!certCheck.ok) {
+        nextErrors.certFile =
+          certCheck.reason === "too_large"
+            ? t.records.upload.errors.tooLarge
+                .replace("{name}", certFile.name)
+                .replace("{size}", certCheck.sizeMb)
+            : t.records.upload.errors.unsupportedType.replace("{name}", certFile.name);
+      }
+    }
+
+    if (Object.keys(nextErrors).length > 0) {
+      setFieldErrors(nextErrors);
       setErrorMsg(t.register.errors.fixBeforeContinuing);
       return;
     }
 
-    if (!idFile || !certFile) {
-      setErrorMsg(t.doctor.missingDocsError);
-      return;
-    }
+    setFieldErrors({});
+    if (!idFile || !certFile) return;
 
     const idCheck = validateCredentialFile(idFile);
-    if (!idCheck.ok) {
-      setErrorMsg(
-        idCheck.reason === "too_large"
-          ? t.records.upload.errors.tooLarge
-              .replace("{name}", idFile.name)
-              .replace("{size}", idCheck.sizeMb)
-          : t.records.upload.errors.unsupportedType.replace("{name}", idFile.name)
-      );
-      return;
-    }
-
     const certCheck = validateCredentialFile(certFile);
-    if (!certCheck.ok) {
-      setErrorMsg(
-        certCheck.reason === "too_large"
-          ? t.records.upload.errors.tooLarge
-              .replace("{name}", certFile.name)
-              .replace("{size}", certCheck.sizeMb)
-          : t.records.upload.errors.unsupportedType.replace(
-              "{name}",
-              certFile.name
-            )
-      );
-      return;
-    }
+    if (!idCheck.ok || !certCheck.ok) return;
 
     setSubmitting(true);
     try {
@@ -272,6 +296,7 @@ export function StaffApplyPage({ mode }: StaffApplyPageProps) {
       }
 
       setSubmittedOk(true);
+      showToast(t.doctor.pendingBody, "success");
       await loadData();
     } finally {
       setSubmitting(false);
@@ -285,57 +310,61 @@ export function StaffApplyPage({ mode }: StaffApplyPageProps) {
 
   if (!isConfigured) {
     return (
-      <div className="mx-auto max-w-3xl px-4 sm:px-6 py-10 space-y-6">
+      <PageContainer maxWidth="narrow">
         <div className="space-y-2">
-          <h1 className="text-3xl font-bold text-[#0F3D2E]">{title}</h1>
-          <p className="text-lg text-[#2A5C4A]">{subtitle}</p>
+          <h1 className="text-[1.6rem] sm:text-[1.8rem] font-bold text-[#0B2E22] break-words">
+            {title}
+          </h1>
+          <p className="text-[1rem] text-[#1B4838] break-words">{subtitle}</p>
         </div>
         <DatabaseNotConnected />
-      </div>
+      </PageContainer>
     );
   }
 
   if (authLoading || loading) {
     return (
-      <div className="mx-auto max-w-3xl px-4 sm:px-6 py-10">
+      <PageContainer maxWidth="narrow">
         <Card>
-          <CardContent className="p-8 text-center text-lg text-[#2A5C4A]">
+          <CardContent className="p-8 text-center text-[1rem] text-[#1B4838]">
             {t.common.loading}
           </CardContent>
         </Card>
-      </div>
+      </PageContainer>
     );
   }
 
   if (!user) {
     return (
-      <div className="mx-auto max-w-3xl px-4 sm:px-6 py-10 space-y-6">
+      <PageContainer maxWidth="narrow">
         <div className="space-y-2">
-          <h1 className="text-3xl font-bold text-[#0F3D2E]">{title}</h1>
-          <p className="text-lg text-[#2A5C4A]">{subtitle}</p>
+          <h1 className="text-[1.6rem] sm:text-[1.8rem] font-bold text-[#0B2E22] break-words">
+            {title}
+          </h1>
+          <p className="text-[1rem] text-[#1B4838] break-words">{subtitle}</p>
         </div>
         <EmptyState
-          icon={<Stethoscope className="size-8 text-[#1F8A5B]" aria-hidden="true" />}
+          icon={<Stethoscope className="size-8 text-[#17724B]" aria-hidden="true" />}
           title={t.common.signInToContinueTitle}
           description={t.common.signInToContinueBody}
           action={
-            <Button asChild size="lg">
+            <BigButton asChild>
               <Link to="/login">
                 <LogIn aria-hidden="true" />
                 <span>{t.nav.signIn}</span>
               </Link>
-            </Button>
+            </BigButton>
           }
           secondaryAction={
-            <Button asChild size="lg" variant="secondary">
+            <BigButton asChild variant="outline">
               <Link to="/register">
                 <UserPlus aria-hidden="true" />
                 <span>{t.nav.register}</span>
               </Link>
-            </Button>
+            </BigButton>
           }
         />
-      </div>
+      </PageContainer>
     );
   }
 
@@ -348,42 +377,48 @@ export function StaffApplyPage({ mode }: StaffApplyPageProps) {
 
   if (currentStatus === "pending") {
     return (
-      <div className="mx-auto max-w-3xl px-4 sm:px-6 py-10 space-y-6">
-        <h1 className="text-3xl font-bold text-[#0F3D2E]">{title}</h1>
+      <PageContainer maxWidth="narrow">
+        <h1 className="text-[1.6rem] sm:text-[1.8rem] font-bold text-[#0B2E22] break-words">
+          {title}
+        </h1>
         <WaitingStatus message={t.doctor.pendingBody} />
-      </div>
+      </PageContainer>
     );
   }
 
   if (currentStatus === "verified") {
     return (
-      <div className="mx-auto max-w-3xl px-4 sm:px-6 py-10 space-y-6">
-        <h1 className="text-3xl font-bold text-[#0F3D2E]">{title}</h1>
-        <Card className="border-2 border-[#1F8A5B]">
-          <CardContent className="p-6 flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <CheckCircle2 className="size-7 text-[#1F8A5B]" aria-hidden="true" />
-              <p className="text-lg font-bold text-[#0F3D2E]">
+      <PageContainer maxWidth="narrow">
+        <h1 className="text-[1.6rem] sm:text-[1.8rem] font-bold text-[#0B2E22] break-words">
+          {title}
+        </h1>
+        <Card className="border-2 border-[#17724B]">
+          <CardContent className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-3 min-w-0">
+              <CheckCircle2 className="size-7 text-[#17724B] shrink-0" aria-hidden="true" />
+              <p className="text-[1.1rem] font-bold text-[#0B2E22] break-words">
                 {t.mfa.verifiedSuccess}
               </p>
             </div>
-            <Button asChild size="lg">
+            <BigButton asChild>
               <Link to={mode === "doctor" ? "/doctor" : "/nurse"}>
                 <ShieldCheck aria-hidden="true" />
                 <span>{mode === "doctor" ? t.doctor.title : t.nurse.title}</span>
               </Link>
-            </Button>
+            </BigButton>
           </CardContent>
         </Card>
-      </div>
+      </PageContainer>
     );
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-4 sm:px-6 py-10 space-y-6">
+    <PageContainer maxWidth="narrow">
       <div className="space-y-2">
-        <h1 className="text-3xl font-bold text-[#0F3D2E]">{title}</h1>
-        <p className="text-lg text-[#2A5C4A]">{subtitle}</p>
+        <h1 className="text-[1.6rem] sm:text-[1.8rem] font-bold text-[#0B2E22] break-words">
+          {title}
+        </h1>
+        <p className="text-[1rem] text-[#1B4838] break-words">{subtitle}</p>
       </div>
 
       {currentStatus === "rejected" && (
@@ -396,158 +431,198 @@ export function StaffApplyPage({ mode }: StaffApplyPageProps) {
 
       {errorMsg && <KindError title={t.common.needHelp} description={errorMsg} />}
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{title}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-5">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="apply-full-name">
-                  {t.doctor.displayNameLabel}
-                </Label>
-                <Input
-                  id="apply-full-name"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  placeholder={t.doctor.displayNamePlaceholder}
-                  required
-                />
-              </div>
+      <InfoCard title={title}>
+        <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+          <FormField
+            id="apply-full-name"
+            label={t.doctor.displayNameLabel}
+            required
+            error={fieldErrors.fullName}
+          >
+            <Input
+              id="apply-full-name"
+              value={fullName}
+              onChange={(e) => {
+                setFullName(e.target.value);
+                clearFieldError("fullName");
+              }}
+              placeholder={t.doctor.displayNamePlaceholder}
+              required
+            />
+          </FormField>
 
-              <div className="space-y-2">
-                <Label htmlFor="apply-reg-no">{t.doctor.regNoLabel}</Label>
-                <Input
-                  id="apply-reg-no"
-                  value={regNo}
-                  onChange={(e) => setRegNo(e.target.value)}
-                  placeholder={t.doctor.regNoPlaceholder}
-                  required
-                />
-              </div>
-            </div>
+          <FormField
+            id="apply-reg-no"
+            label={t.doctor.regNoLabel}
+            required
+            error={fieldErrors.regNo}
+          >
+            <Input
+              id="apply-reg-no"
+              value={regNo}
+              onChange={(e) => {
+                setRegNo(e.target.value);
+                clearFieldError("regNo");
+              }}
+              placeholder={t.doctor.regNoPlaceholder}
+              required
+            />
+          </FormField>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {mode === "doctor" && (
-                <div className="space-y-2">
-                  <Label htmlFor="apply-council">{t.doctor.councilLabel}</Label>
-                  <Input
-                    id="apply-council"
-                    value={council}
-                    onChange={(e) => setCouncil(e.target.value)}
-                    placeholder={t.doctor.councilPlaceholder}
-                    required
-                  />
-                </div>
-              )}
+          {mode === "doctor" && (
+            <FormField
+              id="apply-council"
+              label={t.doctor.councilLabel}
+              required
+              error={fieldErrors.council}
+            >
+              <Input
+                id="apply-council"
+                value={council}
+                onChange={(e) => {
+                  setCouncil(e.target.value);
+                  clearFieldError("council");
+                }}
+                placeholder={t.doctor.councilPlaceholder}
+                required
+              />
+            </FormField>
+          )}
 
-              {mode === "doctor" && (
-                <div className="space-y-2">
-                  <Label htmlFor="apply-specialty">
-                    {t.doctor.specialtyLabel}
-                  </Label>
-                  <select
-                    id="apply-specialty"
-                    value={specialty}
-                    onChange={(e) => setSpecialty(e.target.value)}
-                    className="flex min-h-[52px] w-full rounded-xl border border-[#B8DEC9] bg-white px-4 py-3 text-base text-[#0F3D2E]"
-                  >
-                    {SPECIALTY_OPTIONS.map((spec) => (
-                      <option key={spec} value={spec}>
-                        {spec}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              )}
+          {mode === "doctor" && (
+            <FormField id="apply-specialty" label={t.doctor.specialtyLabel}>
+              <select
+                id="apply-specialty"
+                value={specialty}
+                onChange={(e) => setSpecialty(e.target.value)}
+                className={selectClasses}
+              >
+                {SPECIALTY_OPTIONS.map((spec) => (
+                  <option key={spec} value={spec}>
+                    {spec}
+                  </option>
+                ))}
+              </select>
+            </FormField>
+          )}
 
-              <div className="space-y-2 sm:col-span-2">
-                <Label htmlFor="apply-hospital">{t.doctor.hospitalLabel}</Label>
-                <select
-                  id="apply-hospital"
-                  value={hospitalId}
-                  onChange={(e) => setHospitalId(e.target.value)}
-                  required
-                  className="flex min-h-[52px] w-full rounded-xl border border-[#B8DEC9] bg-white px-4 py-3 text-base text-[#0F3D2E]"
-                >
-                  <option value="">{t.doctor.selectHospitalPlaceholder}</option>
-                  {hospitals.map((h) => (
-                    <option key={h.id} value={h.id}>
-                      {h.name} ({h.city})
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
+          <FormField
+            id="apply-hospital"
+            label={t.doctor.hospitalLabel}
+            required
+            error={fieldErrors.hospitalId}
+          >
+            <select
+              id="apply-hospital"
+              value={hospitalId}
+              onChange={(e) => {
+                setHospitalId(e.target.value);
+                clearFieldError("hospitalId");
+              }}
+              required
+              className={selectClasses}
+            >
+              <option value="">{t.doctor.selectHospitalPlaceholder}</option>
+              {hospitals.map((h) => (
+                <option key={h.id} value={h.id}>
+                  {h.name} ({h.city})
+                </option>
+              ))}
+            </select>
+          </FormField>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="apply-email">{t.doctor.officialEmailLabel}</Label>
-                <Input
-                  id="apply-email"
-                  type="email"
-                  value={officialEmail}
-                  onChange={(e) => setOfficialEmail(e.target.value)}
-                  placeholder={t.doctor.officialEmailPlaceholder}
-                  required
-                />
-              </div>
+          <FormField
+            id="apply-email"
+            label={t.doctor.officialEmailLabel}
+            required
+            error={fieldErrors.officialEmail}
+          >
+            <Input
+              id="apply-email"
+              type="email"
+              value={officialEmail}
+              onChange={(e) => {
+                setOfficialEmail(e.target.value);
+                clearFieldError("officialEmail");
+              }}
+              placeholder={t.doctor.officialEmailPlaceholder}
+              required
+            />
+          </FormField>
 
-              <div className="space-y-2">
-                <Label htmlFor="apply-phone">{t.doctor.phoneLabel}</Label>
-                <Input
-                  id="apply-phone"
-                  type="tel"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  placeholder={t.doctor.phonePlaceholder}
-                  required
-                />
-              </div>
-            </div>
+          <FormField
+            id="apply-phone"
+            label={t.doctor.phoneLabel}
+            required
+            error={fieldErrors.phone}
+          >
+            <Input
+              id="apply-phone"
+              type="tel"
+              value={phone}
+              onChange={(e) => {
+                setPhone(e.target.value);
+                clearFieldError("phone");
+              }}
+              placeholder={t.doctor.phonePlaceholder}
+              required
+            />
+          </FormField>
 
-            <div className="rounded-xl border border-[#B8DEC9] bg-[#EAF6EF] p-5 space-y-4">
-              <p className="text-sm font-medium text-[#2A5C4A]">
-                {t.doctor.docHelpHint}
-              </p>
+          <div className="rounded-xl border-2 border-[#75B293] bg-[#E3F2EA] p-5 space-y-5">
+            <p className="text-[0.95rem] font-semibold text-[#0B2E22] break-words">
+              {t.doctor.docHelpHint}
+            </p>
 
-              <div className="space-y-2">
-                <Label htmlFor="apply-id-doc">{t.doctor.idDocLabel}</Label>
-                <Input
-                  id="apply-id-doc"
-                  type="file"
-                  accept={ACCEPTED_CREDENTIAL_INPUT}
-                  onChange={(e) => setIdFile(e.target.files?.[0] ?? null)}
-                  required
-                  className="py-2.5"
-                />
-              </div>
+            <FormField
+              id="apply-id-doc"
+              label={t.doctor.idDocLabel}
+              required
+              error={fieldErrors.idFile}
+            >
+              <Input
+                id="apply-id-doc"
+                type="file"
+                accept={ACCEPTED_CREDENTIAL_INPUT}
+                onChange={(e) => {
+                  setIdFile(e.target.files?.[0] ?? null);
+                  clearFieldError("idFile");
+                }}
+                required
+                className="py-3"
+              />
+            </FormField>
 
-              <div className="space-y-2">
-                <Label htmlFor="apply-cert-doc">{t.doctor.certDocLabel}</Label>
-                <Input
-                  id="apply-cert-doc"
-                  type="file"
-                  accept={ACCEPTED_CREDENTIAL_INPUT}
-                  onChange={(e) => setCertFile(e.target.files?.[0] ?? null)}
-                  required
-                  className="py-2.5"
-                />
-              </div>
-            </div>
+            <FormField
+              id="apply-cert-doc"
+              label={t.doctor.certDocLabel}
+              required
+              error={fieldErrors.certFile}
+            >
+              <Input
+                id="apply-cert-doc"
+                type="file"
+                accept={ACCEPTED_CREDENTIAL_INPUT}
+                onChange={(e) => {
+                  setCertFile(e.target.files?.[0] ?? null);
+                  clearFieldError("certFile");
+                }}
+                required
+                className="py-3"
+              />
+            </FormField>
+          </div>
 
-            <Button type="submit" size="lg" disabled={submitting}>
-              <FileUp aria-hidden="true" />
-              <span>
-                {submitting
-                  ? t.doctor.submittingCredentials
-                  : t.doctor.submitCredentialsButton}
-              </span>
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
-    </div>
+          <BigButton type="submit" disabled={submitting}>
+            <FileUp aria-hidden="true" />
+            <span>
+              {submitting
+                ? t.doctor.submittingCredentials
+                : t.doctor.submitCredentialsButton}
+            </span>
+          </BigButton>
+        </form>
+      </InfoCard>
+    </PageContainer>
   );
 }

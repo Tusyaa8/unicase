@@ -19,10 +19,10 @@ export function StepProgress({
   const percentage = Math.round((safeCurrent / safeTotal) * 100);
 
   return (
-    <div className={cn("w-full space-y-2.5", className)}>
-      <div className="flex items-center justify-between text-base font-semibold text-[#0F3D2E]">
+    <div className={cn("w-full min-w-0 space-y-2.5", className)}>
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[1rem] font-bold text-[#0B2E22]">
         <span>{formatStepLabel(t.common.stepOf, safeCurrent, safeTotal)}</span>
-        <span className="tabular-nums text-[#2A5C4A]">{percentage}%</span>
+        <span className="tabular-nums text-[#1B4838]">{percentage}%</span>
       </div>
       <div
         role="progressbar"
@@ -30,10 +30,10 @@ export function StepProgress({
         aria-valuemin={1}
         aria-valuemax={safeTotal}
         aria-label={formatStepLabel(t.common.stepOf, safeCurrent, safeTotal)}
-        className="h-3 w-full overflow-hidden rounded-full bg-[#CFEBDD]"
+        className="h-3.5 w-full overflow-hidden rounded-full border border-[#76B292] bg-[#D5EDE0]"
       >
         <div
-          className="h-full rounded-full bg-[#1F8A5B] transition-all duration-200"
+          className="h-full rounded-full bg-[#17724B] transition-all duration-200"
           style={{ width: `${percentage}%` }}
         />
       </div>

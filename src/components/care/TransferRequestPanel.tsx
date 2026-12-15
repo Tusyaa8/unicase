@@ -1,10 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRightLeft, Send, X } from "lucide-react";
-import { Button } from "@/src/components/ui/button";
-import { Label } from "@/src/components/ui/label";
+import { BigButton } from "@/src/components/ui/big-button";
+import { FormField } from "@/src/components/ui/form-field";
 import { KindError } from "@/src/components/ui/kind-error";
 import { useTranslation } from "@/src/i18n/LanguageContext";
-import { emitNotificationsUpdated, triggerNotificationEmail } from "@/src/lib/notifications";
+import {
+  emitNotificationsUpdated,
+  triggerNotificationEmail,
+} from "@/src/lib/notifications";
 import { supabase } from "@/src/lib/supabase";
 import type { HospitalRow, VerifiedDoctorViewRow } from "@/src/types/database";
 
@@ -32,6 +35,11 @@ export function TransferRequestPanel({
   const [reason, setReason] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<{
+    hospital?: string;
+    doctor?: string;
+    reason?: string;
+  }>({});
 
   useEffect(() => {
     const client = supabase;
@@ -70,20 +78,28 @@ export function TransferRequestPanel({
     e.preventDefault();
     if (!supabase) return;
     setErrorMsg(null);
+    const nextErrors: typeof fieldErrors = {};
 
-    if (!fromHospitalId || !fromDoctorId || reason.trim().length < 2) {
-      setErrorMsg(t.transfers.validationError);
+    if (!fromHospitalId) nextErrors.hospital = t.transfers.validationError;
+    if (!fromDoctorId) nextErrors.doctor = t.transfers.validationError;
+    if (reason.trim().length < 2) nextErrors.reason = t.transfers.validationError;
+
+    setFieldErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) {
       return;
     }
 
     setSubmitting(true);
     try {
-      const { data: transferId, error } = await supabase.rpc("create_transfer_request", {
-        target_patient_id: patientId,
-        target_from_hospital_id: fromHospitalId,
-        target_from_doctor_id: fromDoctorId,
-        transfer_reason: reason.trim(),
-      });
+      const { data: transferId, error } = await supabase.rpc(
+        "create_transfer_request",
+        {
+          target_patient_id: patientId,
+          target_from_hospital_id: fromHospitalId,
+          target_from_doctor_id: fromDoctorId,
+          transfer_reason: reason.trim(),
+        }
+      );
 
       if (error) {
         setErrorMsg(error.message || t.share.errorAction);
@@ -105,30 +121,32 @@ export function TransferRequestPanel({
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-4 rounded-xl border border-[#B8DEC9] bg-[#EAF6EF] p-5"
+      className="space-y-5 rounded-2xl border-2 border-[#75B090] bg-[#EAF6EF] p-5 min-w-0"
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2 text-[#0F3D2E]">
-            <ArrowRightLeft className="size-5 text-[#1F8A5B]" aria-hidden="true" />
-            <h3 className="text-xl font-bold">{t.transfers.requestModalTitle}</h3>
-          </div>
-          <p className="text-sm font-mono text-[#1F8A5B]">{universalId}</p>
-          <p className="text-base text-[#2A5C4A]">{t.transfers.requestModalHint}</p>
+      <div className="space-y-1.5 min-w-0">
+        <div className="flex items-center gap-2 text-[#0B2E22]">
+          <ArrowRightLeft className="size-6 shrink-0 text-[#17724B]" aria-hidden="true" />
+          <h3 className="text-[1.25rem] font-bold break-words">
+            {t.transfers.requestModalTitle}
+          </h3>
         </div>
-        <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
-          <X aria-hidden="true" />
-          <span>{t.common.cancel}</span>
-        </Button>
+        <p className="text-[0.95rem] font-mono font-bold text-[#17724B] break-all">
+          {universalId}
+        </p>
+        <p className="text-[1rem] text-[#1B4838] break-words">
+          {t.transfers.requestModalHint}
+        </p>
       </div>
 
       {errorMsg && <KindError title={t.common.needHelp} description={errorMsg} />}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="space-y-2">
-          <Label htmlFor={`transfer-hosp-${patientId}`}>
-            {t.transfers.previousHospitalLabel}
-          </Label>
+      <div className="space-y-4">
+        <FormField
+          id={`transfer-hosp-${patientId}`}
+          label={t.transfers.previousHospitalLabel}
+          required
+          error={fieldErrors.hospital}
+        >
           <select
             id={`transfer-hosp-${patientId}`}
             value={fromHospitalId}
@@ -136,8 +154,9 @@ export function TransferRequestPanel({
             onChange={(e) => {
               setFromHospitalId(e.target.value);
               setFromDoctorId("");
+              setFieldErrors((prev) => ({ ...prev, hospital: undefined }));
             }}
-            className="flex min-h-[48px] w-full rounded-xl border border-[#B8DEC9] bg-white px-4 py-2 text-lg text-[#0F3D2E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F8A5B]"
+            className="flex min-h-[56px] w-full rounded-xl border-2 border-[#75B090] bg-white px-4 py-2 text-[1rem] text-[#0B2E22]"
           >
             <option value="">{t.transfers.previousHospitalPlaceholder}</option>
             {hospitals.map((h) => (
@@ -146,18 +165,23 @@ export function TransferRequestPanel({
               </option>
             ))}
           </select>
-        </div>
+        </FormField>
 
-        <div className="space-y-2">
-          <Label htmlFor={`transfer-doc-${patientId}`}>
-            {t.transfers.previousDoctorLabel}
-          </Label>
+        <FormField
+          id={`transfer-doc-${patientId}`}
+          label={t.transfers.previousDoctorLabel}
+          required
+          error={fieldErrors.doctor}
+        >
           <select
             id={`transfer-doc-${patientId}`}
             value={fromDoctorId}
             disabled={loadingDirectory}
-            onChange={(e) => setFromDoctorId(e.target.value)}
-            className="flex min-h-[48px] w-full rounded-xl border border-[#B8DEC9] bg-white px-4 py-2 text-lg text-[#0F3D2E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F8A5B]"
+            onChange={(e) => {
+              setFromDoctorId(e.target.value);
+              setFieldErrors((prev) => ({ ...prev, doctor: undefined }));
+            }}
+            className="flex min-h-[56px] w-full rounded-xl border-2 border-[#75B090] bg-white px-4 py-2 text-[1rem] text-[#0B2E22]"
           >
             <option value="">{t.transfers.previousDoctorPlaceholder}</option>
             {filteredDoctors.map((d) => (
@@ -167,33 +191,41 @@ export function TransferRequestPanel({
               </option>
             ))}
           </select>
-        </div>
-      </div>
+        </FormField>
 
-      <div className="space-y-2">
-        <Label htmlFor={`transfer-reason-${patientId}`}>
-          {t.transfers.reasonLabel}
-        </Label>
-        <textarea
+        <FormField
           id={`transfer-reason-${patientId}`}
-          rows={3}
-          value={reason}
-          onChange={(e) => setReason(e.target.value)}
-          placeholder={t.transfers.reasonPlaceholder}
-          className="w-full rounded-xl border border-[#B8DEC9] bg-white px-4 py-3 text-lg text-[#0F3D2E] placeholder:text-[#4D7766] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F8A5B]"
-        />
+          label={t.transfers.reasonLabel}
+          required
+          error={fieldErrors.reason}
+        >
+          <textarea
+            id={`transfer-reason-${patientId}`}
+            rows={3}
+            value={reason}
+            onChange={(e) => {
+              setReason(e.target.value);
+              setFieldErrors((prev) => ({ ...prev, reason: undefined }));
+            }}
+            placeholder={t.transfers.reasonPlaceholder}
+            className="w-full min-h-[96px] rounded-xl border-2 border-[#75B090] bg-white px-4 py-3 text-[1rem] text-[#0B2E22] placeholder:text-[#3A6856]"
+          />
+        </FormField>
       </div>
 
-      <div className="flex flex-wrap gap-3">
-        <Button type="submit" size="lg" disabled={submitting || loadingDirectory}>
+      <div className="flex flex-col sm:flex-row flex-wrap gap-3">
+        <BigButton type="submit" disabled={submitting || loadingDirectory}>
           <Send aria-hidden="true" />
           <span>
-            {submitting ? t.transfers.sendingTransfer : t.transfers.sendTransferButton}
+            {submitting
+              ? t.transfers.sendingTransfer
+              : t.transfers.sendTransferButton}
           </span>
-        </Button>
-        <Button type="button" size="lg" variant="outline" onClick={onCancel}>
-          {t.common.cancel}
-        </Button>
+        </BigButton>
+        <BigButton type="button" variant="outline" onClick={onCancel}>
+          <X aria-hidden="true" />
+          <span>{t.common.cancel}</span>
+        </BigButton>
       </div>
     </form>
   );

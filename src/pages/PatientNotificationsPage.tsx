@@ -4,21 +4,23 @@ import {
   ArrowRightLeft,
   Bell,
   Check,
-  CheckCircle2,
   Clock,
   HeartHandshake,
   Lock,
   LogIn,
   ShieldCheck,
+  X,
 } from "lucide-react";
-import { Button } from "@/src/components/ui/button";
+import { BigButton } from "@/src/components/ui/big-button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/src/components/ui/card";
+import { PageContainer } from "@/src/components/ui/page-container";
+import { FormField } from "@/src/components/ui/form-field";
 import { Input } from "@/src/components/ui/input";
-import { Label } from "@/src/components/ui/label";
 import { ConsentButtons } from "@/src/components/ui/consent-buttons";
 import { EmptyState } from "@/src/components/ui/empty-state";
 import { KindError } from "@/src/components/ui/kind-error";
 import { DatabaseNotConnected } from "@/src/components/ui/database-not-connected";
+import { useToast } from "@/src/components/ui/toast";
 import { useAuth } from "@/src/context/AuthContext";
 import { useTranslation } from "@/src/i18n/LanguageContext";
 import { emitNotificationsUpdated, triggerNotificationEmail } from "@/src/lib/notifications";
@@ -51,8 +53,12 @@ interface PendingAccessCardData {
   isDelegate: boolean;
 }
 
+const selectClasses =
+  "flex min-h-[56px] w-full min-w-0 rounded-xl border-2 border-[#5C9D7B] bg-white px-4 py-3 text-[1rem] text-[#0B2E22] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#0B2E22] focus-visible:ring-offset-2";
+
 export function PatientNotificationsPage() {
   const { t, language } = useTranslation();
+  const { showToast } = useToast();
   const { isConfigured, user, loading: authLoading } = useAuth();
 
   const [notifications, setNotifications] = useState<NotificationRow[]>([]);
@@ -60,12 +66,12 @@ export function PatientNotificationsPage() {
   const [pendingAccesses, setPendingAccesses] = useState<PendingAccessCardData[]>([]);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [feedback, setFeedback] = useState<string | null>(null);
 
   // Active approval confirmation panel state
   const [activeKey, setActiveKey] = useState<string | null>(null);
   const [duration, setDuration] = useState<DurationOption>("7d");
   const [password, setPassword] = useState("");
+  const [passwordError, setPasswordError] = useState<string | null>(null);
   const [busyKey, setBusyKey] = useState<string | null>(null);
 
   const loadAll = useCallback(async () => {
@@ -74,7 +80,6 @@ export function PatientNotificationsPage() {
     setLoading(true);
     setErrorMsg(null);
     try {
-      // Read-time expiry check on pending requests
       await client.rpc("expire_stale_requests");
 
       const [notifRes, patientsRes, helpersRes] = await Promise.all([
@@ -131,11 +136,12 @@ export function PatientNotificationsPage() {
       const nowMs = Date.now();
 
       const accessCards: PendingAccessCardData[] = [];
-      for (const req of ((accessRes.data as AccessRequestRow[]) ?? [])) {
+      for (const req of (accessRes.data as AccessRequestRow[]) ?? []) {
         if (new Date(req.expires_at).getTime() <= nowMs) continue;
         const patient = patientMap.get(req.patient_id);
         if (!patient) continue;
-        const isOwner = patient.owner_user_id === user.id || patient.guardian_user_id === user.id;
+        const isOwner =
+          patient.owner_user_id === user.id || patient.guardian_user_id === user.id;
         accessCards.push({
           request: req,
           patient,
@@ -152,7 +158,8 @@ export function PatientNotificationsPage() {
           if (new Date(tr.expires_at).getTime() <= nowMs) continue;
           const patient = patientMap.get(tr.patient_id);
           if (!patient) continue;
-          const isOwner = patient.owner_user_id === user.id || patient.guardian_user_id === user.id;
+          const isOwner =
+            patient.owner_user_id === user.id || patient.guardian_user_id === user.id;
           transferCards.push({
             transfer: tr,
             patient,
@@ -230,14 +237,14 @@ export function PatientNotificationsPage() {
     if (!supabase || !user) return;
     const key = `transfer-${card.transfer.id}`;
     setErrorMsg(null);
-    setFeedback(null);
+    setPasswordError(null);
     setBusyKey(key);
 
     try {
       if (decision === "approved") {
         const ok = await verifyPassword(password, card.patient.id);
         if (!ok) {
-          setErrorMsg(t.share.passwordWrong);
+          setPasswordError(t.share.passwordWrong);
           return;
         }
       }
@@ -268,10 +275,12 @@ export function PatientNotificationsPage() {
 
       setActiveKey(null);
       setPassword("");
-      setFeedback(
+      setPasswordError(null);
+      showToast(
         decision === "approved"
           ? t.notifications.approvedNotice
-          : t.notifications.deniedNotice
+          : t.notifications.deniedNotice,
+        decision === "approved" ? "success" : "info"
       );
       emitNotificationsUpdated();
       await loadAll();
@@ -287,21 +296,25 @@ export function PatientNotificationsPage() {
     if (!supabase || !user) return;
     const key = `access-${card.request.id}`;
     setErrorMsg(null);
-    setFeedback(null);
+    setPasswordError(null);
     setBusyKey(key);
 
     try {
       if (decision === "approved") {
         const ok = await verifyPassword(password, card.patient.id);
         if (!ok) {
-          setErrorMsg(t.share.passwordWrong);
+          setPasswordError(t.share.passwordWrong);
           return;
         }
       }
 
       const scope =
         card.request.requester_role === "nurse"
-          ? { mode: "categories", categories: ["vitals", "allergy_record"], nurse_limited: true }
+          ? {
+              mode: "categories",
+              categories: ["vitals", "allergy_record"],
+              nurse_limited: true,
+            }
           : { mode: "all", categories: [], nurse_limited: false };
 
       const { error } = await supabase.rpc("respond_to_access_request", {
@@ -330,10 +343,12 @@ export function PatientNotificationsPage() {
 
       setActiveKey(null);
       setPassword("");
-      setFeedback(
+      setPasswordError(null);
+      showToast(
         decision === "approved"
           ? t.notifications.approvedNotice
-          : t.notifications.deniedNotice
+          : t.notifications.deniedNotice,
+        decision === "approved" ? "success" : "info"
       );
       emitNotificationsUpdated();
       await loadAll();
@@ -357,7 +372,13 @@ export function PatientNotificationsPage() {
     try {
       return new Date(iso).toLocaleString(
         language === "ta" ? "ta-IN" : "en-IN",
-        { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false }
+        {
+          day: "numeric",
+          month: "short",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false,
+        }
       );
     } catch {
       return iso.slice(0, 16);
@@ -366,91 +387,89 @@ export function PatientNotificationsPage() {
 
   if (!isConfigured) {
     return (
-      <div className="mx-auto max-w-4xl px-4 sm:px-6 py-10 space-y-6">
-        <h1 className="text-3xl font-bold text-[#0F3D2E]">{t.notifications.pageTitle}</h1>
+      <PageContainer>
+        <h1 className="text-[1.6rem] sm:text-[1.8rem] font-bold text-[#0B2E22] break-words">
+          {t.notifications.pageTitle}
+        </h1>
         <DatabaseNotConnected />
-      </div>
+      </PageContainer>
     );
   }
 
   if (authLoading || loading) {
     return (
-      <div className="mx-auto max-w-4xl px-4 sm:px-6 py-10">
+      <PageContainer>
         <Card>
-          <CardContent className="p-8 text-center text-lg text-[#2A5C4A]">
+          <CardContent className="p-8 text-center text-[1rem] text-[#1B4838]">
             {t.common.loading}
           </CardContent>
         </Card>
-      </div>
+      </PageContainer>
     );
   }
 
   if (!user) {
     return (
-      <div className="mx-auto max-w-3xl px-4 sm:px-6 py-10">
+      <PageContainer maxWidth="narrow">
         <EmptyState
-          icon={<Bell className="size-8 text-[#1F8A5B]" aria-hidden="true" />}
+          icon={<Bell className="size-8 text-[#17724B]" aria-hidden="true" />}
           title={t.common.signInToContinueTitle}
           description={t.common.signInToContinueBody}
           action={
-            <Button asChild size="lg">
+            <BigButton asChild>
               <Link to="/login">
                 <LogIn aria-hidden="true" />
                 <span>{t.nav.signIn}</span>
               </Link>
-            </Button>
+            </BigButton>
           }
         />
-      </div>
+      </PageContainer>
     );
   }
 
   const unreadCount = notifications.filter((n) => !n.read_at).length;
 
   return (
-    <div className="mx-auto max-w-4xl px-4 sm:px-6 py-10 space-y-8">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="space-y-2">
-          <h1 className="text-3xl font-bold text-[#0F3D2E]">
+    <PageContainer className="space-y-8">
+      <div className="flex flex-wrap items-start justify-between gap-4 min-w-0">
+        <div className="min-w-0 flex-1 space-y-2">
+          <h1 className="text-[1.6rem] sm:text-[1.8rem] font-bold text-[#0B2E22] break-words">
             {t.notifications.pageTitle}
           </h1>
-          <p className="text-lg text-[#2A5C4A]">{t.notifications.pageSubtitle}</p>
+          <p className="text-[1rem] text-[#1B4838] break-words">
+            {t.notifications.pageSubtitle}
+          </p>
         </div>
 
         {unreadCount > 0 && (
-          <Button type="button" variant="outline" size="lg" onClick={() => void handleMarkAllRead()}>
+          <BigButton
+            type="button"
+            variant="outline"
+            onClick={() => void handleMarkAllRead()}
+          >
             <Check aria-hidden="true" />
             <span>{t.notifications.markAllRead}</span>
-          </Button>
+          </BigButton>
         )}
       </div>
 
       {errorMsg && <KindError title={t.common.needHelp} description={errorMsg} />}
 
-      {feedback && (
-        <div
-          role="status"
-          className="flex items-center gap-3 rounded-xl border border-[#1F8A5B] bg-[#CFEBDD] px-5 py-4 text-base font-semibold text-[#0F3D2E]"
-        >
-          <CheckCircle2 className="size-5 shrink-0 text-[#1F8A5B]" aria-hidden="true" />
-          <span>{feedback}</span>
-        </div>
-      )}
-
       {/* 1. Plain-sentence pending transfer & sharing requests */}
-      <section className="space-y-4">
+      <section className="space-y-4 min-w-0">
         <div className="space-y-1">
-          <h2 className="text-2xl font-bold text-[#0F3D2E]">
+          <h2 className="text-[1.35rem] sm:text-[1.5rem] font-bold text-[#0B2E22] break-words">
             {t.notifications.pendingDecisionsTitle}
           </h2>
-          <p className="text-base text-[#2A5C4A]">
+          <p className="text-[1rem] text-[#1B4838] break-words">
             {t.notifications.pendingDecisionsSubtitle}
           </p>
         </div>
 
         {pendingTransfers.length === 0 && pendingAccesses.length === 0 ? (
           <Card>
-            <CardContent className="p-6 text-base text-[#2A5C4A]">
+            <CardContent className="p-6 text-[1rem] text-[#1B4838]">
               {t.notifications.noPendingDecisions}
             </CardContent>
           </Card>
@@ -465,14 +484,16 @@ export function PatientNotificationsPage() {
                 .replace("{toHospital}", card.transfer.to_hospital_name || t.nav.clinic);
 
               return (
-                <Card key={key} className="border-2 border-[#1F8A5B]">
-                  <CardContent className="p-6 space-y-5">
+                <Card key={key} className="border-2 border-[#17724B]">
+                  <CardContent className="p-5 sm:p-6 space-y-5">
                     {card.isDelegate && (
-                      <div className="flex items-start gap-3 rounded-xl border border-[#F0B45B] bg-[#FFF4DF] p-4 text-base text-[#8A4F08]">
-                        <HeartHandshake className="size-5 shrink-0 mt-0.5" aria-hidden="true" />
-                        <div className="space-y-0.5">
-                          <p className="font-bold">{t.notifications.delegateBannerTitle}</p>
-                          <p>
+                      <div className="flex items-start gap-3 rounded-xl border-2 border-[#E7B673] bg-[#FFF4DF] p-4 text-[1rem] text-[#7A4405]">
+                        <HeartHandshake className="size-6 shrink-0 mt-0.5" aria-hidden="true" />
+                        <div className="space-y-0.5 min-w-0 flex-1">
+                          <p className="font-bold break-words">
+                            {t.notifications.delegateBannerTitle}
+                          </p>
+                          <p className="break-words">
                             {t.notifications.delegateBannerBody.replace(
                               "{patient}",
                               card.patient.full_name
@@ -482,15 +503,17 @@ export function PatientNotificationsPage() {
                       </div>
                     )}
 
-                    <div className="space-y-2">
-                      <div className="flex items-center gap-2 text-sm font-semibold text-[#1F8A5B]">
-                        <ArrowRightLeft className="size-4" aria-hidden="true" />
-                        <span>
+                    <div className="space-y-2 min-w-0">
+                      <div className="flex flex-wrap items-center gap-2 text-[0.95rem] font-bold text-[#17724B]">
+                        <ArrowRightLeft className="size-4 shrink-0" aria-hidden="true" />
+                        <span className="break-words">
                           {card.patient.full_name} ({card.patient.universal_id})
                         </span>
                       </div>
-                      <h3 className="text-xl font-bold text-[#0F3D2E]">{prompt}</h3>
-                      <p className="text-base text-[#2A5C4A]">
+                      <h3 className="text-[1.2rem] font-bold text-[#0B2E22] break-words">
+                        {prompt}
+                      </h3>
+                      <p className="text-[1rem] text-[#1B4838] break-words">
                         {t.notifications.transferFromLine
                           .replace(
                             "{fromHospital}",
@@ -501,22 +524,22 @@ export function PatientNotificationsPage() {
                             card.transfer.from_doctor_name || t.healthCard.notSet
                           )}
                       </p>
-                      <p className="text-base text-[#0F3D2E]">
-                        <span className="font-semibold">{t.share.reasonLabel}: </span>
+                      <p className="text-[1rem] text-[#0B2E22] break-words">
+                        <span className="font-bold">{t.share.reasonLabel}: </span>
                         {card.transfer.reason}
                       </p>
-                      <p className="text-base text-[#0F3D2E]">
-                        <span className="font-semibold">
+                      <p className="text-[1rem] text-[#0B2E22] break-words">
+                        <span className="font-bold">
                           {t.notifications.whatTheySeeLabel}:{" "}
                         </span>
                         {t.notifications.whatTheySeeValue}
                       </p>
                       {card.transfer.has_summary && (
-                        <p className="text-sm font-semibold text-[#1F8A5B]">
+                        <p className="text-[0.95rem] font-bold text-[#17724B]">
                           {t.notifications.summaryReadyNote}
                         </p>
                       )}
-                      <p className="text-sm text-[#2A5C4A]">
+                      <p className="text-[0.9rem] text-[#1B4838]">
                         {t.notifications.expiresNote.replace(
                           "{date}",
                           formatDate(card.transfer.expires_at)
@@ -529,63 +552,71 @@ export function PatientNotificationsPage() {
                         onAllow={() => {
                           setActiveKey(key);
                           setPassword("");
+                          setPasswordError(null);
                           setErrorMsg(null);
                         }}
                         onDeny={() => void handleTransferDecision(card, "denied")}
                         disabled={busyKey === key}
                       />
                     ) : (
-                      <div className="rounded-xl border border-[#B8DEC9] bg-[#EAF6EF] p-5 space-y-4">
-                        <div className="space-y-2">
-                          <Label htmlFor={`dur-${key}`}>
-                            {t.notifications.durationQuestion}
-                          </Label>
+                      <div className="rounded-xl border-2 border-[#75B293] bg-[#E3F2EA] p-4 sm:p-5 space-y-5">
+                        <FormField
+                          id={`dur-${key}`}
+                          label={t.notifications.durationQuestion}
+                        >
                           <select
                             id={`dur-${key}`}
                             value={duration}
                             onChange={(e) => setDuration(e.target.value as DurationOption)}
-                            className="flex min-h-[52px] w-full max-w-sm rounded-xl border border-[#B8DEC9] bg-white px-4 py-2 text-base text-[#0F3D2E]"
+                            className={selectClasses}
                           >
                             <option value="1d">{t.share.durationToday}</option>
                             <option value="7d">{t.share.durationWeek}</option>
                             <option value="30d">{t.share.durationMonth}</option>
                             <option value="until_stop">{t.share.durationUntilStop}</option>
                           </select>
-                        </div>
+                        </FormField>
 
-                        <div className="space-y-2">
-                          <Label htmlFor={`pass-${key}`}>{t.share.passwordLabel}</Label>
+                        <FormField
+                          id={`pass-${key}`}
+                          label={t.share.passwordLabel}
+                          required
+                          error={passwordError}
+                        >
                           <Input
                             id={`pass-${key}`}
                             type="password"
                             autoComplete="current-password"
                             value={password}
-                            onChange={(e) => setPassword(e.target.value)}
+                            onChange={(e) => {
+                              setPassword(e.target.value);
+                              setPasswordError(null);
+                            }}
                             placeholder={t.share.passwordPlaceholder}
                           />
-                        </div>
+                        </FormField>
 
-                        <div className="flex flex-wrap gap-3">
-                          <Button
+                        <div className="flex flex-col sm:flex-row flex-wrap gap-3">
+                          <BigButton
                             type="button"
-                            size="lg"
                             disabled={busyKey === key || !password}
                             onClick={() => void handleTransferDecision(card, "approved")}
                           >
                             <Lock aria-hidden="true" />
                             <span>{t.common.yesAllow}</span>
-                          </Button>
-                          <Button
+                          </BigButton>
+                          <BigButton
                             type="button"
-                            size="lg"
                             variant="outline"
                             onClick={() => {
                               setActiveKey(null);
                               setPassword("");
+                              setPasswordError(null);
                             }}
                           >
-                            {t.common.cancel}
-                          </Button>
+                            <X aria-hidden="true" />
+                            <span>{t.common.cancel}</span>
+                          </BigButton>
                         </div>
                       </div>
                     )}
@@ -594,7 +625,7 @@ export function PatientNotificationsPage() {
               );
             })}
 
-            {/* Regular access request cards (own or Emergency Helper) */}
+            {/* Regular access request cards */}
             {pendingAccesses.map((card) => {
               const key = `access-${card.request.id}`;
               const isOpen = activeKey === key;
@@ -606,14 +637,16 @@ export function PatientNotificationsPage() {
                 .replace("{hospital}", card.request.hospital_name || t.nav.clinic);
 
               return (
-                <Card key={key} className="border-2 border-[#1F8A5B]">
-                  <CardContent className="p-6 space-y-5">
+                <Card key={key} className="border-2 border-[#17724B]">
+                  <CardContent className="p-5 sm:p-6 space-y-5">
                     {card.isDelegate && (
-                      <div className="flex items-start gap-3 rounded-xl border border-[#F0B45B] bg-[#FFF4DF] p-4 text-base text-[#8A4F08]">
-                        <HeartHandshake className="size-5 shrink-0 mt-0.5" aria-hidden="true" />
-                        <div className="space-y-0.5">
-                          <p className="font-bold">{t.notifications.delegateBannerTitle}</p>
-                          <p>
+                      <div className="flex items-start gap-3 rounded-xl border-2 border-[#E7B673] bg-[#FFF4DF] p-4 text-[1rem] text-[#7A4405]">
+                        <HeartHandshake className="size-6 shrink-0 mt-0.5" aria-hidden="true" />
+                        <div className="space-y-0.5 min-w-0 flex-1">
+                          <p className="font-bold break-words">
+                            {t.notifications.delegateBannerTitle}
+                          </p>
+                          <p className="break-words">
                             {t.notifications.delegateBannerBody.replace(
                               "{patient}",
                               card.patient.full_name
@@ -623,26 +656,28 @@ export function PatientNotificationsPage() {
                       </div>
                     )}
 
-                    <div className="space-y-2">
-                      <p className="text-sm font-semibold text-[#1F8A5B]">
+                    <div className="space-y-2 min-w-0">
+                      <p className="text-[0.95rem] font-bold text-[#17724B] break-words">
                         {card.patient.full_name} ({card.patient.universal_id})
                       </p>
-                      <h3 className="text-xl font-bold text-[#0F3D2E]">{prompt}</h3>
+                      <h3 className="text-[1.2rem] font-bold text-[#0B2E22] break-words">
+                        {prompt}
+                      </h3>
                       {card.request.reason && (
-                        <p className="text-base text-[#0F3D2E]">
-                          <span className="font-semibold">{t.share.reasonLabel}: </span>
+                        <p className="text-[1rem] text-[#0B2E22] break-words">
+                          <span className="font-bold">{t.share.reasonLabel}: </span>
                           {card.request.reason}
                         </p>
                       )}
-                      <p className="text-base text-[#0F3D2E]">
-                        <span className="font-semibold">
+                      <p className="text-[1rem] text-[#0B2E22] break-words">
+                        <span className="font-bold">
                           {t.notifications.whatTheySeeLabel}:{" "}
                         </span>
                         {isNurse
                           ? t.share.scopeSummaryLimited
                           : t.notifications.whatTheySeeValue}
                       </p>
-                      <p className="text-sm text-[#2A5C4A]">
+                      <p className="text-[0.9rem] text-[#1B4838]">
                         {t.notifications.expiresNote.replace(
                           "{date}",
                           formatDate(card.request.expires_at)
@@ -655,63 +690,71 @@ export function PatientNotificationsPage() {
                         onAllow={() => {
                           setActiveKey(key);
                           setPassword("");
+                          setPasswordError(null);
                           setErrorMsg(null);
                         }}
                         onDeny={() => void handleAccessDecision(card, "denied")}
                         disabled={busyKey === key}
                       />
                     ) : (
-                      <div className="rounded-xl border border-[#B8DEC9] bg-[#EAF6EF] p-5 space-y-4">
-                        <div className="space-y-2">
-                          <Label htmlFor={`dur-${key}`}>
-                            {t.notifications.durationQuestion}
-                          </Label>
+                      <div className="rounded-xl border-2 border-[#75B293] bg-[#E3F2EA] p-4 sm:p-5 space-y-5">
+                        <FormField
+                          id={`dur-${key}`}
+                          label={t.notifications.durationQuestion}
+                        >
                           <select
                             id={`dur-${key}`}
                             value={duration}
                             onChange={(e) => setDuration(e.target.value as DurationOption)}
-                            className="flex min-h-[52px] w-full max-w-sm rounded-xl border border-[#B8DEC9] bg-white px-4 py-2 text-base text-[#0F3D2E]"
+                            className={selectClasses}
                           >
                             <option value="1d">{t.share.durationToday}</option>
                             <option value="7d">{t.share.durationWeek}</option>
                             <option value="30d">{t.share.durationMonth}</option>
                             <option value="until_stop">{t.share.durationUntilStop}</option>
                           </select>
-                        </div>
+                        </FormField>
 
-                        <div className="space-y-2">
-                          <Label htmlFor={`pass-${key}`}>{t.share.passwordLabel}</Label>
+                        <FormField
+                          id={`pass-${key}`}
+                          label={t.share.passwordLabel}
+                          required
+                          error={passwordError}
+                        >
                           <Input
                             id={`pass-${key}`}
                             type="password"
                             autoComplete="current-password"
                             value={password}
-                            onChange={(e) => setPassword(e.target.value)}
+                            onChange={(e) => {
+                              setPassword(e.target.value);
+                              setPasswordError(null);
+                            }}
                             placeholder={t.share.passwordPlaceholder}
                           />
-                        </div>
+                        </FormField>
 
-                        <div className="flex flex-wrap gap-3">
-                          <Button
+                        <div className="flex flex-col sm:flex-row flex-wrap gap-3">
+                          <BigButton
                             type="button"
-                            size="lg"
                             disabled={busyKey === key || !password}
                             onClick={() => void handleAccessDecision(card, "approved")}
                           >
                             <Lock aria-hidden="true" />
                             <span>{t.common.yesAllow}</span>
-                          </Button>
-                          <Button
+                          </BigButton>
+                          <BigButton
                             type="button"
-                            size="lg"
                             variant="outline"
                             onClick={() => {
                               setActiveKey(null);
                               setPassword("");
+                              setPasswordError(null);
                             }}
                           >
-                            {t.common.cancel}
-                          </Button>
+                            <X aria-hidden="true" />
+                            <span>{t.common.cancel}</span>
+                          </BigButton>
                         </div>
                       </div>
                     )}
@@ -724,22 +767,22 @@ export function PatientNotificationsPage() {
       </section>
 
       {/* 2. Notification history feed */}
-      <section className="space-y-4">
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="text-2xl font-bold text-[#0F3D2E]">
+      <section className="space-y-4 min-w-0">
+        <div className="flex flex-wrap items-center justify-between gap-3 min-w-0">
+          <h2 className="text-[1.35rem] sm:text-[1.5rem] font-bold text-[#0B2E22] break-words">
             {t.notifications.recentAlertsTitle}
           </h2>
-          <Button asChild variant="outline">
+          <BigButton asChild variant="outline">
             <Link to="/app/audit">
               <ShieldCheck aria-hidden="true" />
               <span>{t.audit.viewAuditLink}</span>
             </Link>
-          </Button>
+          </BigButton>
         </div>
 
         {notifications.length === 0 ? (
           <EmptyState
-            icon={<Bell className="size-8 text-[#1F8A5B]" aria-hidden="true" />}
+            icon={<Bell className="size-8 text-[#17724B]" aria-hidden="true" />}
             title={t.notifications.emptyTitle}
             description={t.notifications.emptyBody}
           />
@@ -750,50 +793,51 @@ export function PatientNotificationsPage() {
               return (
                 <Card
                   key={notif.id}
-                  className={isUnread ? "border-2 border-[#1F8A5B] bg-white" : undefined}
+                  className={isUnread ? "border-2 border-[#17724B] bg-white" : undefined}
                 >
                   <CardHeader className="pb-2">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <CardTitle className="text-lg text-[#0F3D2E]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 min-w-0">
+                      <CardTitle className="text-[1.1rem] text-[#0B2E22] break-words min-w-0">
                         {notif.title}
                       </CardTitle>
-                      <div className="flex items-center gap-2 text-sm text-[#2A5C4A]">
+                      <div className="flex flex-wrap items-center gap-2 text-[0.9rem] text-[#1B4838]">
                         {isUnread && (
-                          <span className="rounded-lg bg-[#CFEBDD] px-2.5 py-1 font-bold text-[#0F3D2E]">
+                          <span className="rounded-lg bg-[#D5EDE0] px-2.5 py-1 font-bold text-[#0B2E22]">
                             {t.notifications.unreadLabel}
                           </span>
                         )}
-                        <span className="inline-flex items-center gap-1">
-                          <Clock className="size-4" aria-hidden="true" />
-                          {formatDateTime(notif.created_at)}
+                        <span className="inline-flex items-center gap-1.5">
+                          <Clock className="size-4 shrink-0" aria-hidden="true" />
+                          <span>{formatDateTime(notif.created_at)}</span>
                         </span>
                       </div>
                     </div>
                   </CardHeader>
-                  <CardContent className="space-y-3">
-                    <p className="text-base text-[#2A5C4A]">{notif.body}</p>
-                    <div className="flex flex-wrap gap-3">
+                  <CardContent className="space-y-4">
+                    <p className="text-[1rem] text-[#1B4838] break-words">{notif.body}</p>
+                    <div className="flex flex-col sm:flex-row flex-wrap gap-3">
                       {notif.link && (
-                        <Button asChild variant="secondary">
+                        <BigButton asChild variant="outline">
                           <Link
                             to={notif.link}
                             onClick={() => {
                               if (isUnread) void handleMarkRead(notif.id);
                             }}
                           >
+                            <Bell aria-hidden="true" />
                             <span>{t.notifications.openLink}</span>
                           </Link>
-                        </Button>
+                        </BigButton>
                       )}
                       {isUnread && (
-                        <Button
+                        <BigButton
                           type="button"
                           variant="outline"
                           onClick={() => void handleMarkRead(notif.id)}
                         >
                           <Check aria-hidden="true" />
                           <span>{t.notifications.markRead}</span>
-                        </Button>
+                        </BigButton>
                       )}
                     </div>
                   </CardContent>
@@ -803,6 +847,6 @@ export function PatientNotificationsPage() {
           </div>
         )}
       </section>
-    </div>
+    </PageContainer>
   );
 }

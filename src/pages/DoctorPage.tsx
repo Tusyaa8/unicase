@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   ArrowRightLeft,
-  CheckCircle2,
   Clock,
   FilePlus2,
   LogIn,
@@ -11,19 +10,24 @@ import {
   Send,
   Stethoscope,
 } from "lucide-react";
-import { Button } from "@/src/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/src/components/ui/card";
+import { PageContainer } from "@/src/components/ui/page-container";
+import { BigButton } from "@/src/components/ui/big-button";
+import { InfoCard } from "@/src/components/ui/info-card";
+import { FormField } from "@/src/components/ui/form-field";
 import { Input } from "@/src/components/ui/input";
-import { Label } from "@/src/components/ui/label";
 import { EmptyState } from "@/src/components/ui/empty-state";
 import { KindError } from "@/src/components/ui/kind-error";
 import { DatabaseNotConnected } from "@/src/components/ui/database-not-connected";
 import { AllergyWarning, WaitingStatus } from "@/src/components/ui/status-banner";
+import { useToast } from "@/src/components/ui/toast";
 import { MfaGate } from "@/src/components/security/MfaGate";
 import { TransferRequestPanel } from "@/src/components/care/TransferRequestPanel";
 import { useAuth } from "@/src/context/AuthContext";
 import { useTranslation } from "@/src/i18n/LanguageContext";
-import { emitNotificationsUpdated, triggerNotificationEmail } from "@/src/lib/notifications";
+import {
+  emitNotificationsUpdated,
+  triggerNotificationEmail,
+} from "@/src/lib/notifications";
 import { supabase } from "@/src/lib/supabase";
 import { extractHealthCardCode } from "@/src/lib/universal-id";
 import type {
@@ -36,6 +40,7 @@ import type {
 function VerifiedDoctorWorkspace({ doctorRow }: { doctorRow: DoctorRow }) {
   const { t, language } = useTranslation();
   const { user } = useAuth();
+  const { showToast } = useToast();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
@@ -55,10 +60,11 @@ function VerifiedDoctorWorkspace({ doctorRow }: { doctorRow: DoctorRow }) {
   const [searching, setSearching] = useState(false);
 
   // Request permission / transfer form
-  const [requestMode, setRequestMode] = useState<"none" | "consent" | "transfer">("none");
+  const [requestMode, setRequestMode] = useState<
+    "none" | "consent" | "transfer"
+  >("none");
   const [requestReason, setRequestReason] = useState("");
   const [sendingRequest, setSendingRequest] = useState(false);
-  const [requestSentMsg, setRequestSentMsg] = useState<string | null>(null);
 
   const loadPatientsAndRequests = useCallback(async () => {
     if (!supabase || !user) return;
@@ -100,7 +106,6 @@ function VerifiedDoctorWorkspace({ doctorRow }: { doctorRow: DoctorRow }) {
     setLookupResult(null);
     setLookupNotFound(false);
     setRequestMode("none");
-    setRequestSentMsg(null);
     setLoadError(null);
 
     const cardCode = extractHealthCardCode(query);
@@ -178,7 +183,7 @@ function VerifiedDoctorWorkspace({ doctorRow }: { doctorRow: DoctorRow }) {
         patientId: lookupResult.patient_id,
       });
 
-      setRequestSentMsg(t.doctor.requestSentMessage);
+      showToast(t.doctor.requestSentMessage, "success");
       setLookupResult(null);
       setRequestMode("none");
       setRequestReason("");
@@ -189,152 +194,143 @@ function VerifiedDoctorWorkspace({ doctorRow }: { doctorRow: DoctorRow }) {
   };
 
   return (
-    <div className="mx-auto max-w-5xl px-4 sm:px-6 py-10 space-y-8">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="space-y-2">
-          <h1 className="text-3xl font-bold text-[#0F3D2E]">{t.doctor.title}</h1>
-          <p className="text-lg text-[#2A5C4A]">
+    <PageContainer className="space-y-8">
+      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 min-w-0">
+        <div className="min-w-0 flex-1 space-y-2">
+          <h1 className="text-[1.6rem] sm:text-[1.8rem] font-bold text-[#0B2E22] break-words">
+            {t.doctor.title}
+          </h1>
+          <p className="text-[1rem] text-[#1B4838] break-words">
             {doctorRow.display_name} ({doctorRow.specialty}) — {t.doctor.subtitle}
           </p>
         </div>
-        <Button asChild size="lg" variant="secondary">
+        <BigButton asChild variant="outline" className="shrink-0">
           <Link to="/doctor/transfers">
             <ArrowRightLeft aria-hidden="true" />
             <span>{t.transfers.pageTitle}</span>
           </Link>
-        </Button>
+        </BigButton>
       </div>
 
       {/* ONE big search box + Scan QR button */}
-      <Card>
-        <CardContent className="p-6 sm:p-8 space-y-4">
-          <form onSubmit={handleSearchSubmit} className="space-y-3">
-            <Label htmlFor="doctor-patient-search">
-              {t.doctor.searchLabel}
-            </Label>
-            <div className="flex flex-col sm:flex-row gap-3">
-              <Input
-                id="doctor-patient-search"
-                value={query}
-                onChange={(e) => {
-                  setQuery(e.target.value.toUpperCase());
-                  setLookupNotFound(false);
-                }}
-                placeholder={t.doctor.searchPlaceholder}
-                className="flex-1 min-h-[56px] font-mono uppercase tracking-wider"
-              />
-              <Button
-                type="submit"
-                size="lg"
-                disabled={searching}
-                className="shrink-0"
-              >
-                <Search aria-hidden="true" />
-                <span>{t.doctor.searchButton}</span>
-              </Button>
-              <Button asChild size="lg" variant="secondary" className="shrink-0">
-                <Link to="/scan">
-                  <QrCode aria-hidden="true" />
-                  <span>{t.doctor.scanQrButton}</span>
-                </Link>
-              </Button>
-            </div>
-          </form>
-        </CardContent>
-      </Card>
+      <InfoCard>
+        <form onSubmit={handleSearchSubmit} className="space-y-4">
+          <FormField
+            id="doctor-patient-search"
+            label={t.doctor.searchLabel}
+          >
+            <Input
+              id="doctor-patient-search"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value.toUpperCase());
+                setLookupNotFound(false);
+              }}
+              placeholder={t.doctor.searchPlaceholder}
+              className="font-mono uppercase tracking-wider"
+            />
+          </FormField>
+
+          <div className="flex flex-col sm:flex-row flex-wrap gap-3">
+            <BigButton
+              type="submit"
+              variant={lookupResult ? "outline" : "default"}
+              disabled={searching}
+            >
+              <Search aria-hidden="true" />
+              <span>{t.doctor.searchButton}</span>
+            </BigButton>
+            <BigButton asChild variant="outline">
+              <Link to="/scan">
+                <QrCode aria-hidden="true" />
+                <span>{t.doctor.scanQrButton}</span>
+              </Link>
+            </BigButton>
+          </div>
+        </form>
+      </InfoCard>
 
       {loadError && <KindError title={t.common.needHelp} description={loadError} />}
 
-      {requestSentMsg && (
-        <div
-          role="status"
-          className="flex items-center gap-3 rounded-xl border border-[#1F8A5B] bg-[#CFEBDD] px-5 py-4 text-base font-semibold text-[#0F3D2E]"
-        >
-          <CheckCircle2 className="size-5 shrink-0 text-[#1F8A5B]" aria-hidden="true" />
-          <span>{requestSentMsg}</span>
-        </div>
-      )}
-
       {/* Found Health Card (NO patient name or PII shown!) */}
       {lookupResult && (
-        <Card className="border-2 border-[#1F8A5B]">
-          <CardHeader>
-            <CardTitle>{t.doctor.requestAccessTitle}</CardTitle>
-            <p className="font-mono text-xl font-bold text-[#0F3D2E]">
-              {lookupResult.universal_id}
-            </p>
-            <p className="text-base text-[#2A5C4A]">
-              {t.doctor.cardExistsNoPiiNote}
-            </p>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {requestMode === "none" && (
-              <div className="flex flex-wrap gap-3">
-                <Button
-                  type="button"
-                  size="lg"
-                  onClick={() => setRequestMode("consent")}
-                >
+        <InfoCard
+          highlighted
+          title={t.doctor.requestAccessTitle}
+          description={t.doctor.cardExistsNoPiiNote}
+          contentClassName="space-y-4"
+        >
+          <p className="font-mono text-[1.25rem] font-bold text-[#0B2E22] break-all">
+            {lookupResult.universal_id}
+          </p>
+
+          {requestMode === "none" && (
+            <div className="flex flex-col sm:flex-row flex-wrap gap-3">
+              <BigButton
+                type="button"
+                onClick={() => setRequestMode("consent")}
+              >
+                <Send aria-hidden="true" />
+                <span>{t.doctor.askPermissionButton}</span>
+              </BigButton>
+              <BigButton
+                type="button"
+                variant="outline"
+                onClick={() => setRequestMode("transfer")}
+              >
+                <ArrowRightLeft aria-hidden="true" />
+                <span>{t.transfers.requestTransferButton}</span>
+              </BigButton>
+            </div>
+          )}
+
+          {requestMode === "consent" && (
+            <form onSubmit={handleSendConsentRequest} className="space-y-4">
+              <FormField
+                id="doctor-req-reason"
+                label={t.doctor.requestReasonLabel}
+                optionalText={t.common.optional}
+              >
+                <Input
+                  id="doctor-req-reason"
+                  value={requestReason}
+                  onChange={(e) => setRequestReason(e.target.value)}
+                  placeholder={t.doctor.requestReasonPlaceholder}
+                />
+              </FormField>
+
+              <div className="flex flex-col sm:flex-row flex-wrap gap-3">
+                <BigButton type="submit" disabled={sendingRequest}>
                   <Send aria-hidden="true" />
-                  <span>{t.doctor.askPermissionButton}</span>
-                </Button>
-                <Button
+                  <span>{t.doctor.sendRequestButton}</span>
+                </BigButton>
+                <BigButton
                   type="button"
-                  size="lg"
-                  variant="secondary"
-                  onClick={() => setRequestMode("transfer")}
+                  variant="outline"
+                  onClick={() => setRequestMode("none")}
                 >
-                  <ArrowRightLeft aria-hidden="true" />
-                  <span>{t.transfers.requestTransferButton}</span>
-                </Button>
+                  <span>{t.common.cancel}</span>
+                </BigButton>
               </div>
-            )}
+            </form>
+          )}
 
-            {requestMode === "consent" && (
-              <form onSubmit={handleSendConsentRequest} className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="doctor-req-reason">
-                    {t.doctor.requestReasonLabel}
-                  </Label>
-                  <Input
-                    id="doctor-req-reason"
-                    value={requestReason}
-                    onChange={(e) => setRequestReason(e.target.value)}
-                    placeholder={t.doctor.requestReasonPlaceholder}
-                  />
-                </div>
-                <div className="flex flex-wrap gap-3">
-                  <Button type="submit" size="lg" disabled={sendingRequest}>
-                    <Send aria-hidden="true" />
-                    <span>{t.doctor.sendRequestButton}</span>
-                  </Button>
-                  <Button
-                    type="button"
-                    size="lg"
-                    variant="outline"
-                    onClick={() => setRequestMode("none")}
-                  >
-                    {t.common.cancel}
-                  </Button>
-                </div>
-              </form>
-            )}
-
-            {requestMode === "transfer" && lookupResult.patient_id && lookupResult.universal_id && (
+          {requestMode === "transfer" &&
+            lookupResult.patient_id &&
+            lookupResult.universal_id && (
               <TransferRequestPanel
                 patientId={lookupResult.patient_id}
                 universalId={lookupResult.universal_id}
                 onCancel={() => setRequestMode("none")}
                 onSuccess={() => {
-                  setRequestSentMsg(t.transfers.transferSentMessage);
+                  showToast(t.transfers.transferSentMessage, "success");
                   setLookupResult(null);
                   setRequestMode("none");
                   void loadPatientsAndRequests();
                 }}
               />
             )}
-          </CardContent>
-        </Card>
+        </InfoCard>
       )}
 
       {lookupNotFound && (
@@ -345,73 +341,74 @@ function VerifiedDoctorWorkspace({ doctorRow }: { doctorRow: DoctorRow }) {
       )}
 
       {/* Approved shared patients */}
-      <section className="space-y-4">
-        <h2 className="text-2xl font-bold text-[#0F3D2E]">
+      <section className="space-y-4 min-w-0">
+        <h2 className="text-[1.4rem] sm:text-[1.5rem] font-bold text-[#0B2E22]">
           {t.doctor.sharedPatientsTitle}
         </h2>
 
         {loading ? (
-          <Card>
-            <CardContent className="p-6 text-center text-lg text-[#2A5C4A]">
+          <InfoCard>
+            <p className="py-2 text-center text-[1rem] text-[#1B4838]">
               {t.common.loading}
-            </CardContent>
-          </Card>
+            </p>
+          </InfoCard>
         ) : sharedPatients.length === 0 ? (
           <EmptyState
-            icon={<Stethoscope className="size-8 text-[#1F8A5B]" aria-hidden="true" />}
+            icon={<Stethoscope className="size-8 text-[#17724B]" aria-hidden="true" />}
             title={t.doctor.sharedPatientsEmptyTitle}
             description={t.doctor.sharedPatientsEmptyBody}
             action={
-              <Button asChild size="lg" variant="secondary">
+              <BigButton asChild variant="outline">
                 <Link to="/scan">
                   <QrCode aria-hidden="true" />
                   <span>{t.doctor.scanQrButton}</span>
                 </Link>
-              </Button>
+              </BigButton>
             }
           />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {sharedPatients.map((patient) => (
-              <Card key={patient.id}>
-                <CardContent className="p-6 flex flex-col justify-between gap-4 h-full">
-                  <div className="space-y-1.5">
-                    <p className="text-sm font-semibold text-[#1F8A5B] tabular-nums">
-                      {patient.universal_id}
-                    </p>
-                    <h3 className="text-xl font-bold text-[#0F3D2E]">
-                      {patient.full_name}
-                    </h3>
-                    <p className="text-base text-[#2A5C4A]">
-                      {[
-                        patient.blood_group
-                          ? `${t.healthCard.bloodGroupLabel}: ${patient.blood_group}`
-                          : null,
-                        patient.dob,
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </p>
-                  </div>
-                  <Button asChild size="lg">
-                    <Link to={`/doctor/patient/${patient.id}`}>
-                      <Stethoscope aria-hidden="true" />
-                      <span>{t.doctor.openPatientButton}</span>
-                    </Link>
-                  </Button>
-                </CardContent>
-              </Card>
+              <InfoCard
+                key={patient.id}
+                contentClassName="flex flex-col justify-between gap-4 h-full"
+              >
+                <div className="space-y-1.5 min-w-0">
+                  <p className="text-[0.9rem] font-bold text-[#17724B] tabular-nums break-all">
+                    {patient.universal_id}
+                  </p>
+                  <h3 className="text-[1.2rem] font-bold text-[#0B2E22] break-words">
+                    {patient.full_name}
+                  </h3>
+                  <p className="text-[0.95rem] text-[#1B4838] break-words">
+                    {[
+                      patient.blood_group
+                        ? `${t.healthCard.bloodGroupLabel}: ${patient.blood_group}`
+                        : null,
+                      patient.dob,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
+                </div>
+                <BigButton asChild variant="outline" className="sm:w-full">
+                  <Link to={`/doctor/patient/${patient.id}`}>
+                    <Stethoscope aria-hidden="true" />
+                    <span>{t.doctor.openPatientButton}</span>
+                  </Link>
+                </BigButton>
+              </InfoCard>
             ))}
           </div>
         )}
       </section>
 
-      {/* Pending requests (no patient PII exposed while pending) */}
+      {/* Pending requests */}
       {pendingRequests.length > 0 && (
-        <section className="space-y-3">
+        <section className="space-y-3 min-w-0">
           <div className="flex items-center gap-2.5">
-            <Clock className="size-5 text-[#8A4F08]" aria-hidden="true" />
-            <h2 className="text-xl font-bold text-[#0F3D2E]">
+            <Clock className="size-5 shrink-0 text-[#7A4406]" aria-hidden="true" />
+            <h2 className="text-[1.25rem] font-bold text-[#0B2E22]">
               {t.doctor.pendingRequestsTitle} ({pendingRequests.length})
             </h2>
           </div>
@@ -433,7 +430,7 @@ function VerifiedDoctorWorkspace({ doctorRow }: { doctorRow: DoctorRow }) {
           </div>
         </section>
       )}
-    </div>
+    </PageContainer>
   );
 }
 
@@ -470,115 +467,123 @@ export function DoctorPage() {
 
   if (!isConfigured) {
     return (
-      <div className="mx-auto max-w-4xl px-4 sm:px-6 py-10 space-y-6">
+      <PageContainer maxWidth="narrow">
         <div className="space-y-2">
-          <h1 className="text-3xl font-bold text-[#0F3D2E]">{t.doctor.title}</h1>
-          <p className="text-lg text-[#2A5C4A]">{t.doctor.subtitle}</p>
+          <h1 className="text-[1.6rem] sm:text-[1.8rem] font-bold text-[#0B2E22]">
+            {t.doctor.title}
+          </h1>
+          <p className="text-[1rem] text-[#1B4838]">{t.doctor.subtitle}</p>
         </div>
         <DatabaseNotConnected />
-      </div>
+      </PageContainer>
     );
   }
 
   if (authLoading || loadingDoctor) {
     return (
-      <div className="mx-auto max-w-4xl px-4 sm:px-6 py-10">
-        <Card>
-          <CardContent className="p-8 text-center text-lg font-medium text-[#2A5C4A]">
+      <PageContainer maxWidth="narrow">
+        <InfoCard>
+          <p className="py-4 text-center text-[1rem] font-medium text-[#1B4838]">
             {t.common.loading}
-          </CardContent>
-        </Card>
-      </div>
+          </p>
+        </InfoCard>
+      </PageContainer>
     );
   }
 
   if (!user) {
     return (
-      <div className="mx-auto max-w-3xl px-4 sm:px-6 py-10">
+      <PageContainer maxWidth="narrow">
         <EmptyState
-          icon={<Stethoscope className="size-8 text-[#1F8A5B]" aria-hidden="true" />}
+          icon={<Stethoscope className="size-8 text-[#17724B]" aria-hidden="true" />}
           title={t.doctor.notDoctorTitle}
           description={t.doctor.notDoctorBody}
           action={
-            <Button asChild size="lg">
+            <BigButton asChild>
               <Link to="/login">
                 <LogIn aria-hidden="true" />
                 <span>{t.nav.signIn}</span>
               </Link>
-            </Button>
+            </BigButton>
           }
           secondaryAction={
-            <Button asChild size="lg" variant="secondary">
+            <BigButton asChild variant="outline">
               <Link to="/doctor/apply">
                 <FilePlus2 aria-hidden="true" />
                 <span>{t.doctor.applyActionLink}</span>
               </Link>
-            </Button>
+            </BigButton>
           }
         />
-      </div>
+      </PageContainer>
     );
   }
 
   if (!doctorRow) {
     return (
-      <div className="mx-auto max-w-3xl px-4 sm:px-6 py-10">
+      <PageContainer maxWidth="narrow">
         <EmptyState
-          icon={<Stethoscope className="size-8 text-[#1F8A5B]" aria-hidden="true" />}
+          icon={<Stethoscope className="size-8 text-[#17724B]" aria-hidden="true" />}
           title={t.doctor.notDoctorTitle}
           description={t.doctor.notDoctorBody}
           action={
-            <Button asChild size="lg">
+            <BigButton asChild>
               <Link to="/doctor/apply">
                 <FilePlus2 aria-hidden="true" />
                 <span>{t.doctor.applyActionLink}</span>
               </Link>
-            </Button>
+            </BigButton>
           }
         />
-      </div>
+      </PageContainer>
     );
   }
 
   if (doctorRow.status === "pending") {
     return (
-      <div className="mx-auto max-w-3xl px-4 sm:px-6 py-10 space-y-6">
+      <PageContainer maxWidth="narrow">
         <div className="space-y-2">
-          <h1 className="text-3xl font-bold text-[#0F3D2E]">{t.doctor.title}</h1>
-          <p className="text-lg text-[#2A5C4A]">
+          <h1 className="text-[1.6rem] sm:text-[1.8rem] font-bold text-[#0B2E22]">
+            {t.doctor.title}
+          </h1>
+          <p className="text-[1rem] text-[#1B4838] break-words">
             {doctorRow.display_name} · {doctorRow.registration_no}
           </p>
         </div>
         <WaitingStatus message={t.doctor.pendingBody} />
-      </div>
+      </PageContainer>
     );
   }
 
   if (doctorRow.status === "rejected") {
     return (
-      <div className="mx-auto max-w-3xl px-4 sm:px-6 py-10 space-y-6">
-        <h1 className="text-3xl font-bold text-[#0F3D2E]">{t.doctor.title}</h1>
+      <PageContainer maxWidth="narrow">
+        <h1 className="text-[1.6rem] sm:text-[1.8rem] font-bold text-[#0B2E22]">
+          {t.doctor.title}
+        </h1>
         <AllergyWarning
           message={`${t.doctor.rejectedTitle}${doctorRow.rejection_reason ? ` — ${t.doctor.rejectedReasonLabel}: ${doctorRow.rejection_reason}` : ""}`}
         />
-        <Button asChild size="lg">
+        <BigButton asChild>
           <Link to="/doctor/apply">
             <FilePlus2 aria-hidden="true" />
             <span>{t.doctor.applyActionLink}</span>
           </Link>
-        </Button>
-      </div>
+        </BigButton>
+      </PageContainer>
     );
   }
 
   if (doctorRow.status === "suspended") {
     return (
-      <div className="mx-auto max-w-3xl px-4 sm:px-6 py-10 space-y-6">
-        <h1 className="text-3xl font-bold text-[#0F3D2E]">{t.doctor.title}</h1>
+      <PageContainer maxWidth="narrow">
+        <h1 className="text-[1.6rem] sm:text-[1.8rem] font-bold text-[#0B2E22]">
+          {t.doctor.title}
+        </h1>
         <AllergyWarning
           message={`${t.doctor.suspendedTitle} — ${t.doctor.suspendedBody}`}
         />
-      </div>
+      </PageContainer>
     );
   }
 

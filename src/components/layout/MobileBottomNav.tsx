@@ -53,9 +53,9 @@ export function MobileBottomNav() {
   return (
     <nav
       aria-label="Patient mobile navigation"
-      className="no-print md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-[#B8DEC9] bg-white"
+      className="no-print md:hidden fixed bottom-0 inset-x-0 z-40 border-t-2 border-[#76B292] bg-white pb-[env(safe-area-inset-bottom)]"
     >
-      <div className="grid grid-cols-4 items-stretch">
+      <div className="grid grid-cols-4 items-stretch min-w-0">
         {items.map((item) => {
           const Icon = item.icon;
           return (
@@ -64,20 +64,20 @@ export function MobileBottomNav() {
               to={item.to}
               aria-current={item.active ? "page" : undefined}
               className={cn(
-                "flex min-h-[58px] flex-col items-center justify-center gap-1 px-1 py-2 text-center transition-colors",
+                "flex min-h-[60px] min-w-0 flex-col items-center justify-center gap-1 px-1 py-2 text-center transition-colors",
                 item.active
-                  ? "bg-[#CFEBDD] text-[#0F3D2E] font-bold"
-                  : "text-[#0F3D2E] hover:bg-[#EAF6EF] font-medium"
+                  ? "bg-[#D5EDE0] text-[#0B2E22] font-bold"
+                  : "text-[#0B2E22] hover:bg-[#E3F2EA] font-semibold"
               )}
             >
               <Icon
                 className={cn(
                   "size-5 shrink-0",
-                  item.active ? "text-[#1F8A5B]" : "text-[#0F3D2E]"
+                  item.active ? "text-[#17724B]" : "text-[#0B2E22]"
                 )}
                 aria-hidden="true"
               />
-              <span className="text-[12px] leading-tight whitespace-nowrap truncate max-w-full">
+              <span className="text-[0.7rem] leading-tight break-words max-w-full">
                 {item.label}
               </span>
             </Link>

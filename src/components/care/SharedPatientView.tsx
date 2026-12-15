@@ -4,7 +4,6 @@ import {
   AlertTriangle,
   ArrowLeft,
   Calendar,
-  CheckCircle2,
   ClipboardList,
   Download,
   Edit3,
@@ -29,12 +28,13 @@ import {
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
-import { Button } from "@/src/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/src/components/ui/card";
+import { BigButton } from "@/src/components/ui/big-button";
+import { InfoCard } from "@/src/components/ui/info-card";
+import { FormField } from "@/src/components/ui/form-field";
 import { Input } from "@/src/components/ui/input";
-import { Label } from "@/src/components/ui/label";
 import { KindError } from "@/src/components/ui/kind-error";
 import { AllergyWarning } from "@/src/components/ui/status-banner";
+import { useToast } from "@/src/components/ui/toast";
 import { VitalsRechartsChart } from "@/src/components/vitals/VitalsRechartsChart";
 import { PrescriptionManager } from "@/src/components/prescriptions/PrescriptionManager";
 import { useAuth } from "@/src/context/AuthContext";
@@ -88,17 +88,17 @@ const CATEGORY_ORDER: FileCategory[] = [
 function CategoryIcon({ category }: { category: FileCategory }) {
   switch (category) {
     case "prescription":
-      return <Pill className="size-5 text-[#1F8A5B]" aria-hidden="true" />;
+      return <Pill className="size-5 shrink-0 text-[#17724B]" aria-hidden="true" />;
     case "lab_report":
-      return <FlaskConical className="size-5 text-[#1F8A5B]" aria-hidden="true" />;
+      return <FlaskConical className="size-5 shrink-0 text-[#17724B]" aria-hidden="true" />;
     case "scan_xray":
-      return <Scan className="size-5 text-[#1F8A5B]" aria-hidden="true" />;
+      return <Scan className="size-5 shrink-0 text-[#17724B]" aria-hidden="true" />;
     case "discharge_summary":
-      return <Hospital className="size-5 text-[#1F8A5B]" aria-hidden="true" />;
+      return <Hospital className="size-5 shrink-0 text-[#17724B]" aria-hidden="true" />;
     case "vaccination":
-      return <Syringe className="size-5 text-[#1F8A5B]" aria-hidden="true" />;
+      return <Syringe className="size-5 shrink-0 text-[#17724B]" aria-hidden="true" />;
     default:
-      return <FileText className="size-5 text-[#1F8A5B]" aria-hidden="true" />;
+      return <FileText className="size-5 shrink-0 text-[#17724B]" aria-hidden="true" />;
   }
 }
 
@@ -121,6 +121,7 @@ export function SharedPatientView({
 }: SharedPatientViewProps) {
   const { t, language } = useTranslation();
   const { user } = useAuth();
+  const { showToast } = useToast();
 
   const [activeTab, setActiveTab] = useState<ChartTab>(
     isNurse ? "vitals" : "timeline"
@@ -139,7 +140,6 @@ export function SharedPatientView({
 
   const [loading, setLoading] = useState(true);
   const [actionError, setActionError] = useState<string | null>(null);
-  const [actionSuccess, setActionSuccess] = useState<string | null>(null);
 
   // Filters
   const [timelineFilter, setTimelineFilter] = useState<string>("all");
@@ -245,7 +245,6 @@ export function SharedPatientView({
     setLoading(true);
     try {
       if (isNurse) {
-        // Nurses strictly query only intake allergies + vitals
         const [allergiesRes, allergyFilesRes, vitalsRes] = await Promise.all([
           supabase
             .from("allergies")
@@ -367,7 +366,6 @@ export function SharedPatientView({
     void fetchChartData();
   }, [fetchChartData]);
 
-  // Audit log every time a patient chart is opened
   useEffect(() => {
     if (!user || openedLoggedForRef.current === patient.id) return;
     openedLoggedForRef.current = patient.id;
@@ -376,7 +374,6 @@ export function SharedPatientView({
     });
   }, [user, patient.id, isNurse, logAccess]);
 
-  // Countdown for 60s private signed URL
   useEffect(() => {
     if (!viewerFile || !signedUrl) return;
     if (secondsRemaining <= 0) {
@@ -458,7 +455,6 @@ export function SharedPatientView({
 
     setSavingVisit(true);
     setActionError(null);
-    setActionSuccess(null);
     try {
       const { data: visitData, error: visitErr } = await supabase
         .from("visits")
@@ -502,7 +498,7 @@ export function SharedPatientView({
       setFollowUpDate("");
       setVisitInitialNote("");
       setActiveDrawer("none");
-      setActionSuccess(t.clinicalChart.visitForm.savedSuccess);
+      showToast(t.clinicalChart.visitForm.savedSuccess, "success");
       await fetchChartData();
     } finally {
       setSavingVisit(false);
@@ -513,7 +509,6 @@ export function SharedPatientView({
     e.preventDefault();
     if (!supabase || !user) return;
     setActionError(null);
-    setActionSuccess(null);
 
     const parsed = {
       date: vDate,
@@ -567,7 +562,7 @@ export function SharedPatientView({
       setVTemp("");
       setVWeight("");
       setActiveDrawer("none");
-      setActionSuccess(t.clinicalChart.vitalsForm.savedSuccess);
+      showToast(t.clinicalChart.vitalsForm.savedSuccess, "success");
       await fetchChartData();
     } finally {
       setSavingVitals(false);
@@ -578,7 +573,6 @@ export function SharedPatientView({
     e.preventDefault();
     if (!supabase || !user || isNurse) return;
     setActionError(null);
-    setActionSuccess(null);
 
     if (!uploadFile) {
       setActionError(t.records.upload.errors.noFilesSelected);
@@ -647,7 +641,7 @@ export function SharedPatientView({
       setUploadTitle("");
       setUploadNotes("");
       setActiveDrawer("none");
-      setActionSuccess(t.clinicalChart.uploadForm.savedSuccess);
+      showToast(t.clinicalChart.uploadForm.savedSuccess, "success");
       await fetchChartData();
     } finally {
       setSavingUpload(false);
@@ -681,7 +675,7 @@ export function SharedPatientView({
       setMedName("");
       setMedDosage("");
       setMedFrequency("");
-      setActionSuccess(t.clinicalChart.medicineForm.savedSuccess);
+      showToast(t.clinicalChart.medicineForm.savedSuccess, "success");
       await fetchChartData();
     } finally {
       setSavingMed(false);
@@ -715,6 +709,7 @@ export function SharedPatientView({
       setCondName("");
       setCondNotes("");
       if (data) setSelectedConditionId((data as ConditionRow).id);
+      showToast(t.clinicalChart.longTermCare.saveCondition, "success");
       await fetchChartData();
     } finally {
       setSavingCond(false);
@@ -744,6 +739,7 @@ export function SharedPatientView({
       setAllergen("");
       setAllergyReaction("");
       setActiveDrawer("none");
+      showToast(t.clinicalChart.allergiesSection.saveAllergy, "success");
       await fetchChartData();
     } finally {
       setSavingAllergy(false);
@@ -770,7 +766,7 @@ export function SharedPatientView({
 
       await logAccess("added_clinical_note", {});
       setNewNoteBody("");
-      setActionSuccess(t.clinicalChart.notesSection.savedSuccess);
+      showToast(t.clinicalChart.notesSection.savedSuccess, "success");
       await fetchChartData();
     } finally {
       setSavingNote(false);
@@ -804,7 +800,7 @@ export function SharedPatientView({
 
       setEditingNoteId(null);
       setEditVersionBody("");
-      setActionSuccess(t.clinicalChart.notesSection.savedSuccess);
+      showToast(t.clinicalChart.notesSection.savedSuccess, "success");
       await fetchChartData();
     } finally {
       setSavingNote(false);
@@ -844,7 +840,8 @@ export function SharedPatientView({
         return false;
       }
       if (q) {
-        const hay = `${item.title} ${item.subtitle ?? ""} ${item.actor_name ?? ""} ${item.hospital_name ?? ""}`.toLowerCase();
+        const hay =
+          `${item.title} ${item.subtitle ?? ""} ${item.actor_name ?? ""} ${item.hospital_name ?? ""}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -858,7 +855,8 @@ export function SharedPatientView({
         return false;
       }
       if (q) {
-        const hay = `${file.title} ${file.doctor_name ?? ""} ${file.notes ?? ""} ${file.hospitals?.name ?? ""}`.toLowerCase();
+        const hay =
+          `${file.title} ${file.doctor_name ?? ""} ${file.notes ?? ""} ${file.hospitals?.name ?? ""}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -874,7 +872,6 @@ export function SharedPatientView({
     return groups;
   }, [filteredFiles]);
 
-  // Group clinical_notes by root_note_id so edits preserve and display previous versions
   const noteThreads = useMemo(() => {
     const map = new Map<string, ClinicalNoteRow[]>();
     for (const n of notes) {
@@ -903,710 +900,738 @@ export function SharedPatientView({
     try {
       return new Date(iso).toLocaleString(
         language === "ta" ? "ta-IN" : "en-IN",
-        { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }
+        {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+        }
       );
     } catch {
       return iso.slice(0, 16);
     }
   };
 
-  const selectedCondition = conditions.find((c) => c.id === selectedConditionId) ?? null;
-  const conditionVisits = visits.filter((v) => v.condition_id === selectedConditionId);
-  const conditionMedicines = medicines.filter((m) => m.condition_id === selectedConditionId);
+  const selectedCondition =
+    conditions.find((c) => c.id === selectedConditionId) ?? null;
+  const conditionVisits = visits.filter(
+    (v) => v.condition_id === selectedConditionId
+  );
+  const conditionMedicines = medicines.filter(
+    (m) => m.condition_id === selectedConditionId
+  );
   const conditionNotes = noteThreads.filter(
     (tItem) => tItem.latest.condition_id === selectedConditionId
   );
 
   const tabItems: { id: ChartTab; label: string; icon: React.ReactNode }[] = [
-    { id: "timeline", label: t.clinicalChart.tabs.timeline, icon: <Calendar className="size-4" aria-hidden="true" /> },
-    { id: "family", label: t.clinicalChart.tabs.familyHistory, icon: <Users className="size-4" aria-hidden="true" /> },
-    { id: "files", label: t.clinicalChart.tabs.files, icon: <FileText className="size-4" aria-hidden="true" /> },
-    { id: "medicines", label: t.clinicalChart.tabs.medicines, icon: <Pill className="size-4" aria-hidden="true" /> },
-    { id: "vitals", label: t.clinicalChart.tabs.vitals, icon: <Activity className="size-4" aria-hidden="true" /> },
-    { id: "longterm", label: t.clinicalChart.tabs.longTermCare, icon: <HeartPulse className="size-4" aria-hidden="true" /> },
-    { id: "notes", label: t.clinicalChart.tabs.notes, icon: <ClipboardList className="size-4" aria-hidden="true" /> },
+    {
+      id: "timeline",
+      label: t.clinicalChart.tabs.timeline,
+      icon: <Calendar className="size-4 shrink-0" aria-hidden="true" />,
+    },
+    {
+      id: "family",
+      label: t.clinicalChart.tabs.familyHistory,
+      icon: <Users className="size-4 shrink-0" aria-hidden="true" />,
+    },
+    {
+      id: "files",
+      label: t.clinicalChart.tabs.files,
+      icon: <FileText className="size-4 shrink-0" aria-hidden="true" />,
+    },
+    {
+      id: "medicines",
+      label: t.clinicalChart.tabs.medicines,
+      icon: <Pill className="size-4 shrink-0" aria-hidden="true" />,
+    },
+    {
+      id: "vitals",
+      label: t.clinicalChart.tabs.vitals,
+      icon: <Activity className="size-4 shrink-0" aria-hidden="true" />,
+    },
+    {
+      id: "longterm",
+      label: t.clinicalChart.tabs.longTermCare,
+      icon: <HeartPulse className="size-4 shrink-0" aria-hidden="true" />,
+    },
+    {
+      id: "notes",
+      label: t.clinicalChart.tabs.notes,
+      icon: <ClipboardList className="size-4 shrink-0" aria-hidden="true" />,
+    },
   ];
 
+  const hasDrawerOpen = activeDrawer !== "none";
+
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Button type="button" variant="outline" onClick={onBack}>
+    <div className="space-y-6 min-w-0">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-w-0">
+        <BigButton type="button" variant="outline" onClick={onBack}>
           <ArrowLeft aria-hidden="true" />
           <span>{backLabel}</span>
-        </Button>
+        </BigButton>
 
-        <div className="inline-flex items-center gap-2 rounded-xl bg-[#CFEBDD] px-4 py-2 text-sm font-semibold text-[#0F3D2E]">
-          <ShieldCheck className="size-4 text-[#1F8A5B]" aria-hidden="true" />
-          <span>{t.doctor.clinicalNoteDisclaimer}</span>
+        <div className="inline-flex items-center gap-2 rounded-xl border border-[#17724B] bg-[#D5EDE0] px-4 py-2 text-[0.9rem] font-bold text-[#0B2E22] min-w-0">
+          <ShieldCheck className="size-5 shrink-0 text-[#17724B]" aria-hidden="true" />
+          <span className="break-words">{t.doctor.clinicalNoteDisclaimer}</span>
         </div>
       </div>
 
       {isNurse && (
-        <div className="rounded-xl border border-[#1F8A5B] bg-[#CFEBDD] px-5 py-3.5 text-base font-semibold text-[#0F3D2E]">
+        <div className="rounded-xl border-2 border-[#17724B] bg-[#D5EDE0] px-5 py-4 text-[1rem] font-bold text-[#0B2E22] break-words">
           {t.clinicalChart.nurseRestrictedBanner}
         </div>
       )}
 
       {/* Patient Identity + Doctor/Nurse Action Bar */}
-      <Card>
-        <CardContent className="p-6 space-y-5">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div className="space-y-1">
-              <p className="text-sm font-semibold uppercase tracking-wide text-[#1F8A5B] tabular-nums">
-                {t.healthCard.cardNumberLabel}: {patient.universal_id}
-              </p>
-              <h1 className="text-2xl sm:text-3xl font-bold text-[#0F3D2E]">
-                {patient.full_name}
-              </h1>
-              <p className="text-base text-[#2A5C4A] tabular-nums">
-                {[
-                  `${t.healthCard.dobLabel}: ${patient.dob}`,
-                  patient.gender ? `${t.healthCard.genderLabel}: ${patient.gender}` : null,
-                  patient.hospitals?.name ? patient.hospitals.name : null,
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </p>
-            </div>
+      <InfoCard contentClassName="space-y-5">
+        <div className="flex flex-col gap-4 min-w-0">
+          <div className="min-w-0 space-y-1.5">
+            <p className="text-[0.9rem] font-bold uppercase tracking-wide text-[#17724B] tabular-nums break-all">
+              {t.healthCard.cardNumberLabel}: {patient.universal_id}
+            </p>
+            <h1 className="text-[1.5rem] sm:text-[1.75rem] font-bold text-[#0B2E22] break-words">
+              {patient.full_name}
+            </h1>
+            <p className="text-[1rem] text-[#1B4838] tabular-nums break-words">
+              {[
+                `${t.healthCard.dobLabel}: ${patient.dob}`,
+                patient.gender
+                  ? `${t.healthCard.genderLabel}: ${patient.gender}`
+                  : null,
+                patient.hospitals?.name ? patient.hospitals.name : null,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
+          </div>
 
-            <div className="flex flex-wrap gap-3">
-              {!isNurse && (
-                <Button
-                  type="button"
-                  size="lg"
-                  onClick={() =>
-                    setActiveDrawer((d) => (d === "visit" ? "none" : "visit"))
-                  }
-                >
-                  <Stethoscope aria-hidden="true" />
-                  <span>{t.clinicalChart.actions.addVisitNote}</span>
-                </Button>
-              )}
-              <Button
+          <div className="flex flex-col sm:flex-row flex-wrap gap-3">
+            {!isNurse && (
+              <BigButton
                 type="button"
-                size="lg"
-                variant="secondary"
+                variant={hasDrawerOpen ? "outline" : "default"}
                 onClick={() =>
-                  setActiveDrawer((d) => (d === "vitals" ? "none" : "vitals"))
+                  setActiveDrawer((d) => (d === "visit" ? "none" : "visit"))
                 }
               >
-                <Activity aria-hidden="true" />
-                <span>{t.clinicalChart.actions.addVitals}</span>
-              </Button>
-              {!isNurse && (
-                <Button
-                  type="button"
-                  size="lg"
-                  variant="outline"
-                  onClick={() =>
-                    setActiveDrawer((d) => (d === "upload" ? "none" : "upload"))
-                  }
-                >
-                  <Upload aria-hidden="true" />
-                  <span>{t.clinicalChart.actions.uploadFile}</span>
-                </Button>
-              )}
+                <Stethoscope aria-hidden="true" />
+                <span>{t.clinicalChart.actions.addVisitNote}</span>
+              </BigButton>
+            )}
+            <BigButton
+              type="button"
+              variant={isNurse && !hasDrawerOpen ? "default" : "outline"}
+              onClick={() =>
+                setActiveDrawer((d) => (d === "vitals" ? "none" : "vitals"))
+              }
+            >
+              <Activity aria-hidden="true" />
+              <span>{t.clinicalChart.actions.addVitals}</span>
+            </BigButton>
+            {!isNurse && (
+              <BigButton
+                type="button"
+                variant="outline"
+                onClick={() =>
+                  setActiveDrawer((d) => (d === "upload" ? "none" : "upload"))
+                }
+              >
+                <Upload aria-hidden="true" />
+                <span>{t.clinicalChart.actions.uploadFile}</span>
+              </BigButton>
+            )}
+          </div>
+        </div>
+
+        {/* CORAL WARNING STRIP */}
+        <div
+          className="rounded-xl border-2 border-[#B5301B] bg-[#FDF1EE] p-4 sm:p-5 space-y-4 min-w-0"
+          aria-label={t.clinicalChart.coralStripTitle}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3 min-w-0">
+            <div className="flex items-center gap-2 text-[#B5301B] min-w-0">
+              <AlertTriangle className="size-6 shrink-0" aria-hidden="true" />
+              <h2 className="text-[1.15rem] font-bold break-words">
+                {t.clinicalChart.coralStripTitle}
+              </h2>
             </div>
+            {!isNurse && (
+              <BigButton
+                type="button"
+                variant="outline"
+                onClick={() =>
+                  setActiveDrawer((d) => (d === "allergy" ? "none" : "allergy"))
+                }
+              >
+                <Plus aria-hidden="true" />
+                <span>{t.clinicalChart.actions.addAllergy}</span>
+              </BigButton>
+            )}
           </div>
 
-          {/* CORAL WARNING STRIP: Allergies, Long-term conditions, Current medicines, Blood group */}
-          <div
-            className="rounded-xl border-2 border-[#C23B22] bg-[#FDECE8] p-5 space-y-4"
-            aria-label={t.clinicalChart.coralStripTitle}
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-[#C23B22]">
-                <AlertTriangle className="size-6 shrink-0" aria-hidden="true" />
-                <h2 className="text-lg font-bold">
-                  {t.clinicalChart.coralStripTitle}
-                </h2>
-              </div>
-              {!isNurse && (
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() =>
-                    setActiveDrawer((d) =>
-                      d === "allergy" ? "none" : "allergy"
-                    )
-                  }
-                >
-                  <Plus aria-hidden="true" />
-                  <span>{t.clinicalChart.actions.addAllergy}</span>
-                </Button>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="rounded-xl bg-white border-2 border-[#D98A7C] p-3.5 space-y-1 min-w-0">
+              <p className="text-[0.85rem] font-bold uppercase tracking-wide text-[#B5301B]">
+                {t.clinicalChart.allergiesSection.title}
+              </p>
+              {allergies.length === 0 && allergyFiles.length === 0 ? (
+                <p className="text-[0.95rem] text-[#0B2E22]">
+                  {t.clinicalChart.noAllergiesLabel}
+                </p>
+              ) : (
+                <ul className="space-y-1 text-[0.95rem] font-bold text-[#9B2915]">
+                  {allergies.map((a) => (
+                    <li key={a.id} className="break-words">
+                      {a.allergen}
+                      {a.reaction ? ` (${a.reaction})` : ""}
+                    </li>
+                  ))}
+                  {allergyFiles.map((f) => (
+                    <li key={f.id} className="break-words">
+                      {f.title}
+                    </li>
+                  ))}
+                </ul>
               )}
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {/* Allergies */}
-              <div className="rounded-xl bg-white/90 border border-[#EAB6AC] p-3.5 space-y-1">
-                <p className="text-xs font-bold uppercase tracking-wide text-[#C23B22]">
-                  {t.clinicalChart.allergiesSection.title}
+            <div className="rounded-xl bg-white border-2 border-[#D98A7C] p-3.5 space-y-1 min-w-0">
+              <p className="text-[0.85rem] font-bold uppercase tracking-wide text-[#B5301B]">
+                {t.healthCard.bloodGroupLabel}
+              </p>
+              <p className="text-[1.25rem] font-bold text-[#0B2E22]">
+                {patient.blood_group || t.healthCard.notSet}
+              </p>
+            </div>
+
+            {!isNurse && (
+              <div className="rounded-xl bg-white border-2 border-[#D98A7C] p-3.5 space-y-1 min-w-0">
+                <p className="text-[0.85rem] font-bold uppercase tracking-wide text-[#B5301B]">
+                  {t.clinicalChart.tabs.longTermCare}
                 </p>
-                {allergies.length === 0 && allergyFiles.length === 0 ? (
-                  <p className="text-sm text-[#0F3D2E]">
-                    {t.clinicalChart.noAllergiesLabel}
+                {activeConditions.length === 0 ? (
+                  <p className="text-[0.95rem] text-[#0B2E22]">
+                    {t.clinicalChart.noConditionsLabel}
                   </p>
                 ) : (
-                  <ul className="space-y-1 text-sm font-bold text-[#9B2915]">
-                    {allergies.map((a) => (
-                      <li key={a.id}>
-                        {a.allergen}
-                        {a.reaction ? ` (${a.reaction})` : ""}
+                  <ul className="space-y-1 text-[0.95rem] font-semibold text-[#0B2E22]">
+                    {activeConditions.slice(0, 4).map((c) => (
+                      <li key={c.id} className="break-words">
+                        {c.name}
                       </li>
-                    ))}
-                    {allergyFiles.map((f) => (
-                      <li key={f.id}>{f.title}</li>
                     ))}
                   </ul>
                 )}
               </div>
+            )}
 
-              {/* Blood group */}
-              <div className="rounded-xl bg-white/90 border border-[#EAB6AC] p-3.5 space-y-1">
-                <p className="text-xs font-bold uppercase tracking-wide text-[#C23B22]">
-                  {t.healthCard.bloodGroupLabel}
+            {!isNurse && (
+              <div className="rounded-xl bg-white border-2 border-[#D98A7C] p-3.5 space-y-1 min-w-0">
+                <p className="text-[0.85rem] font-bold uppercase tracking-wide text-[#B5301B]">
+                  {t.clinicalChart.tabs.medicines}
                 </p>
-                <p className="text-xl font-bold text-[#0F3D2E]">
-                  {patient.blood_group || t.healthCard.notSet}
-                </p>
+                {currentMedicines.length === 0 ? (
+                  <p className="text-[0.95rem] text-[#0B2E22]">
+                    {t.clinicalChart.noCurrentMedicinesLabel}
+                  </p>
+                ) : (
+                  <ul className="space-y-1 text-[0.95rem] font-semibold text-[#0B2E22]">
+                    {currentMedicines.slice(0, 4).map((m) => (
+                      <li key={m.id} className="break-words">
+                        {m.name} {m.dosage ?? ""}
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
-
-              {/* Long-term conditions */}
-              {!isNurse && (
-                <div className="rounded-xl bg-white/90 border border-[#EAB6AC] p-3.5 space-y-1">
-                  <p className="text-xs font-bold uppercase tracking-wide text-[#C23B22]">
-                    {t.clinicalChart.tabs.longTermCare}
-                  </p>
-                  {activeConditions.length === 0 ? (
-                    <p className="text-sm text-[#0F3D2E]">
-                      {t.clinicalChart.noConditionsLabel}
-                    </p>
-                  ) : (
-                    <ul className="space-y-1 text-sm font-semibold text-[#0F3D2E]">
-                      {activeConditions.slice(0, 4).map((c) => (
-                        <li key={c.id}>{c.name}</li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              )}
-
-              {/* Current medicines */}
-              {!isNurse && (
-                <div className="rounded-xl bg-white/90 border border-[#EAB6AC] p-3.5 space-y-1">
-                  <p className="text-xs font-bold uppercase tracking-wide text-[#C23B22]">
-                    {t.clinicalChart.tabs.medicines}
-                  </p>
-                  {currentMedicines.length === 0 ? (
-                    <p className="text-sm text-[#0F3D2E]">
-                      {t.clinicalChart.noCurrentMedicinesLabel}
-                    </p>
-                  ) : (
-                    <ul className="space-y-1 text-sm font-semibold text-[#0F3D2E]">
-                      {currentMedicines.slice(0, 4).map((m) => (
-                        <li key={m.id}>
-                          {m.name} {m.dosage ?? ""}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              )}
-            </div>
+            )}
           </div>
+        </div>
 
-          {/* Quick Summary Sub-grid (Family flags, Last 3 visits, Recent reports) */}
-          {!isNurse && (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {/* Family history flags */}
-              <div className="rounded-xl border border-[#B8DEC9] bg-[#EAF6EF] p-4 space-y-2">
-                <p className="text-sm font-bold text-[#0F3D2E]">
-                  {t.clinicalChart.familyFlagsTitle}
+        {/* Quick Summary Sub-grid */}
+        {!isNurse && (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="rounded-xl border-2 border-[#75B090] bg-[#EAF6EF] p-4 space-y-2 min-w-0">
+              <p className="text-[0.95rem] font-bold text-[#0B2E22]">
+                {t.clinicalChart.familyFlagsTitle}
+              </p>
+              {familyHistory.length === 0 ? (
+                <p className="text-[0.9rem] text-[#1B4838]">
+                  {t.familyHistory.emptyTitle}
                 </p>
-                {familyHistory.length === 0 ? (
-                  <p className="text-sm text-[#2A5C4A]">
-                    {t.familyHistory.emptyTitle}
-                  </p>
-                ) : (
-                  <ul className="space-y-1 text-sm text-[#0F3D2E]">
-                    {familyHistory.slice(0, 4).map((fh) => (
-                      <li key={fh.id} className="font-medium">
-                        {fh.condition}: {fh.relation}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
+              ) : (
+                <ul className="space-y-1 text-[0.9rem] text-[#0B2E22]">
+                  {familyHistory.slice(0, 4).map((fh) => (
+                    <li key={fh.id} className="font-semibold break-words">
+                      {fh.condition}: {fh.relation}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
 
-              {/* Last 3 visits */}
-              <div className="rounded-xl border border-[#B8DEC9] bg-[#EAF6EF] p-4 space-y-2">
-                <p className="text-sm font-bold text-[#0F3D2E]">
-                  {t.clinicalChart.recentVisitsTitle}
+            <div className="rounded-xl border-2 border-[#75B090] bg-[#EAF6EF] p-4 space-y-2 min-w-0">
+              <p className="text-[0.95rem] font-bold text-[#0B2E22]">
+                {t.clinicalChart.recentVisitsTitle}
+              </p>
+              {visits.length === 0 ? (
+                <p className="text-[0.9rem] text-[#1B4838]">
+                  {t.clinicalChart.noVisitsYet}
                 </p>
-                {visits.length === 0 ? (
-                  <p className="text-sm text-[#2A5C4A]">
-                    {t.clinicalChart.noVisitsYet}
-                  </p>
-                ) : (
-                  <ul className="space-y-1.5 text-sm text-[#0F3D2E]">
-                    {visits.slice(0, 3).map((v) => (
-                      <li key={v.id}>
-                        <span className="font-semibold tabular-nums">
-                          {v.visit_date}:
-                        </span>{" "}
-                        {v.complaint}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
+              ) : (
+                <ul className="space-y-1.5 text-[0.9rem] text-[#0B2E22]">
+                  {visits.slice(0, 3).map((v) => (
+                    <li key={v.id} className="break-words">
+                      <span className="font-bold tabular-nums">
+                        {v.visit_date}:
+                      </span>{" "}
+                      {v.complaint}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
 
-              {/* Most recent reports */}
-              <div className="rounded-xl border border-[#B8DEC9] bg-[#EAF6EF] p-4 space-y-2">
-                <p className="text-sm font-bold text-[#0F3D2E]">
-                  {t.clinicalChart.recentReportsTitle}
+            <div className="rounded-xl border-2 border-[#75B090] bg-[#EAF6EF] p-4 space-y-2 min-w-0">
+              <p className="text-[0.95rem] font-bold text-[#0B2E22]">
+                {t.clinicalChart.recentReportsTitle}
+              </p>
+              {files.length === 0 ? (
+                <p className="text-[0.9rem] text-[#1B4838]">
+                  {t.clinicalChart.noReportsYet}
                 </p>
-                {files.length === 0 ? (
-                  <p className="text-sm text-[#2A5C4A]">
-                    {t.clinicalChart.noReportsYet}
-                  </p>
-                ) : (
-                  <ul className="space-y-1.5 text-sm text-[#0F3D2E]">
-                    {files.slice(0, 3).map((f) => (
-                      <li
-                        key={f.id}
-                        className="flex items-center justify-between gap-2"
+              ) : (
+                <ul className="space-y-2 text-[0.9rem] text-[#0B2E22]">
+                  {files.slice(0, 3).map((f) => (
+                    <li
+                      key={f.id}
+                      className="flex flex-wrap items-center justify-between gap-2 min-w-0"
+                    >
+                      <span className="font-semibold break-words min-w-0 flex-1">
+                        {f.title}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => void openFileViewer(f)}
+                        className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-lg border-2 border-[#17724B] bg-white px-3 py-1.5 text-[0.85rem] font-bold text-[#0B2E22] hover:bg-[#D5EDE0] cursor-pointer"
                       >
-                        <span className="truncate font-medium">{f.title}</span>
-                        <button
-                          type="button"
-                          onClick={() => void openFileViewer(f)}
-                          className="shrink-0 font-semibold text-[#1F8A5B] hover:underline cursor-pointer"
-                        >
-                          {t.records.viewFile}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
+                        <ExternalLink className="size-4 shrink-0" aria-hidden="true" />
+                        <span>{t.records.viewFile}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
-          )}
-        </CardContent>
-      </Card>
+          </div>
+        )}
+      </InfoCard>
 
       {actionError && (
         <KindError title={t.common.needHelp} description={actionError} />
       )}
 
-      {actionSuccess && (
-        <div
-          role="status"
-          className="flex items-center gap-3 rounded-xl border border-[#1F8A5B] bg-[#CFEBDD] px-5 py-4 text-base font-semibold text-[#0F3D2E]"
-        >
-          <CheckCircle2 className="size-5 shrink-0 text-[#1F8A5B]" aria-hidden="true" />
-          <span>{actionSuccess}</span>
-        </div>
-      )}
-
-      {/* Action Drawers */}
+      {/* Action Drawers (strictly ONE column) */}
       {activeDrawer === "visit" && !isNurse && (
-        <Card className="border-2 border-[#1F8A5B]">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle>{t.clinicalChart.visitForm.title}</CardTitle>
-            <Button
+        <InfoCard
+          highlighted
+          title={t.clinicalChart.visitForm.title}
+          headerAction={
+            <BigButton
               type="button"
-              variant="ghost"
-              size="sm"
+              variant="outline"
               onClick={() => setActiveDrawer("none")}
             >
               <X aria-hidden="true" />
               <span>{t.common.close}</span>
-            </Button>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSaveVisit} className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="visit-date">
-                    {t.clinicalChart.visitForm.visitDate}
-                  </Label>
-                  <Input
-                    id="visit-date"
-                    type="date"
-                    value={visitDate}
-                    onChange={(e) => setVisitDate(e.target.value)}
-                    required
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="visit-condition">
-                    {t.clinicalChart.visitForm.linkedCondition}
-                  </Label>
-                  <select
-                    id="visit-condition"
-                    value={visitConditionId}
-                    onChange={(e) => setVisitConditionId(e.target.value)}
-                    className="flex min-h-[52px] w-full rounded-xl border border-[#B8DEC9] bg-white px-4 py-2 text-base text-[#0F3D2E]"
-                  >
-                    <option value="">
-                      {t.clinicalChart.visitForm.noConditionLink}
-                    </option>
-                    {conditions.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
+            </BigButton>
+          }
+        >
+          <form onSubmit={handleSaveVisit} className="space-y-4">
+            <FormField
+              id="visit-date"
+              label={t.clinicalChart.visitForm.visitDate}
+              required
+            >
+              <Input
+                id="visit-date"
+                type="date"
+                value={visitDate}
+                onChange={(e) => setVisitDate(e.target.value)}
+                required
+              />
+            </FormField>
 
-              <div className="space-y-2">
-                <Label htmlFor="visit-complaint">
-                  {t.clinicalChart.visitForm.complaint}
-                </Label>
-                <Input
-                  id="visit-complaint"
-                  value={complaint}
-                  onChange={(e) => setComplaint(e.target.value)}
-                  placeholder={t.clinicalChart.visitForm.complaintPlaceholder}
-                  required
-                />
-              </div>
+            <FormField
+              id="visit-condition"
+              label={t.clinicalChart.visitForm.linkedCondition}
+              optionalText={t.common.optional}
+            >
+              <select
+                id="visit-condition"
+                value={visitConditionId}
+                onChange={(e) => setVisitConditionId(e.target.value)}
+                className="flex min-h-[56px] w-full rounded-xl border-2 border-[#75B090] bg-white px-4 py-2 text-[1rem] text-[#0B2E22]"
+              >
+                <option value="">
+                  {t.clinicalChart.visitForm.noConditionLink}
+                </option>
+                {conditions.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </FormField>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="visit-diagnosis">
-                    {t.clinicalChart.visitForm.diagnosis}
-                  </Label>
-                  <Input
-                    id="visit-diagnosis"
-                    value={diagnosis}
-                    onChange={(e) => setDiagnosis(e.target.value)}
-                    placeholder={t.clinicalChart.visitForm.diagnosisPlaceholder}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="visit-follow-up">
-                    {t.clinicalChart.visitForm.followUpDate}
-                  </Label>
-                  <Input
-                    id="visit-follow-up"
-                    type="date"
-                    value={followUpDate}
-                    onChange={(e) => setFollowUpDate(e.target.value)}
-                  />
-                </div>
-              </div>
+            <FormField
+              id="visit-complaint"
+              label={t.clinicalChart.visitForm.complaint}
+              required
+            >
+              <Input
+                id="visit-complaint"
+                value={complaint}
+                onChange={(e) => setComplaint(e.target.value)}
+                placeholder={t.clinicalChart.visitForm.complaintPlaceholder}
+                required
+              />
+            </FormField>
 
-              <div className="space-y-2">
-                <Label htmlFor="visit-treatment">
-                  {t.clinicalChart.visitForm.treatment}
-                </Label>
-                <Input
-                  id="visit-treatment"
-                  value={treatment}
-                  onChange={(e) => setTreatment(e.target.value)}
-                  placeholder={t.clinicalChart.visitForm.treatmentPlaceholder}
-                />
-              </div>
+            <FormField
+              id="visit-diagnosis"
+              label={t.clinicalChart.visitForm.diagnosis}
+              optionalText={t.common.optional}
+            >
+              <Input
+                id="visit-diagnosis"
+                value={diagnosis}
+                onChange={(e) => setDiagnosis(e.target.value)}
+                placeholder={t.clinicalChart.visitForm.diagnosisPlaceholder}
+              />
+            </FormField>
 
-              <div className="space-y-2">
-                <Label htmlFor="visit-initial-note">
-                  {t.clinicalChart.visitForm.initialNote}
-                </Label>
-                <textarea
-                  id="visit-initial-note"
-                  rows={3}
-                  value={visitInitialNote}
-                  onChange={(e) => setVisitInitialNote(e.target.value)}
-                  placeholder={t.clinicalChart.visitForm.initialNotePlaceholder}
-                  className="w-full rounded-xl border border-[#B8DEC9] bg-white px-4 py-3 text-base text-[#0F3D2E] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1F8A5B]"
-                />
-              </div>
+            <FormField
+              id="visit-follow-up"
+              label={t.clinicalChart.visitForm.followUpDate}
+              optionalText={t.common.optional}
+            >
+              <Input
+                id="visit-follow-up"
+                type="date"
+                value={followUpDate}
+                onChange={(e) => setFollowUpDate(e.target.value)}
+              />
+            </FormField>
 
-              <Button type="submit" size="lg" disabled={savingVisit}>
-                <Stethoscope aria-hidden="true" />
-                <span>{t.clinicalChart.visitForm.saveVisit}</span>
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
+            <FormField
+              id="visit-treatment"
+              label={t.clinicalChart.visitForm.treatment}
+              optionalText={t.common.optional}
+            >
+              <Input
+                id="visit-treatment"
+                value={treatment}
+                onChange={(e) => setTreatment(e.target.value)}
+                placeholder={t.clinicalChart.visitForm.treatmentPlaceholder}
+              />
+            </FormField>
+
+            <FormField
+              id="visit-initial-note"
+              label={t.clinicalChart.visitForm.initialNote}
+              optionalText={t.common.optional}
+            >
+              <textarea
+                id="visit-initial-note"
+                rows={3}
+                value={visitInitialNote}
+                onChange={(e) => setVisitInitialNote(e.target.value)}
+                placeholder={t.clinicalChart.visitForm.initialNotePlaceholder}
+                className="w-full min-h-[96px] rounded-xl border-2 border-[#75B090] bg-white px-4 py-3 text-[1rem] text-[#0B2E22] placeholder:text-[#3A6856]"
+              />
+            </FormField>
+
+            <BigButton type="submit" disabled={savingVisit}>
+              <Stethoscope aria-hidden="true" />
+              <span>{t.clinicalChart.visitForm.saveVisit}</span>
+            </BigButton>
+          </form>
+        </InfoCard>
       )}
 
       {activeDrawer === "vitals" && (
-        <Card className="border-2 border-[#1F8A5B]">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle>{t.clinicalChart.vitalsForm.title}</CardTitle>
-            <Button
+        <InfoCard
+          highlighted
+          title={t.clinicalChart.vitalsForm.title}
+          headerAction={
+            <BigButton
               type="button"
-              variant="ghost"
-              size="sm"
+              variant="outline"
               onClick={() => setActiveDrawer("none")}
             >
               <X aria-hidden="true" />
               <span>{t.common.close}</span>
-            </Button>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSaveVitals} className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="doc-v-date">{t.vitals.dateLabel}</Label>
-                  <Input
-                    id="doc-v-date"
-                    type="date"
-                    value={vDate}
-                    onChange={(e) => setVDate(e.target.value)}
-                    required
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="doc-v-sys">{t.vitals.bpSystolicLabel}</Label>
-                  <Input
-                    id="doc-v-sys"
-                    type="number"
-                    value={vBpSys}
-                    onChange={(e) => setVBpSys(e.target.value)}
-                    placeholder="120"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="doc-v-dia">{t.vitals.bpDiastolicLabel}</Label>
-                  <Input
-                    id="doc-v-dia"
-                    type="number"
-                    value={vBpDia}
-                    onChange={(e) => setVBpDia(e.target.value)}
-                    placeholder="80"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="doc-v-pulse">{t.vitals.pulseLabel}</Label>
-                  <Input
-                    id="doc-v-pulse"
-                    type="number"
-                    value={vPulse}
-                    onChange={(e) => setVPulse(e.target.value)}
-                    placeholder="72"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="doc-v-temp">
-                    {t.vitals.temperatureLabel}
-                  </Label>
-                  <Input
-                    id="doc-v-temp"
-                    type="number"
-                    step="0.1"
-                    value={vTemp}
-                    onChange={(e) => setVTemp(e.target.value)}
-                    placeholder="36.8"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="doc-v-weight">{t.vitals.weightLabel}</Label>
-                  <Input
-                    id="doc-v-weight"
-                    type="number"
-                    step="0.1"
-                    value={vWeight}
-                    onChange={(e) => setVWeight(e.target.value)}
-                    placeholder="64"
-                  />
-                </div>
-              </div>
-              <Button type="submit" size="lg" disabled={savingVitals}>
-                <Activity aria-hidden="true" />
-                <span>{t.vitals.saveButton}</span>
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
+            </BigButton>
+          }
+        >
+          <form onSubmit={handleSaveVitals} className="space-y-4">
+            <FormField id="doc-v-date" label={t.vitals.dateLabel} required>
+              <Input
+                id="doc-v-date"
+                type="date"
+                value={vDate}
+                onChange={(e) => setVDate(e.target.value)}
+                required
+              />
+            </FormField>
+
+            <FormField id="doc-v-sys" label={t.vitals.bpSystolicLabel}>
+              <Input
+                id="doc-v-sys"
+                type="number"
+                value={vBpSys}
+                onChange={(e) => setVBpSys(e.target.value)}
+                placeholder="120"
+              />
+            </FormField>
+
+            <FormField id="doc-v-dia" label={t.vitals.bpDiastolicLabel}>
+              <Input
+                id="doc-v-dia"
+                type="number"
+                value={vBpDia}
+                onChange={(e) => setVBpDia(e.target.value)}
+                placeholder="80"
+              />
+            </FormField>
+
+            <FormField id="doc-v-pulse" label={t.vitals.pulseLabel}>
+              <Input
+                id="doc-v-pulse"
+                type="number"
+                value={vPulse}
+                onChange={(e) => setVPulse(e.target.value)}
+                placeholder="72"
+              />
+            </FormField>
+
+            <FormField id="doc-v-temp" label={t.vitals.temperatureLabel}>
+              <Input
+                id="doc-v-temp"
+                type="number"
+                step="0.1"
+                value={vTemp}
+                onChange={(e) => setVTemp(e.target.value)}
+                placeholder="36.8"
+              />
+            </FormField>
+
+            <FormField id="doc-v-weight" label={t.vitals.weightLabel}>
+              <Input
+                id="doc-v-weight"
+                type="number"
+                step="0.1"
+                value={vWeight}
+                onChange={(e) => setVWeight(e.target.value)}
+                placeholder="64"
+              />
+            </FormField>
+
+            <BigButton type="submit" disabled={savingVitals}>
+              <Activity aria-hidden="true" />
+              <span>{t.vitals.saveButton}</span>
+            </BigButton>
+          </form>
+        </InfoCard>
       )}
 
       {activeDrawer === "upload" && !isNurse && (
-        <Card className="border-2 border-[#1F8A5B]">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle>{t.clinicalChart.uploadForm.title}</CardTitle>
-            <Button
+        <InfoCard
+          highlighted
+          title={t.clinicalChart.uploadForm.title}
+          headerAction={
+            <BigButton
               type="button"
-              variant="ghost"
-              size="sm"
+              variant="outline"
               onClick={() => setActiveDrawer("none")}
             >
               <X aria-hidden="true" />
               <span>{t.common.close}</span>
-            </Button>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSaveClinicalUpload} className="space-y-4">
-              <p className="rounded-xl bg-[#EAF6EF] px-4 py-3 text-sm font-medium text-[#0F3D2E]">
-                {t.clinicalChart.uploadForm.cannotDeleteNotice}
-              </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="doc-up-cat">{t.records.filterTypeLabel}</Label>
-                  <select
-                    id="doc-up-cat"
-                    value={uploadCategory}
-                    onChange={(e) =>
-                      setUploadCategory(e.target.value as FileCategory)
-                    }
-                    className="flex min-h-[52px] w-full rounded-xl border border-[#B8DEC9] bg-white px-4 py-2 text-base text-[#0F3D2E]"
-                  >
-                    {CATEGORY_ORDER.map((cat) => (
-                      <option key={cat} value={cat}>
-                        {t.records.categories[cat]}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="doc-up-date">
-                    {t.records.upload.reportDateLabel}
-                  </Label>
-                  <Input
-                    id="doc-up-date"
-                    type="date"
-                    value={uploadDate}
-                    onChange={(e) => setUploadDate(e.target.value)}
-                  />
-                </div>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="doc-up-title">
-                  {t.records.upload.reportTitleLabel}
-                </Label>
-                <Input
-                  id="doc-up-title"
-                  value={uploadTitle}
-                  onChange={(e) => setUploadTitle(e.target.value)}
-                  placeholder={t.records.upload.reportTitlePlaceholder}
-                  required
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="doc-up-file">
-                  {t.records.upload.chooseFilesButton}
-                </Label>
-                <Input
-                  id="doc-up-file"
-                  type="file"
-                  accept={ACCEPTED_FILE_INPUT}
-                  onChange={(e) => setUploadFile(e.target.files?.[0] ?? null)}
-                  required
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="doc-up-notes">
-                  {t.records.upload.notesLabel}
-                </Label>
-                <Input
-                  id="doc-up-notes"
-                  value={uploadNotes}
-                  onChange={(e) => setUploadNotes(e.target.value)}
-                />
-              </div>
-              <Button type="submit" size="lg" disabled={savingUpload}>
-                <Upload aria-hidden="true" />
-                <span>{t.records.upload.uploadButton}</span>
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
+            </BigButton>
+          }
+        >
+          <form onSubmit={handleSaveClinicalUpload} className="space-y-4">
+            <p className="rounded-xl border border-[#75B090] bg-[#EAF6EF] px-4 py-3 text-[0.95rem] font-semibold text-[#0B2E22] break-words">
+              {t.clinicalChart.uploadForm.cannotDeleteNotice}
+            </p>
+
+            <FormField id="doc-up-cat" label={t.records.filterTypeLabel} required>
+              <select
+                id="doc-up-cat"
+                value={uploadCategory}
+                onChange={(e) =>
+                  setUploadCategory(e.target.value as FileCategory)
+                }
+                className="flex min-h-[56px] w-full rounded-xl border-2 border-[#75B090] bg-white px-4 py-2 text-[1rem] text-[#0B2E22]"
+              >
+                {CATEGORY_ORDER.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {t.records.categories[cat]}
+                  </option>
+                ))}
+              </select>
+            </FormField>
+
+            <FormField
+              id="doc-up-date"
+              label={t.records.upload.reportDateLabel}
+              optionalText={t.common.optional}
+            >
+              <Input
+                id="doc-up-date"
+                type="date"
+                value={uploadDate}
+                onChange={(e) => setUploadDate(e.target.value)}
+              />
+            </FormField>
+
+            <FormField
+              id="doc-up-title"
+              label={t.records.upload.reportTitleLabel}
+              required
+            >
+              <Input
+                id="doc-up-title"
+                value={uploadTitle}
+                onChange={(e) => setUploadTitle(e.target.value)}
+                placeholder={t.records.upload.reportTitlePlaceholder}
+                required
+              />
+            </FormField>
+
+            <FormField
+              id="doc-up-file"
+              label={t.records.upload.chooseFilesButton}
+              required
+            >
+              <Input
+                id="doc-up-file"
+                type="file"
+                accept={ACCEPTED_FILE_INPUT}
+                onChange={(e) => setUploadFile(e.target.files?.[0] ?? null)}
+                required
+              />
+            </FormField>
+
+            <FormField
+              id="doc-up-notes"
+              label={t.records.upload.notesLabel}
+              optionalText={t.common.optional}
+            >
+              <Input
+                id="doc-up-notes"
+                value={uploadNotes}
+                onChange={(e) => setUploadNotes(e.target.value)}
+              />
+            </FormField>
+
+            <BigButton type="submit" disabled={savingUpload}>
+              <Upload aria-hidden="true" />
+              <span>{t.records.upload.uploadButton}</span>
+            </BigButton>
+          </form>
+        </InfoCard>
       )}
 
       {activeDrawer === "allergy" && !isNurse && (
-        <Card className="border-2 border-[#C23B22]">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle>{t.clinicalChart.allergiesSection.addTitle}</CardTitle>
-            <Button
+        <InfoCard
+          className="border-2 border-[#B5301B]"
+          title={t.clinicalChart.allergiesSection.addTitle}
+          headerAction={
+            <BigButton
               type="button"
-              variant="ghost"
-              size="sm"
+              variant="outline"
               onClick={() => setActiveDrawer("none")}
             >
               <X aria-hidden="true" />
               <span>{t.common.close}</span>
-            </Button>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleAddAllergy} className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="allergy-name">
-                    {t.clinicalChart.allergiesSection.allergenLabel}
-                  </Label>
-                  <Input
-                    id="allergy-name"
-                    value={allergen}
-                    onChange={(e) => setAllergen(e.target.value)}
-                    placeholder={
-                      t.clinicalChart.allergiesSection.allergenPlaceholder
-                    }
-                    required
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="allergy-react">
-                    {t.clinicalChart.allergiesSection.reactionLabel}
-                  </Label>
-                  <Input
-                    id="allergy-react"
-                    value={allergyReaction}
-                    onChange={(e) => setAllergyReaction(e.target.value)}
-                    placeholder={
-                      t.clinicalChart.allergiesSection.reactionPlaceholder
-                    }
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="allergy-sev">
-                    {t.clinicalChart.allergiesSection.severityLabel}
-                  </Label>
-                  <select
-                    id="allergy-sev"
-                    value={allergySeverity}
-                    onChange={(e) =>
-                      setAllergySeverity(e.target.value as AllergySeverity)
-                    }
-                    className="flex min-h-[52px] w-full rounded-xl border border-[#B8DEC9] bg-white px-4 py-2 text-base text-[#0F3D2E]"
-                  >
-                    <option value="mild">
-                      {t.clinicalChart.allergiesSection.severityMild}
-                    </option>
-                    <option value="moderate">
-                      {t.clinicalChart.allergiesSection.severityModerate}
-                    </option>
-                    <option value="severe">
-                      {t.clinicalChart.allergiesSection.severitySevere}
-                    </option>
-                  </select>
-                </div>
-              </div>
-              <Button
-                type="submit"
-                size="lg"
-                variant="coral"
-                disabled={savingAllergy}
+            </BigButton>
+          }
+        >
+          <form onSubmit={handleAddAllergy} className="space-y-4">
+            <FormField
+              id="allergy-name"
+              label={t.clinicalChart.allergiesSection.allergenLabel}
+              required
+            >
+              <Input
+                id="allergy-name"
+                value={allergen}
+                onChange={(e) => setAllergen(e.target.value)}
+                placeholder={
+                  t.clinicalChart.allergiesSection.allergenPlaceholder
+                }
+                required
+              />
+            </FormField>
+
+            <FormField
+              id="allergy-react"
+              label={t.clinicalChart.allergiesSection.reactionLabel}
+              optionalText={t.common.optional}
+            >
+              <Input
+                id="allergy-react"
+                value={allergyReaction}
+                onChange={(e) => setAllergyReaction(e.target.value)}
+                placeholder={
+                  t.clinicalChart.allergiesSection.reactionPlaceholder
+                }
+              />
+            </FormField>
+
+            <FormField
+              id="allergy-sev"
+              label={t.clinicalChart.allergiesSection.severityLabel}
+            >
+              <select
+                id="allergy-sev"
+                value={allergySeverity}
+                onChange={(e) =>
+                  setAllergySeverity(e.target.value as AllergySeverity)
+                }
+                className="flex min-h-[56px] w-full rounded-xl border-2 border-[#75B090] bg-white px-4 py-2 text-[1rem] text-[#0B2E22]"
               >
-                <AlertTriangle aria-hidden="true" />
-                <span>{t.clinicalChart.allergiesSection.saveAllergy}</span>
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
+                <option value="mild">
+                  {t.clinicalChart.allergiesSection.severityMild}
+                </option>
+                <option value="moderate">
+                  {t.clinicalChart.allergiesSection.severityModerate}
+                </option>
+                <option value="severe">
+                  {t.clinicalChart.allergiesSection.severitySevere}
+                </option>
+              </select>
+            </FormField>
+
+            <BigButton type="submit" variant="coral" disabled={savingAllergy}>
+              <AlertTriangle aria-hidden="true" />
+              <span>{t.clinicalChart.allergiesSection.saveAllergy}</span>
+            </BigButton>
+          </form>
+        </InfoCard>
       )}
 
-      {/* TABS BAR (Doctors see all 7 tabs; Nurses stay strictly in Vitals & Intake) */}
+      {/* TABS BAR */}
       {!isNurse && (
         <div
           role="tablist"
           aria-label="Patient record sections"
-          className="flex flex-wrap gap-2 rounded-2xl border border-[#B8DEC9] bg-white p-2"
+          className="flex flex-wrap gap-2 rounded-2xl border-2 border-[#75B090] bg-white p-2 min-w-0"
         >
           {tabItems.map((tab) => {
             const active = activeTab === tab.id;
@@ -1617,14 +1642,14 @@ export function SharedPatientView({
                 type="button"
                 aria-selected={active}
                 onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex min-h-[48px] items-center gap-2 rounded-xl px-4 py-2.5 text-base font-semibold transition-colors cursor-pointer ${
+                className={`inline-flex min-h-[52px] items-center gap-2 rounded-xl px-4 py-2.5 text-[0.95rem] font-bold transition-colors cursor-pointer ${
                   active
-                    ? "bg-[#1F8A5B] text-white"
-                    : "text-[#0F3D2E] hover:bg-[#EAF6EF]"
+                    ? "bg-[#17724B] text-white"
+                    : "border border-transparent text-[#0B2E22] hover:bg-[#EAF6EF]"
                 }`}
               >
                 {tab.icon}
-                <span>{tab.label}</span>
+                <span className="break-words">{tab.label}</span>
               </button>
             );
           })}
@@ -1632,133 +1657,131 @@ export function SharedPatientView({
       )}
 
       {loading ? (
-        <Card>
-          <CardContent className="p-8 text-center text-lg text-[#2A5C4A]">
+        <InfoCard>
+          <p className="py-4 text-center text-[1rem] text-[#1B4838]">
             {t.common.loading}
-          </CardContent>
-        </Card>
+          </p>
+        </InfoCard>
       ) : isNurse ? (
-        /* NURSE VIEW: Vitals & Intake only */
         <div className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>{t.vitals.chartTitle}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <VitalsRechartsChart
-                rows={vitals}
-                emptyLabel={t.vitals.chartEmpty}
-                bpLabel={t.vitals.bpLabel}
-                pulseLabel={t.vitals.pulseLabel}
-              />
-            </CardContent>
-          </Card>
+          <InfoCard title={t.vitals.chartTitle}>
+            <VitalsRechartsChart
+              rows={vitals}
+              emptyLabel={t.vitals.chartEmpty}
+              bpLabel={t.vitals.bpLabel}
+              pulseLabel={t.vitals.pulseLabel}
+            />
+          </InfoCard>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>{t.doctor.vitalsSectionTitle}</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              {vitals.length === 0 ? (
-                <p className="text-base text-[#2A5C4A]">{t.vitals.emptyTitle}</p>
-              ) : (
-                vitals.map((v) => (
-                  <div
-                    key={v.id}
-                    className="rounded-xl border border-[#B8DEC9] bg-[#EAF6EF] p-4 space-y-1"
-                  >
-                    <p className="text-sm font-bold text-[#0F3D2E] tabular-nums">
-                      {v.date}
-                    </p>
-                    <p className="text-base text-[#0F3D2E] tabular-nums">
-                      {[
-                        v.bp_systolic && v.bp_diastolic
-                          ? `${t.vitals.bpLabel}: ${v.bp_systolic}/${v.bp_diastolic}`
-                          : null,
-                        v.pulse !== null
-                          ? `${v.pulse} ${t.vitals.pulseUnit}`
-                          : null,
-                        v.temperature !== null
-                          ? `${v.temperature} ${t.vitals.tempUnit}`
-                          : null,
-                        v.weight_kg !== null
-                          ? `${v.weight_kg} ${t.vitals.weightUnit}`
-                          : null,
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </p>
-                  </div>
-                ))
-              )}
-            </CardContent>
-          </Card>
+          <InfoCard title={t.doctor.vitalsSectionTitle} contentClassName="space-y-3">
+            {vitals.length === 0 ? (
+              <p className="text-[1rem] text-[#1B4838]">{t.vitals.emptyTitle}</p>
+            ) : (
+              vitals.map((v) => (
+                <div
+                  key={v.id}
+                  className="rounded-xl border-2 border-[#75B090] bg-[#EAF6EF] p-4 space-y-1 min-w-0"
+                >
+                  <p className="text-[0.9rem] font-bold text-[#0B2E22] tabular-nums">
+                    {v.date}
+                  </p>
+                  <p className="text-[1rem] text-[#0B2E22] tabular-nums break-words">
+                    {[
+                      v.bp_systolic && v.bp_diastolic
+                        ? `${t.vitals.bpLabel}: ${v.bp_systolic}/${v.bp_diastolic}`
+                        : null,
+                      v.pulse !== null
+                        ? `${v.pulse} ${t.vitals.pulseUnit}`
+                        : null,
+                      v.temperature !== null
+                        ? `${v.temperature} ${t.vitals.tempUnit}`
+                        : null,
+                      v.weight_kg !== null
+                        ? `${v.weight_kg} ${t.vitals.weightUnit}`
+                        : null,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
+                </div>
+              ))
+            )}
+          </InfoCard>
         </div>
       ) : (
-        /* DOCTOR TAB PANELS */
         <>
           {/* 1. TIMELINE */}
           {activeTab === "timeline" && (
             <div className="space-y-4">
-              <Card>
-                <CardContent className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div className="flex flex-wrap gap-2">
-                    {[
-                      { id: "all", label: t.clinicalChart.timelineFilterAll },
-                      { id: "visit", label: t.clinicalChart.timelineFilterVisits },
-                      { id: "treatment", label: t.clinicalChart.timelineFilterTreatments },
-                      { id: "test", label: t.clinicalChart.timelineFilterTests },
-                      { id: "prescription", label: t.clinicalChart.timelineFilterPrescriptions },
-                      { id: "note", label: t.clinicalChart.timelineFilterNotes },
-                    ].map((f) => (
-                      <button
-                        key={f.id}
-                        type="button"
-                        onClick={() => setTimelineFilter(f.id)}
-                        className={`min-h-[44px] rounded-xl border px-3.5 py-2 text-sm font-semibold cursor-pointer ${
-                          timelineFilter === f.id
-                            ? "border-[#1F8A5B] bg-[#CFEBDD] text-[#0F3D2E]"
-                            : "border-[#B8DEC9] bg-white text-[#2A5C4A]"
-                        }`}
-                      >
-                        {f.label}
-                      </button>
-                    ))}
-                  </div>
+              <InfoCard contentClassName="space-y-4">
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    { id: "all", label: t.clinicalChart.timelineFilterAll },
+                    { id: "visit", label: t.clinicalChart.timelineFilterVisits },
+                    {
+                      id: "treatment",
+                      label: t.clinicalChart.timelineFilterTreatments,
+                    },
+                    { id: "test", label: t.clinicalChart.timelineFilterTests },
+                    {
+                      id: "prescription",
+                      label: t.clinicalChart.timelineFilterPrescriptions,
+                    },
+                    { id: "note", label: t.clinicalChart.timelineFilterNotes },
+                  ].map((f) => (
+                    <button
+                      key={f.id}
+                      type="button"
+                      onClick={() => setTimelineFilter(f.id)}
+                      className={`min-h-[48px] rounded-xl border-2 px-3.5 py-2 text-[0.9rem] font-bold cursor-pointer ${
+                        timelineFilter === f.id
+                          ? "border-[#17724B] bg-[#D5EDE0] text-[#0B2E22]"
+                          : "border-[#75B090] bg-white text-[#0B2E22]"
+                      }`}
+                    >
+                      {f.label}
+                    </button>
+                  ))}
+                </div>
+
+                <FormField
+                  id="timeline-search-input"
+                  label={t.records.searchPlaceholder}
+                >
                   <Input
+                    id="timeline-search-input"
                     value={timelineSearch}
                     onChange={(e) => setTimelineSearch(e.target.value)}
                     placeholder={t.records.searchPlaceholder}
-                    className="sm:max-w-xs"
                   />
-                </CardContent>
-              </Card>
+                </FormField>
+              </InfoCard>
 
               {filteredTimeline.length === 0 ? (
-                <Card>
-                  <CardContent className="p-8 text-center text-base text-[#2A5C4A]">
+                <InfoCard>
+                  <p className="py-4 text-center text-[1rem] text-[#1B4838]">
                     {t.clinicalChart.timelineEmpty}
-                  </CardContent>
-                </Card>
+                  </p>
+                </InfoCard>
               ) : (
                 <div className="space-y-3">
                   {filteredTimeline.map((item) => (
-                    <Card key={`${item.item_type}-${item.item_id}`}>
-                      <CardContent className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div className="space-y-1">
-                          <p className="text-sm font-bold text-[#1F8A5B] tabular-nums">
+                    <InfoCard key={`${item.item_type}-${item.item_id}`}>
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-w-0">
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <p className="text-[0.85rem] font-bold text-[#17724B] tabular-nums">
                             {item.event_date} · {item.item_type.toUpperCase()}
                           </p>
-                          <h3 className="text-lg font-bold text-[#0F3D2E]">
+                          <h3 className="text-[1.15rem] font-bold text-[#0B2E22] break-words">
                             {item.title}
                           </h3>
                           {item.subtitle && (
-                            <p className="text-base text-[#0F3D2E]">
+                            <p className="text-[1rem] text-[#0B2E22] break-words">
                               {item.subtitle}
                             </p>
                           )}
                           {(item.actor_name || item.hospital_name) && (
-                            <p className="text-sm text-[#2A5C4A]">
+                            <p className="text-[0.9rem] text-[#1B4838] break-words">
                               {[item.actor_name, item.hospital_name]
                                 .filter(Boolean)
                                 .join(" · ")}
@@ -1766,17 +1789,17 @@ export function SharedPatientView({
                           )}
                         </div>
                         {item.file_id && (
-                          <Button
+                          <BigButton
                             type="button"
-                            variant="secondary"
+                            variant="outline"
                             onClick={() => handleOpenTimelineFile(item.file_id!)}
                           >
                             <ExternalLink aria-hidden="true" />
                             <span>{t.records.viewFile}</span>
-                          </Button>
+                          </BigButton>
                         )}
-                      </CardContent>
-                    </Card>
+                      </div>
+                    </InfoCard>
                   ))}
                 </div>
               )}
@@ -1785,83 +1808,94 @@ export function SharedPatientView({
 
           {/* 2. FAMILY HISTORY */}
           {activeTab === "family" && (
-            <Card>
-              <CardHeader>
-                <CardTitle>{t.doctor.familySectionTitle}</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                {familyHistory.length === 0 ? (
-                  <p className="text-base text-[#2A5C4A]">
-                    {t.familyHistory.emptyTitle}
-                  </p>
-                ) : (
-                  familyHistory.map((item) => {
-                    const isHereditary =
-                      (conditionCounts.get(
-                        item.condition.trim().toLowerCase()
-                      ) ?? 0) > 1;
-                    return (
-                      <div
-                        key={item.id}
-                        className="rounded-xl border border-[#B8DEC9] bg-[#EAF6EF] p-4 space-y-1"
-                      >
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <p className="text-base font-bold text-[#0F3D2E]">
-                            {item.condition} — {item.relation}
-                          </p>
-                          {isHereditary && (
-                            <span className="rounded-lg bg-[#CFEBDD] px-2.5 py-1 text-xs font-semibold text-[#0F3D2E]">
-                              {t.familyHistory.hereditaryLabel}
-                            </span>
-                          )}
-                        </div>
-                        {item.onset_age !== null && (
-                          <p className="text-sm text-[#2A5C4A]">
-                            {t.familyHistory.ageYears.replace(
-                              "{age}",
-                              String(item.onset_age)
-                            )}
-                          </p>
-                        )}
-                        {item.notes && (
-                          <p className="text-sm text-[#0F3D2E]">{item.notes}</p>
+            <InfoCard
+              title={t.doctor.familySectionTitle}
+              contentClassName="space-y-3"
+            >
+              {familyHistory.length === 0 ? (
+                <p className="text-[1rem] text-[#1B4838]">
+                  {t.familyHistory.emptyTitle}
+                </p>
+              ) : (
+                familyHistory.map((item) => {
+                  const isHereditary =
+                    (conditionCounts.get(
+                      item.condition.trim().toLowerCase()
+                    ) ?? 0) > 1;
+                  return (
+                    <div
+                      key={item.id}
+                      className="rounded-xl border-2 border-[#75B090] bg-[#EAF6EF] p-4 space-y-1 min-w-0"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className="text-[1rem] font-bold text-[#0B2E22] break-words">
+                          {item.condition} — {item.relation}
+                        </p>
+                        {isHereditary && (
+                          <span className="rounded-xl border border-[#17724B] bg-[#D5EDE0] px-3 py-1 text-[0.85rem] font-bold text-[#0B2E22]">
+                            {t.familyHistory.hereditaryLabel}
+                          </span>
                         )}
                       </div>
-                    );
-                  })
-                )}
-              </CardContent>
-            </Card>
+                      {item.onset_age !== null && (
+                        <p className="text-[0.9rem] text-[#1B4838]">
+                          {t.familyHistory.ageYears.replace(
+                            "{age}",
+                            String(item.onset_age)
+                          )}
+                        </p>
+                      )}
+                      {item.notes && (
+                        <p className="text-[0.95rem] text-[#0B2E22] break-words">
+                          {item.notes}
+                        </p>
+                      )}
+                    </div>
+                  );
+                })
+              )}
+            </InfoCard>
           )}
 
-          {/* 3. FILES (Same grouping & 60s signed-URL viewer, NO delete for doctors) */}
+          {/* 3. FILES */}
           {activeTab === "files" && (
             <div className="space-y-5">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-[#B8DEC9] bg-white p-4">
-                <p className="text-sm font-medium text-[#2A5C4A]">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border-2 border-[#75B090] bg-white p-4 min-w-0">
+                <p className="text-[0.95rem] font-semibold text-[#1B4838] break-words">
                   {t.clinicalChart.cannotDeletePatientItemsNotice}
                 </p>
-                <Button
+                <BigButton
                   type="button"
-                  variant="secondary"
+                  variant="outline"
                   onClick={() => setActiveDrawer("upload")}
                 >
                   <FilePlus2 aria-hidden="true" />
                   <span>{t.clinicalChart.actions.uploadFile}</span>
-                </Button>
+                </BigButton>
               </div>
 
-              <Card>
-                <CardContent className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <InfoCard contentClassName="space-y-4">
+                <FormField
+                  id="doc-file-search"
+                  label={t.records.searchPlaceholder}
+                >
                   <Input
+                    id="doc-file-search"
                     value={fileSearch}
                     onChange={(e) => setFileSearch(e.target.value)}
                     placeholder={t.records.searchPlaceholder}
                   />
+                </FormField>
+
+                <FormField
+                  id="doc-file-cat-filter"
+                  label={t.records.filterTypeLabel}
+                >
                   <select
+                    id="doc-file-cat-filter"
                     value={fileCatFilter}
                     onChange={(e) => setFileCatFilter(e.target.value)}
-                    className="flex min-h-[52px] w-full rounded-xl border border-[#B8DEC9] bg-white px-4 py-2 text-base text-[#0F3D2E]"
+                    className="flex min-h-[56px] w-full rounded-xl border-2 border-[#75B090] bg-white px-4 py-2 text-[1rem] text-[#0B2E22]"
                   >
                     <option value="all">{t.records.filterAllTypes}</option>
                     {CATEGORY_ORDER.map((cat) => (
@@ -1870,61 +1904,62 @@ export function SharedPatientView({
                       </option>
                     ))}
                   </select>
-                </CardContent>
-              </Card>
+                </FormField>
+              </InfoCard>
 
               {groupedFiles.size === 0 ? (
-                <Card>
-                  <CardContent className="p-8 text-center text-base text-[#2A5C4A]">
+                <InfoCard>
+                  <p className="py-4 text-center text-[1rem] text-[#1B4838]">
                     {t.records.noRecordsTitle}
-                  </CardContent>
-                </Card>
+                  </p>
+                </InfoCard>
               ) : (
                 Array.from(groupedFiles.entries()).map(([cat, list]) => (
-                  <section key={cat} className="space-y-3">
+                  <section key={cat} className="space-y-3 min-w-0">
                     <div className="flex items-center gap-2.5">
                       <CategoryIcon category={cat} />
-                      <h3 className="text-xl font-bold text-[#0F3D2E]">
+                      <h3 className="text-[1.25rem] font-bold text-[#0B2E22] break-words">
                         {t.records.categories[cat]} ({list.length})
                       </h3>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {list.map((file) => (
-                        <Card key={file.id}>
-                          <CardContent className="p-5 flex flex-col justify-between gap-4 h-full">
-                            <div className="space-y-1.5">
-                              {file.category === "allergy_record" && (
-                                <AllergyWarning message={file.title} />
-                              )}
-                              <h4 className="text-lg font-bold text-[#0F3D2E]">
-                                {file.title}
-                              </h4>
-                              <p className="text-sm text-[#2A5C4A]">
-                                {[
-                                  file.report_date,
-                                  file.hospitals?.name,
-                                  file.doctor_name,
-                                ]
-                                  .filter(Boolean)
-                                  .join(" · ")}
+                        <InfoCard
+                          key={file.id}
+                          contentClassName="flex flex-col justify-between gap-4 h-full"
+                        >
+                          <div className="space-y-1.5 min-w-0">
+                            {file.category === "allergy_record" && (
+                              <AllergyWarning message={file.title} />
+                            )}
+                            <h4 className="text-[1.1rem] font-bold text-[#0B2E22] break-words">
+                              {file.title}
+                            </h4>
+                            <p className="text-[0.9rem] text-[#1B4838] break-words">
+                              {[
+                                file.report_date,
+                                file.hospitals?.name,
+                                file.doctor_name,
+                              ]
+                                .filter(Boolean)
+                                .join(" · ")}
+                            </p>
+                            {file.notes && (
+                              <p className="text-[0.95rem] text-[#0B2E22] break-words">
+                                {file.notes}
                               </p>
-                              {file.notes && (
-                                <p className="text-base text-[#0F3D2E]">
-                                  {file.notes}
-                                </p>
-                              )}
-                            </div>
+                            )}
+                          </div>
 
-                            <Button
-                              type="button"
-                              variant="secondary"
-                              onClick={() => void openFileViewer(file)}
-                            >
-                              <ExternalLink aria-hidden="true" />
-                              <span>{t.doctor.viewReportButton}</span>
-                            </Button>
-                          </CardContent>
-                        </Card>
+                          <BigButton
+                            type="button"
+                            variant="outline"
+                            onClick={() => void openFileViewer(file)}
+                          >
+                            <ExternalLink aria-hidden="true" />
+                            <span>{t.doctor.viewReportButton}</span>
+                          </BigButton>
+                        </InfoCard>
                       ))}
                     </div>
                   </section>
@@ -1945,139 +1980,144 @@ export function SharedPatientView({
                 }}
               />
 
-              <Card className="no-print">
-                <CardHeader>
-                  <CardTitle>{t.clinicalChart.medicineForm.title}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <form onSubmit={handleAddMedicine} className="space-y-4">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label htmlFor="med-name">
-                          {t.clinicalChart.medicineForm.nameLabel}
-                        </Label>
-                        <Input
-                          id="med-name"
-                          value={medName}
-                          onChange={(e) => setMedName(e.target.value)}
-                          placeholder={t.clinicalChart.medicineForm.namePlaceholder}
-                          required
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="med-dosage">
-                          {t.clinicalChart.medicineForm.dosageLabel}
-                        </Label>
-                        <Input
-                          id="med-dosage"
-                          value={medDosage}
-                          onChange={(e) => setMedDosage(e.target.value)}
-                          placeholder={t.clinicalChart.medicineForm.dosagePlaceholder}
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="med-freq">
-                          {t.clinicalChart.medicineForm.frequencyLabel}
-                        </Label>
-                        <Input
-                          id="med-freq"
-                          value={medFrequency}
-                          onChange={(e) => setMedFrequency(e.target.value)}
-                          placeholder={
-                            t.clinicalChart.medicineForm.frequencyPlaceholder
-                          }
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="med-cond">
-                          {t.clinicalChart.medicineForm.conditionLabel}
-                        </Label>
-                        <select
-                          id="med-cond"
-                          value={medConditionId}
-                          onChange={(e) => setMedConditionId(e.target.value)}
-                          className="flex min-h-[52px] w-full rounded-xl border border-[#B8DEC9] bg-white px-4 py-2 text-base text-[#0F3D2E]"
-                        >
-                          <option value="">
-                            {t.clinicalChart.visitForm.noConditionLink}
-                          </option>
-                          {conditions.map((c) => (
-                            <option key={c.id} value={c.id}>
-                              {c.name}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="med-start">
-                          {t.clinicalChart.medicineForm.startedDateLabel}
-                        </Label>
-                        <Input
-                          id="med-start"
-                          type="date"
-                          value={medStart}
-                          onChange={(e) => setMedStart(e.target.value)}
-                        />
-                      </div>
-                    </div>
+              <InfoCard
+                className="no-print"
+                title={t.clinicalChart.medicineForm.title}
+              >
+                <form onSubmit={handleAddMedicine} className="space-y-4">
+                  <FormField
+                    id="med-name"
+                    label={t.clinicalChart.medicineForm.nameLabel}
+                    required
+                  >
+                    <Input
+                      id="med-name"
+                      value={medName}
+                      onChange={(e) => setMedName(e.target.value)}
+                      placeholder={t.clinicalChart.medicineForm.namePlaceholder}
+                      required
+                    />
+                  </FormField>
 
-                    <label className="flex items-center gap-3 text-base font-semibold text-[#0F3D2E] cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={medCurrent}
-                        onChange={(e) => setMedCurrent(e.target.checked)}
-                        className="size-5 accent-[#1F8A5B]"
-                      />
-                      <span>{t.clinicalChart.medicineForm.isCurrentLabel}</span>
-                    </label>
+                  <FormField
+                    id="med-dosage"
+                    label={t.clinicalChart.medicineForm.dosageLabel}
+                    optionalText={t.common.optional}
+                  >
+                    <Input
+                      id="med-dosage"
+                      value={medDosage}
+                      onChange={(e) => setMedDosage(e.target.value)}
+                      placeholder={t.clinicalChart.medicineForm.dosagePlaceholder}
+                    />
+                  </FormField>
 
-                    <Button type="submit" size="lg" disabled={savingMed}>
-                      <Pill aria-hidden="true" />
-                      <span>{t.clinicalChart.medicineForm.saveButton}</span>
-                    </Button>
-                  </form>
-                </CardContent>
-              </Card>
+                  <FormField
+                    id="med-freq"
+                    label={t.clinicalChart.medicineForm.frequencyLabel}
+                    optionalText={t.common.optional}
+                  >
+                    <Input
+                      id="med-freq"
+                      value={medFrequency}
+                      onChange={(e) => setMedFrequency(e.target.value)}
+                      placeholder={
+                        t.clinicalChart.medicineForm.frequencyPlaceholder
+                      }
+                    />
+                  </FormField>
+
+                  <FormField
+                    id="med-cond"
+                    label={t.clinicalChart.medicineForm.conditionLabel}
+                    optionalText={t.common.optional}
+                  >
+                    <select
+                      id="med-cond"
+                      value={medConditionId}
+                      onChange={(e) => setMedConditionId(e.target.value)}
+                      className="flex min-h-[56px] w-full rounded-xl border-2 border-[#75B090] bg-white px-4 py-2 text-[1rem] text-[#0B2E22]"
+                    >
+                      <option value="">
+                        {t.clinicalChart.visitForm.noConditionLink}
+                      </option>
+                      {conditions.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name}
+                        </option>
+                      ))}
+                    </select>
+                  </FormField>
+
+                  <FormField
+                    id="med-start"
+                    label={t.clinicalChart.medicineForm.startedDateLabel}
+                    optionalText={t.common.optional}
+                  >
+                    <Input
+                      id="med-start"
+                      type="date"
+                      value={medStart}
+                      onChange={(e) => setMedStart(e.target.value)}
+                    />
+                  </FormField>
+
+                  <label className="flex min-h-[48px] items-center gap-3 text-[1rem] font-semibold text-[#0B2E22] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={medCurrent}
+                      onChange={(e) => setMedCurrent(e.target.checked)}
+                      className="size-6 shrink-0 accent-[#17724B]"
+                    />
+                    <span className="break-words">
+                      {t.clinicalChart.medicineForm.isCurrentLabel}
+                    </span>
+                  </label>
+
+                  <BigButton type="submit" variant="outline" disabled={savingMed}>
+                    <Pill aria-hidden="true" />
+                    <span>{t.clinicalChart.medicineForm.saveButton}</span>
+                  </BigButton>
+                </form>
+              </InfoCard>
 
               {medicines.length === 0 ? (
-                <Card>
-                  <CardContent className="p-8 text-center text-base text-[#2A5C4A]">
+                <InfoCard>
+                  <p className="py-4 text-center text-[1rem] text-[#1B4838]">
                     {t.clinicalChart.medicineForm.emptyTitle}
-                  </CardContent>
-                </Card>
+                  </p>
+                </InfoCard>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {medicines.map((m) => (
-                    <Card key={m.id}>
-                      <CardContent className="p-5 space-y-2">
-                        <div className="flex items-center justify-between gap-2">
-                          <h4 className="text-lg font-bold text-[#0F3D2E]">
-                            {m.name} {m.dosage ?? ""}
-                          </h4>
-                          <span
-                            className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${
-                              m.is_current
-                                ? "bg-[#CFEBDD] text-[#0F3D2E]"
-                                : "bg-[#EAF6EF] text-[#2A5C4A]"
-                            }`}
-                          >
-                            {m.is_current
-                              ? t.clinicalChart.medicineForm.currentBadge
-                              : t.clinicalChart.medicineForm.pastBadge}
-                          </span>
-                        </div>
-                        {m.frequency && (
-                          <p className="text-base text-[#0F3D2E]">
-                            {m.frequency}
-                          </p>
-                        )}
-                        <p className="text-sm text-[#2A5C4A]">
-                          {[m.started_date, m.prescribed_by_name]
-                            .filter(Boolean)
-                            .join(" · ")}
+                    <InfoCard key={m.id} contentClassName="space-y-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h4 className="text-[1.1rem] font-bold text-[#0B2E22] break-words">
+                          {m.name} {m.dosage ?? ""}
+                        </h4>
+                        <span
+                          className={`rounded-xl border px-3 py-1 text-[0.85rem] font-bold ${
+                            m.is_current
+                              ? "border-[#17724B] bg-[#D5EDE0] text-[#0B2E22]"
+                              : "border-[#75B090] bg-[#EAF6EF] text-[#1B4838]"
+                          }`}
+                        >
+                          {m.is_current
+                            ? t.clinicalChart.medicineForm.currentBadge
+                            : t.clinicalChart.medicineForm.pastBadge}
+                        </span>
+                      </div>
+                      {m.frequency && (
+                        <p className="text-[1rem] text-[#0B2E22] break-words">
+                          {m.frequency}
                         </p>
-                      </CardContent>
-                    </Card>
+                      )}
+                      <p className="text-[0.9rem] text-[#1B4838] break-words">
+                        {[m.started_date, m.prescribed_by_name]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </p>
+                    </InfoCard>
                   ))}
                 </div>
               )}
@@ -2087,60 +2127,53 @@ export function SharedPatientView({
           {/* 5. VITALS (Recharts) */}
           {activeTab === "vitals" && (
             <div className="space-y-6">
-              <Card>
-                <CardHeader className="flex flex-row items-center justify-between">
-                  <div>
-                    <CardTitle>{t.vitals.chartTitle}</CardTitle>
-                    <p className="text-base text-[#2A5C4A]">
-                      {t.vitals.chartSubtitle}
-                    </p>
-                  </div>
-                  <Button
+              <InfoCard
+                title={t.vitals.chartTitle}
+                description={t.vitals.chartSubtitle}
+                headerAction={
+                  <BigButton
                     type="button"
-                    variant="secondary"
+                    variant="outline"
                     onClick={() => setActiveDrawer("vitals")}
                   >
                     <Plus aria-hidden="true" />
                     <span>{t.clinicalChart.actions.addVitals}</span>
-                  </Button>
-                </CardHeader>
-                <CardContent>
-                  <VitalsRechartsChart
-                    rows={vitals}
-                    emptyLabel={t.vitals.chartEmpty}
-                    bpLabel={t.vitals.bpLabel}
-                    pulseLabel={t.vitals.pulseLabel}
-                  />
-                </CardContent>
-              </Card>
+                  </BigButton>
+                }
+              >
+                <VitalsRechartsChart
+                  rows={vitals}
+                  emptyLabel={t.vitals.chartEmpty}
+                  bpLabel={t.vitals.bpLabel}
+                  pulseLabel={t.vitals.pulseLabel}
+                />
+              </InfoCard>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {vitals.map((v) => (
-                  <Card key={v.id}>
-                    <CardContent className="p-5 space-y-1">
-                      <p className="text-sm font-bold text-[#1F8A5B] tabular-nums">
-                        {v.date}
-                      </p>
-                      <p className="text-base font-semibold text-[#0F3D2E] tabular-nums">
-                        {[
-                          v.bp_systolic && v.bp_diastolic
-                            ? `${t.vitals.bpLabel}: ${v.bp_systolic}/${v.bp_diastolic}`
-                            : null,
-                          v.pulse !== null
-                            ? `${v.pulse} ${t.vitals.pulseUnit}`
-                            : null,
-                          v.temperature !== null
-                            ? `${v.temperature} ${t.vitals.tempUnit}`
-                            : null,
-                          v.weight_kg !== null
-                            ? `${v.weight_kg} ${t.vitals.weightUnit}`
-                            : null,
-                        ]
-                          .filter(Boolean)
-                          .join(" · ")}
-                      </p>
-                    </CardContent>
-                  </Card>
+                  <InfoCard key={v.id} contentClassName="space-y-1">
+                    <p className="text-[0.9rem] font-bold text-[#17724B] tabular-nums">
+                      {v.date}
+                    </p>
+                    <p className="text-[1rem] font-semibold text-[#0B2E22] tabular-nums break-words">
+                      {[
+                        v.bp_systolic && v.bp_diastolic
+                          ? `${t.vitals.bpLabel}: ${v.bp_systolic}/${v.bp_diastolic}`
+                          : null,
+                        v.pulse !== null
+                          ? `${v.pulse} ${t.vitals.pulseUnit}`
+                          : null,
+                        v.temperature !== null
+                          ? `${v.temperature} ${t.vitals.tempUnit}`
+                          : null,
+                        v.weight_kg !== null
+                          ? `${v.weight_kg} ${t.vitals.weightUnit}`
+                          : null,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </p>
+                  </InfoCard>
                 ))}
               </div>
             </div>
@@ -2149,84 +2182,75 @@ export function SharedPatientView({
           {/* 6. LONG-TERM CARE */}
           {activeTab === "longterm" && (
             <div className="space-y-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle>
-                    {t.clinicalChart.longTermCare.addConditionTitle}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <form
-                    onSubmit={handleAddCondition}
-                    className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end"
+              <InfoCard title={t.clinicalChart.longTermCare.addConditionTitle}>
+                <form onSubmit={handleAddCondition} className="space-y-4">
+                  <FormField
+                    id="cond-name"
+                    label={t.clinicalChart.longTermCare.conditionNameLabel}
+                    required
                   >
-                    <div className="space-y-2">
-                      <Label htmlFor="cond-name">
-                        {t.clinicalChart.longTermCare.conditionNameLabel}
-                      </Label>
-                      <Input
-                        id="cond-name"
-                        value={condName}
-                        onChange={(e) => setCondName(e.target.value)}
-                        placeholder={
-                          t.clinicalChart.longTermCare.conditionNamePlaceholder
-                        }
-                        required
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="cond-status">
-                        {t.clinicalChart.longTermCare.conditionStatusLabel}
-                      </Label>
-                      <select
-                        id="cond-status"
-                        value={condStatus}
-                        onChange={(e) =>
-                          setCondStatus(e.target.value as ConditionStatus)
-                        }
-                        className="flex min-h-[52px] w-full rounded-xl border border-[#B8DEC9] bg-white px-4 py-2 text-base text-[#0F3D2E]"
-                      >
-                        <option value="active">
-                          {t.clinicalChart.longTermCare.statusActive}
-                        </option>
-                        <option value="controlled">
-                          {t.clinicalChart.longTermCare.statusControlled}
-                        </option>
-                        <option value="resolved">
-                          {t.clinicalChart.longTermCare.statusResolved}
-                        </option>
-                      </select>
-                    </div>
-                    <Button type="submit" size="lg" disabled={savingCond}>
-                      <Plus aria-hidden="true" />
-                      <span>{t.clinicalChart.longTermCare.saveCondition}</span>
-                    </Button>
-                  </form>
-                </CardContent>
-              </Card>
+                    <Input
+                      id="cond-name"
+                      value={condName}
+                      onChange={(e) => setCondName(e.target.value)}
+                      placeholder={
+                        t.clinicalChart.longTermCare.conditionNamePlaceholder
+                      }
+                      required
+                    />
+                  </FormField>
+
+                  <FormField
+                    id="cond-status"
+                    label={t.clinicalChart.longTermCare.conditionStatusLabel}
+                  >
+                    <select
+                      id="cond-status"
+                      value={condStatus}
+                      onChange={(e) =>
+                        setCondStatus(e.target.value as ConditionStatus)
+                      }
+                      className="flex min-h-[56px] w-full rounded-xl border-2 border-[#75B090] bg-white px-4 py-2 text-[1rem] text-[#0B2E22]"
+                    >
+                      <option value="active">
+                        {t.clinicalChart.longTermCare.statusActive}
+                      </option>
+                      <option value="controlled">
+                        {t.clinicalChart.longTermCare.statusControlled}
+                      </option>
+                      <option value="resolved">
+                        {t.clinicalChart.longTermCare.statusResolved}
+                      </option>
+                    </select>
+                  </FormField>
+
+                  <BigButton type="submit" disabled={savingCond}>
+                    <Plus aria-hidden="true" />
+                    <span>{t.clinicalChart.longTermCare.saveCondition}</span>
+                  </BigButton>
+                </form>
+              </InfoCard>
 
               {conditions.length === 0 ? (
-                <Card>
-                  <CardContent className="p-8 text-center space-y-2">
-                    <h3 className="text-xl font-bold text-[#0F3D2E]">
-                      {t.clinicalChart.longTermCare.emptyTitle}
-                    </h3>
-                    <p className="text-base text-[#2A5C4A]">
-                      {t.clinicalChart.longTermCare.emptyBody}
-                    </p>
-                  </CardContent>
-                </Card>
+                <InfoCard contentClassName="text-center space-y-2 py-4">
+                  <h3 className="text-[1.25rem] font-bold text-[#0B2E22]">
+                    {t.clinicalChart.longTermCare.emptyTitle}
+                  </h3>
+                  <p className="text-[1rem] text-[#1B4838]">
+                    {t.clinicalChart.longTermCare.emptyBody}
+                  </p>
+                </InfoCard>
               ) : (
                 <div className="space-y-6">
-                  <div className="space-y-2">
-                    <Label htmlFor="choose-longterm-cond">
-                      {t.clinicalChart.longTermCare.chooseCondition}
-                    </Label>
+                  <FormField
+                    id="choose-longterm-cond"
+                    label={t.clinicalChart.longTermCare.chooseCondition}
+                  >
                     <select
                       id="choose-longterm-cond"
                       value={selectedConditionId}
                       onChange={(e) => setSelectedConditionId(e.target.value)}
-                      className="flex min-h-[52px] w-full max-w-md rounded-xl border border-[#B8DEC9] bg-white px-4 py-2 text-base font-semibold text-[#0F3D2E]"
+                      className="flex min-h-[56px] w-full rounded-xl border-2 border-[#75B090] bg-white px-4 py-2 text-[1rem] font-bold text-[#0B2E22]"
                     >
                       {conditions.map((c) => (
                         <option key={c.id} value={c.id}>
@@ -2234,90 +2258,82 @@ export function SharedPatientView({
                         </option>
                       ))}
                     </select>
-                  </div>
+                  </FormField>
 
                   {selectedCondition && (
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                      <Card>
-                        <CardHeader>
-                          <CardTitle>
-                            {t.clinicalChart.longTermCare.visitsHeading}
-                          </CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-3">
-                          {conditionVisits.length === 0 ? (
-                            <p className="text-base text-[#2A5C4A]">
-                              {t.clinicalChart.noVisitsYet}
-                            </p>
-                          ) : (
-                            conditionVisits.map((v) => (
-                              <div
-                                key={v.id}
-                                className="rounded-xl border border-[#B8DEC9] bg-[#EAF6EF] p-4 space-y-1"
-                              >
-                                <p className="text-sm font-bold text-[#1F8A5B] tabular-nums">
-                                  {v.visit_date} · {v.doctor_name ?? "Doctor"}
-                                </p>
-                                <p className="text-base font-semibold text-[#0F3D2E]">
-                                  {v.complaint}
-                                </p>
-                                {v.treatment && (
-                                  <p className="text-sm text-[#0F3D2E]">
-                                    {v.treatment}
-                                  </p>
-                                )}
-                              </div>
-                            ))
-                          )}
-                        </CardContent>
-                      </Card>
-
-                      <Card>
-                        <CardHeader>
-                          <CardTitle>
-                            {t.clinicalChart.longTermCare.medicinesHeading}
-                          </CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-3">
-                          {conditionMedicines.length === 0 ? (
-                            <p className="text-base text-[#2A5C4A]">
-                              {t.clinicalChart.medicineForm.emptyTitle}
-                            </p>
-                          ) : (
-                            conditionMedicines.map((m) => (
-                              <div
-                                key={m.id}
-                                className="rounded-xl border border-[#B8DEC9] bg-[#EAF6EF] p-4 space-y-1"
-                              >
-                                <p className="text-base font-bold text-[#0F3D2E]">
-                                  {m.name} {m.dosage ?? ""}
-                                </p>
-                                <p className="text-sm text-[#2A5C4A]">
-                                  {[m.frequency, m.started_date]
-                                    .filter(Boolean)
-                                    .join(" · ")}
-                                </p>
-                              </div>
-                            ))
-                          )}
-
-                          {conditionNotes.length > 0 && (
-                            <div className="pt-3 border-t border-[#CFEBDD] space-y-2">
-                              <p className="text-sm font-bold text-[#0F3D2E]">
-                                {t.clinicalChart.longTermCare.notesHeading}
+                      <InfoCard
+                        title={t.clinicalChart.longTermCare.visitsHeading}
+                        contentClassName="space-y-3"
+                      >
+                        {conditionVisits.length === 0 ? (
+                          <p className="text-[1rem] text-[#1B4838]">
+                            {t.clinicalChart.noVisitsYet}
+                          </p>
+                        ) : (
+                          conditionVisits.map((v) => (
+                            <div
+                              key={v.id}
+                              className="rounded-xl border-2 border-[#75B090] bg-[#EAF6EF] p-4 space-y-1 min-w-0"
+                            >
+                              <p className="text-[0.9rem] font-bold text-[#17724B] tabular-nums">
+                                {v.visit_date} · {v.doctor_name ?? "Doctor"}
                               </p>
-                              {conditionNotes.map((cn) => (
-                                <p
-                                  key={cn.rootId}
-                                  className="text-sm text-[#0F3D2E]"
-                                >
-                                  {cn.latest.author_name}: {cn.latest.body}
+                              <p className="text-[1rem] font-semibold text-[#0B2E22] break-words">
+                                {v.complaint}
+                              </p>
+                              {v.treatment && (
+                                <p className="text-[0.95rem] text-[#0B2E22] break-words">
+                                  {v.treatment}
                                 </p>
-                              ))}
+                              )}
                             </div>
-                          )}
-                        </CardContent>
-                      </Card>
+                          ))
+                        )}
+                      </InfoCard>
+
+                      <InfoCard
+                        title={t.clinicalChart.longTermCare.medicinesHeading}
+                        contentClassName="space-y-3"
+                      >
+                        {conditionMedicines.length === 0 ? (
+                          <p className="text-[1rem] text-[#1B4838]">
+                            {t.clinicalChart.medicineForm.emptyTitle}
+                          </p>
+                        ) : (
+                          conditionMedicines.map((m) => (
+                            <div
+                              key={m.id}
+                              className="rounded-xl border-2 border-[#75B090] bg-[#EAF6EF] p-4 space-y-1 min-w-0"
+                            >
+                              <p className="text-[1rem] font-bold text-[#0B2E22] break-words">
+                                {m.name} {m.dosage ?? ""}
+                              </p>
+                              <p className="text-[0.9rem] text-[#1B4838] break-words">
+                                {[m.frequency, m.started_date]
+                                  .filter(Boolean)
+                                  .join(" · ")}
+                              </p>
+                            </div>
+                          ))
+                        )}
+
+                        {conditionNotes.length > 0 && (
+                          <div className="pt-3 border-t-2 border-[#D5EDE0] space-y-2">
+                            <p className="text-[0.95rem] font-bold text-[#0B2E22]">
+                              {t.clinicalChart.longTermCare.notesHeading}
+                            </p>
+                            {conditionNotes.map((cn) => (
+                              <p
+                                key={cn.rootId}
+                                className="text-[0.95rem] text-[#0B2E22] break-words"
+                              >
+                                {cn.latest.author_name}: {cn.latest.body}
+                              </p>
+                            ))}
+                          </div>
+                        )}
+                      </InfoCard>
                     </div>
                   )}
                 </div>
@@ -2325,48 +2341,45 @@ export function SharedPatientView({
             </div>
           )}
 
-          {/* 7. NOTES (One shared record, author attribution, versioned edits only) */}
+          {/* 7. NOTES */}
           {activeTab === "notes" && (
             <div className="space-y-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle>{t.clinicalChart.notesSection.title}</CardTitle>
-                  <p className="text-base text-[#2A5C4A]">
-                    {t.clinicalChart.notesSection.subtitle}
-                  </p>
-                </CardHeader>
-                <CardContent>
-                  <form onSubmit={handleSaveNewNote} className="space-y-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="new-clinical-note">
-                        {t.clinicalChart.notesSection.newNoteLabel}
-                      </Label>
-                      <textarea
-                        id="new-clinical-note"
-                        rows={3}
-                        value={newNoteBody}
-                        onChange={(e) => setNewNoteBody(e.target.value)}
-                        placeholder={
-                          t.clinicalChart.notesSection.newNotePlaceholder
-                        }
-                        className="w-full rounded-xl border border-[#B8DEC9] bg-white px-4 py-3 text-base text-[#0F3D2E] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1F8A5B]"
-                        required
-                      />
-                    </div>
-                    <Button type="submit" size="lg" disabled={savingNote}>
-                      <ClipboardList aria-hidden="true" />
-                      <span>{t.clinicalChart.notesSection.saveNote}</span>
-                    </Button>
-                  </form>
-                </CardContent>
-              </Card>
+              <InfoCard
+                title={t.clinicalChart.notesSection.title}
+                description={t.clinicalChart.notesSection.subtitle}
+              >
+                <form onSubmit={handleSaveNewNote} className="space-y-4">
+                  <FormField
+                    id="new-clinical-note"
+                    label={t.clinicalChart.notesSection.newNoteLabel}
+                    required
+                  >
+                    <textarea
+                      id="new-clinical-note"
+                      rows={3}
+                      value={newNoteBody}
+                      onChange={(e) => setNewNoteBody(e.target.value)}
+                      placeholder={
+                        t.clinicalChart.notesSection.newNotePlaceholder
+                      }
+                      className="w-full min-h-[104px] rounded-xl border-2 border-[#75B090] bg-white px-4 py-3 text-[1rem] text-[#0B2E22] placeholder:text-[#3A6856]"
+                      required
+                    />
+                  </FormField>
+
+                  <BigButton type="submit" disabled={savingNote}>
+                    <ClipboardList aria-hidden="true" />
+                    <span>{t.clinicalChart.notesSection.saveNote}</span>
+                  </BigButton>
+                </form>
+              </InfoCard>
 
               {noteThreads.length === 0 ? (
-                <Card>
-                  <CardContent className="p-8 text-center text-base text-[#2A5C4A]">
+                <InfoCard>
+                  <p className="py-4 text-center text-[1rem] text-[#1B4838]">
                     {t.clinicalChart.notesSection.emptyTitle}
-                  </CardContent>
-                </Card>
+                  </p>
+                </InfoCard>
               ) : (
                 <div className="space-y-4">
                   {noteThreads.map(({ rootId, latest, older }) => {
@@ -2375,145 +2388,150 @@ export function SharedPatientView({
                     const showOlder = expandedHistoryRoots.includes(rootId);
 
                     return (
-                      <Card key={rootId}>
-                        <CardContent className="p-6 space-y-4">
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <div>
-                              <p className="text-base font-bold text-[#0F3D2E]">
-                                {latest.author_name}
-                              </p>
-                              <p className="text-sm text-[#2A5C4A] tabular-nums">
-                                {formatDateTime(latest.created_at)}
-                              </p>
-                            </div>
-                            <span className="rounded-lg bg-[#CFEBDD] px-3 py-1 text-sm font-semibold text-[#0F3D2E]">
-                              {t.clinicalChart.notesSection.versionLabel.replace(
-                                "{version}",
-                                String(latest.version)
-                              )}
-                            </span>
-                          </div>
-
-                          {!isEditingThis ? (
-                            <p className="whitespace-pre-wrap text-base text-[#0F3D2E] leading-relaxed">
-                              {latest.body}
+                      <InfoCard key={rootId} contentClassName="space-y-4">
+                        <div className="flex flex-wrap items-center justify-between gap-2 min-w-0">
+                          <div className="min-w-0">
+                            <p className="text-[1rem] font-bold text-[#0B2E22] break-words">
+                              {latest.author_name}
                             </p>
-                          ) : (
-                            <div className="space-y-3 rounded-xl border border-[#B8DEC9] bg-[#EAF6EF] p-4">
+                            <p className="text-[0.9rem] text-[#1B4838] tabular-nums">
+                              {formatDateTime(latest.created_at)}
+                            </p>
+                          </div>
+                          <span className="rounded-xl border border-[#17724B] bg-[#D5EDE0] px-3 py-1 text-[0.9rem] font-bold text-[#0B2E22]">
+                            {t.clinicalChart.notesSection.versionLabel.replace(
+                              "{version}",
+                              String(latest.version)
+                            )}
+                          </span>
+                        </div>
+
+                        {!isEditingThis ? (
+                          <p className="whitespace-pre-wrap text-[1rem] text-[#0B2E22] leading-relaxed break-words">
+                            {latest.body}
+                          </p>
+                        ) : (
+                          <div className="space-y-4 rounded-xl border-2 border-[#75B090] bg-[#EAF6EF] p-4">
+                            <FormField
+                              id={`edit-note-${latest.id}`}
+                              label={
+                                t.clinicalChart.notesSection.editVersionButton
+                              }
+                            >
                               <textarea
+                                id={`edit-note-${latest.id}`}
                                 rows={3}
                                 value={editVersionBody}
                                 onChange={(e) =>
                                   setEditVersionBody(e.target.value)
                                 }
-                                className="w-full rounded-xl border border-[#B8DEC9] bg-white px-4 py-3 text-base text-[#0F3D2E]"
+                                className="w-full min-h-[104px] rounded-xl border-2 border-[#75B090] bg-white px-4 py-3 text-[1rem] text-[#0B2E22]"
                               />
-                              <div className="flex flex-wrap gap-3">
-                                <Button
-                                  type="button"
-                                  disabled={savingNote || !editVersionBody.trim()}
-                                  onClick={() =>
-                                    void handleSaveNoteEditVersion(latest)
-                                  }
-                                >
-                                  <span>
-                                    {
-                                      t.clinicalChart.notesSection
-                                        .saveNewVersionButton
-                                    }
-                                  </span>
-                                </Button>
-                                <Button
-                                  type="button"
-                                  variant="outline"
-                                  onClick={() => {
-                                    setEditingNoteId(null);
-                                    setEditVersionBody("");
-                                  }}
-                                >
-                                  <span>{t.common.cancel}</span>
-                                </Button>
-                              </div>
-                            </div>
-                          )}
+                            </FormField>
 
-                          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#CFEBDD]">
-                            {isAuthor ? (
-                              !isEditingThis && (
-                                <Button
-                                  type="button"
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() => {
-                                    setEditingNoteId(latest.id);
-                                    setEditVersionBody(latest.body);
-                                  }}
-                                >
-                                  <Edit3 aria-hidden="true" />
-                                  <span>
-                                    {
-                                      t.clinicalChart.notesSection
-                                        .editVersionButton
-                                    }
-                                  </span>
-                                </Button>
-                              )
-                            ) : (
-                              <p className="text-sm text-[#2A5C4A]">
-                                {t.clinicalChart.notesSection.otherAuthorReadOnly.replace(
-                                  "{author}",
-                                  latest.author_name
-                                )}
-                              </p>
-                            )}
-
-                            {older.length > 0 && (
-                              <Button
+                            <div className="flex flex-col sm:flex-row flex-wrap gap-3">
+                              <BigButton
                                 type="button"
-                                variant="ghost"
-                                size="sm"
+                                disabled={savingNote || !editVersionBody.trim()}
                                 onClick={() =>
-                                  setExpandedHistoryRoots((prev) =>
-                                    prev.includes(rootId)
-                                      ? prev.filter((id) => id !== rootId)
-                                      : [...prev, rootId]
-                                  )
+                                  void handleSaveNoteEditVersion(latest)
                                 }
                               >
-                                <History aria-hidden="true" />
                                 <span>
-                                  {t.clinicalChart.notesSection.previousVersionsToggle.replace(
-                                    "{count}",
-                                    String(older.length)
-                                  )}
+                                  {
+                                    t.clinicalChart.notesSection
+                                      .saveNewVersionButton
+                                  }
                                 </span>
-                              </Button>
-                            )}
-                          </div>
-
-                          {showOlder && older.length > 0 && (
-                            <div className="space-y-2 rounded-xl border border-[#B8DEC9] bg-[#EAF6EF] p-4">
-                              {older.map((prevVer) => (
-                                <div
-                                  key={prevVer.id}
-                                  className="border-b last:border-b-0 border-[#CFEBDD] pb-2 last:pb-0 space-y-1"
-                                >
-                                  <p className="text-xs font-bold text-[#2A5C4A] tabular-nums">
-                                    {t.clinicalChart.notesSection.versionLabel.replace(
-                                      "{version}",
-                                      String(prevVer.version)
-                                    )}{" "}
-                                    · {formatDateTime(prevVer.created_at)}
-                                  </p>
-                                  <p className="whitespace-pre-wrap text-sm text-[#0F3D2E]">
-                                    {prevVer.body}
-                                  </p>
-                                </div>
-                              ))}
+                              </BigButton>
+                              <BigButton
+                                type="button"
+                                variant="outline"
+                                onClick={() => {
+                                  setEditingNoteId(null);
+                                  setEditVersionBody("");
+                                }}
+                              >
+                                <span>{t.common.cancel}</span>
+                              </BigButton>
                             </div>
+                          </div>
+                        )}
+
+                        <div className="flex flex-col sm:flex-row flex-wrap items-start sm:items-center justify-between gap-3 pt-3 border-t-2 border-[#D5EDE0]">
+                          {isAuthor ? (
+                            !isEditingThis && (
+                              <BigButton
+                                type="button"
+                                variant="outline"
+                                onClick={() => {
+                                  setEditingNoteId(latest.id);
+                                  setEditVersionBody(latest.body);
+                                }}
+                              >
+                                <Edit3 aria-hidden="true" />
+                                <span>
+                                  {
+                                    t.clinicalChart.notesSection
+                                      .editVersionButton
+                                  }
+                                </span>
+                              </BigButton>
+                            )
+                          ) : (
+                            <p className="text-[0.9rem] text-[#1B4838] break-words">
+                              {t.clinicalChart.notesSection.otherAuthorReadOnly.replace(
+                                "{author}",
+                                latest.author_name
+                              )}
+                            </p>
                           )}
-                        </CardContent>
-                      </Card>
+
+                          {older.length > 0 && (
+                            <BigButton
+                              type="button"
+                              variant="outline"
+                              onClick={() =>
+                                setExpandedHistoryRoots((prev) =>
+                                  prev.includes(rootId)
+                                    ? prev.filter((id) => id !== rootId)
+                                    : [...prev, rootId]
+                                )
+                              }
+                            >
+                              <History aria-hidden="true" />
+                              <span>
+                                {t.clinicalChart.notesSection.previousVersionsToggle.replace(
+                                  "{count}",
+                                  String(older.length)
+                                )}
+                              </span>
+                            </BigButton>
+                          )}
+                        </div>
+
+                        {showOlder && older.length > 0 && (
+                          <div className="space-y-3 rounded-xl border-2 border-[#75B090] bg-[#EAF6EF] p-4">
+                            {older.map((prevVer) => (
+                              <div
+                                key={prevVer.id}
+                                className="border-b last:border-b-0 border-[#B5DEC8] pb-2 last:pb-0 space-y-1 min-w-0"
+                              >
+                                <p className="text-[0.85rem] font-bold text-[#1B4838] tabular-nums">
+                                  {t.clinicalChart.notesSection.versionLabel.replace(
+                                    "{version}",
+                                    String(prevVer.version)
+                                  )}{" "}
+                                  · {formatDateTime(prevVer.created_at)}
+                                </p>
+                                <p className="whitespace-pre-wrap text-[0.95rem] text-[#0B2E22] break-words">
+                                  {prevVer.body}
+                                </p>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </InfoCard>
                     );
                   })}
                 </div>
@@ -2529,18 +2547,18 @@ export function SharedPatientView({
           role="dialog"
           aria-modal="true"
           aria-labelledby="shared-viewer-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F3D2E]/65 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B2E22]/70 p-3 sm:p-4"
         >
-          <div className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[#B8DEC9] bg-white shadow-xl">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#B8DEC9] bg-[#EAF6EF] px-5 py-4">
+          <div className="flex max-h-[90vh] w-full max-w-4xl min-w-0 flex-col overflow-hidden rounded-2xl border-2 border-[#75B090] bg-white shadow-xl">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#75B090] bg-[#EAF6EF] px-4 sm:px-5 py-4 min-w-0">
               <div className="min-w-0 flex-1">
                 <h2
                   id="shared-viewer-modal-title"
-                  className="truncate text-xl font-bold text-[#0F3D2E]"
+                  className="truncate text-[1.15rem] font-bold text-[#0B2E22]"
                 >
                   {viewerFile.title}
                 </h2>
-                <p className="text-sm text-[#2A5C4A] tabular-nums">
+                <p className="text-[0.9rem] text-[#1B4838] tabular-nums">
                   {signedUrl
                     ? t.records.signedUrlNote.replace(
                         "{seconds}",
@@ -2551,15 +2569,15 @@ export function SharedPatientView({
                       : t.records.signedUrlExpired}
                 </p>
               </div>
-              <Button type="button" variant="outline" onClick={closeViewer}>
+              <BigButton type="button" variant="outline" onClick={closeViewer}>
                 <X aria-hidden="true" />
                 <span>{t.common.close}</span>
-              </Button>
+              </BigButton>
             </div>
 
-            <div className="flex-1 overflow-auto p-5 bg-white">
+            <div className="flex-1 overflow-auto p-4 sm:p-5 bg-white min-w-0">
               {viewerLoading ? (
-                <div className="py-16 text-center text-lg text-[#2A5C4A]">
+                <div className="py-16 text-center text-[1rem] text-[#1B4838]">
                   {t.records.loadingFile}
                 </div>
               ) : viewerError ? (
@@ -2567,61 +2585,57 @@ export function SharedPatientView({
                   title={t.common.needHelp}
                   description={viewerError}
                   action={
-                    <Button
+                    <BigButton
                       type="button"
                       onClick={() => void openFileViewer(viewerFile)}
                     >
                       <RefreshCw aria-hidden="true" />
                       <span>{t.records.refreshLink}</span>
-                    </Button>
+                    </BigButton>
                   }
                 />
               ) : !signedUrl ? (
                 <div className="py-12 text-center space-y-4">
-                  <p className="text-lg font-medium text-[#0F3D2E]">
+                  <p className="text-[1rem] font-medium text-[#0B2E22]">
                     {t.records.signedUrlExpired}
                   </p>
-                  <Button
+                  <BigButton
                     type="button"
-                    size="lg"
                     onClick={() => void openFileViewer(viewerFile)}
                   >
                     <RefreshCw aria-hidden="true" />
                     <span>{t.records.refreshLink}</span>
-                  </Button>
+                  </BigButton>
                 </div>
               ) : viewerFile.mime_type.startsWith("image/") ? (
                 <div className="space-y-4">
-                  <div className="flex flex-wrap items-center justify-center gap-2.5">
-                    <Button
+                  <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-center gap-2.5">
+                    <BigButton
                       type="button"
                       variant="outline"
-                      size="sm"
                       onClick={() => setZoom((z) => Math.max(0.5, z - 0.25))}
                     >
                       <ZoomOut aria-hidden="true" />
                       <span>{t.records.zoomOut}</span>
-                    </Button>
-                    <Button
+                    </BigButton>
+                    <BigButton
                       type="button"
                       variant="outline"
-                      size="sm"
                       onClick={() => setZoom(1)}
                     >
                       <RotateCcw aria-hidden="true" />
                       <span>{t.records.zoomReset}</span>
-                    </Button>
-                    <Button
+                    </BigButton>
+                    <BigButton
                       type="button"
                       variant="outline"
-                      size="sm"
                       onClick={() => setZoom((z) => Math.min(3, z + 0.25))}
                     >
                       <ZoomIn aria-hidden="true" />
                       <span>{t.records.zoomIn}</span>
-                    </Button>
+                    </BigButton>
                   </div>
-                  <div className="overflow-auto rounded-xl border border-[#B8DEC9] bg-[#EAF6EF] p-4 text-center">
+                  <div className="overflow-auto rounded-xl border-2 border-[#75B090] bg-[#EAF6EF] p-4 text-center">
                     <img
                       src={signedUrl}
                       alt={viewerFile.title}
@@ -2630,7 +2644,7 @@ export function SharedPatientView({
                         transform: `scale(${zoom})`,
                         transformOrigin: "top center",
                       }}
-                      className="mx-auto max-h-[60vh] w-auto object-contain transition-transform duration-150"
+                      className="mx-auto max-h-[60vh] max-w-full w-auto object-contain transition-transform duration-150"
                     />
                   </div>
                 </div>
@@ -2638,7 +2652,7 @@ export function SharedPatientView({
                 <iframe
                   src={signedUrl}
                   title={viewerFile.title}
-                  className="h-[60vh] w-full rounded-xl border border-[#B8DEC9]"
+                  className="h-[60vh] w-full rounded-xl border-2 border-[#75B090]"
                 />
               ) : viewerFile.mime_type.startsWith("audio/") ? (
                 <div className="py-10 flex flex-col items-center gap-4">
@@ -2647,10 +2661,10 @@ export function SharedPatientView({
               ) : (
                 <div className="py-10 text-center space-y-4">
                   <FileText
-                    className="mx-auto size-12 text-[#1F8A5B]"
+                    className="mx-auto size-12 text-[#17724B]"
                     aria-hidden="true"
                   />
-                  <p className="text-base text-[#2A5C4A]">
+                  <p className="text-[1rem] text-[#1B4838]">
                     {viewerFile.mime_type}
                   </p>
                 </div>
@@ -2658,8 +2672,8 @@ export function SharedPatientView({
             </div>
 
             {signedUrl && (
-              <div className="flex flex-wrap items-center justify-end gap-3 border-t border-[#B8DEC9] bg-[#EAF6EF] px-5 py-3.5">
-                <Button asChild variant="secondary">
+              <div className="flex flex-wrap items-center justify-end gap-3 border-t-2 border-[#75B090] bg-[#EAF6EF] px-4 sm:px-5 py-3.5">
+                <BigButton asChild variant="outline">
                   <a
                     href={signedUrl}
                     download={viewerFile.title}
@@ -2670,7 +2684,7 @@ export function SharedPatientView({
                     <Download aria-hidden="true" />
                     <span>{t.records.downloadFile}</span>
                   </a>
-                </Button>
+                </BigButton>
               </div>
             )}
           </div>
