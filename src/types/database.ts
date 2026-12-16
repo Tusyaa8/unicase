@@ -7,7 +7,8 @@ export type UserRole =
   | "super_admin";
 
 export type DoctorStatus = "pending" | "verified" | "suspended" | "rejected";
-export type NurseStatus = "pending" | "verified" | "suspended" | "rejected";
+export type NurseStatus = "pending" | "verified" | "suspended" | "rejected" | "removed";
+export type DoctorHospitalStatus = "pending" | "active" | "rejected" | "removed";
 export type HospitalApplicationStatus = "pending" | "approved" | "rejected";
 export type LinkStatus = "pending" | "approved" | "revoked";
 export type ConsentStatus =
@@ -611,4 +612,61 @@ export interface HospitalApplicationRow {
     role: UserRole;
   } | null;
 }
+
+export interface DoctorHospitalMembershipRow {
+  id: string;
+  doctor_id: string;
+  hospital_id: string;
+  status: DoctorHospitalStatus;
+  requested_at: string;
+  message: string | null;
+  decided_by: string | null;
+  decided_at: string | null;
+  rejection_reason: string | null;
+  hospital_name: string;
+  hospital_area?: string | null;
+  hospital_city: string;
+  hospital_state: string;
+}
+
+export interface HospitalDoctorItem {
+  id: string;
+  doctor_id: string;
+  hospital_id: string;
+  status: DoctorHospitalStatus;
+  requested_at: string;
+  message?: string | null;
+  decided_at: string | null;
+  rejection_reason?: string | null;
+  doctor_name: string;
+  specialty: string;
+  registration_no: string;
+  council: string;
+  doctor_status?: DoctorStatus;
+  doctor_user_id: string | null;
+}
+
+export interface HospitalNurseItem {
+  id: string;
+  user_id: string;
+  hospital_id: string;
+  status: NurseStatus;
+  full_name: string;
+  registration_no: string | null;
+  official_email: string | null;
+  phone: string | null;
+  id_document_path?: string | null;
+  certificate_path?: string | null;
+  verified_at?: string | null;
+  created_at: string;
+}
+
+export interface HospitalAdminDashboardData {
+  hospital: HospitalRow;
+  waiting_doctor_requests: number;
+  waiting_nurse_requests: number;
+  active_doctors_count: number;
+  active_nurses_count: number;
+}
+
 

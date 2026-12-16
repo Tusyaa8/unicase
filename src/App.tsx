@@ -29,17 +29,18 @@ import { AdminPage } from "./pages/AdminPage";
 import { AdminDoctorsPage } from "./pages/AdminDoctorsPage";
 import { AdminHospitalApplicationsPage } from "./pages/AdminHospitalApplicationsPage";
 import { HospitalRegisterPage } from "./pages/HospitalRegisterPage";
+import { HospitalDashboardPage } from "./pages/hospital/HospitalDashboardPage";
+import { HospitalRequestsPage } from "./pages/hospital/HospitalRequestsPage";
+import { HospitalDoctorsPage } from "./pages/hospital/HospitalDoctorsPage";
+import { HospitalNursesPage } from "./pages/hospital/HospitalNursesPage";
+import { HospitalDetailsPage } from "./pages/hospital/HospitalDetailsPage";
+import { DoctorHospitalsPage } from "./pages/DoctorHospitalsPage";
 import { StaffApplyPage } from "./pages/StaffApplyPage";
 import { ScanPage } from "./pages/ScanPage";
 import { PublicPrescriptionPage } from "./pages/PublicPrescriptionPage";
 import { PatientAuditPage } from "./pages/PatientAuditPage";
 import { PatientNotificationsPage } from "./pages/PatientNotificationsPage";
 import {
-  AdminDoctorRequestsPage,
-  AdminHospitalDetailsPage,
-  AdminNursesPage,
-  AdminOurDoctorsPage,
-  DoctorHospitalsPage,
   DoctorPatientsPage,
   DoctorPrescribePage,
   NotFoundPage,
@@ -126,19 +127,36 @@ export default function App() {
                         path="/nurse/apply"
                         element={<StaffApplyPage mode="nurse" />}
                       />
+                      <Route path="/hospital" element={<HospitalDashboardPage />} />
+                      <Route
+                        path="/hospital/requests"
+                        element={<HospitalRequestsPage />}
+                      />
+                      <Route
+                        path="/hospital/doctors"
+                        element={<HospitalDoctorsPage />}
+                      />
+                      <Route
+                        path="/hospital/nurses"
+                        element={<HospitalNursesPage />}
+                      />
+                      <Route
+                        path="/hospital/details"
+                        element={<HospitalDetailsPage />}
+                      />
                       <Route path="/admin" element={<AdminPage />} />
                       <Route
                         path="/admin/doctor-requests"
-                        element={<AdminDoctorRequestsPage />}
+                        element={<HospitalRequestsPage />}
                       />
                       <Route
                         path="/admin/our-doctors"
-                        element={<AdminOurDoctorsPage />}
+                        element={<HospitalDoctorsPage />}
                       />
-                      <Route path="/admin/nurses" element={<AdminNursesPage />} />
+                      <Route path="/admin/nurses" element={<HospitalNursesPage />} />
                       <Route
                         path="/admin/hospital"
-                        element={<AdminHospitalDetailsPage />}
+                        element={<HospitalDetailsPage />}
                       />
                       <Route path="/admin/doctors" element={<AdminDoctorsPage />} />
                       <Route

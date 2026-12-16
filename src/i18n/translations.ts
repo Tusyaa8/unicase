@@ -1282,6 +1282,103 @@ export interface TranslationDictionary {
       confirmRejectTitle: string;
       confirmRejectBody: string;
     };
+    hospitalPortal: {
+      notAdminTitle: string;
+      notAdminBody: string;
+      noHospitalTitle: string;
+      noHospitalBody: string;
+      dashboardTitle: string;
+      dashboardSubtitle: string;
+      waitingDoctorsStat: string;
+      waitingNursesStat: string;
+      doctorsHereStat: string;
+      openRequestsButton: string;
+      openDoctorsButton: string;
+      openNursesButton: string;
+      openDetailsButton: string;
+      requestsTitle: string;
+      requestsSubtitle: string;
+      requestsEmptyTitle: string;
+      requestsEmptyBody: string;
+      specialtyLabel: string;
+      regNoLabel: string;
+      messageLabel: string;
+      approveButton: string;
+      rejectButton: string;
+      confirmRejectButton: string;
+      rejectReasonLabel: string;
+      rejectReasonPlaceholder: string;
+      rejectReasonRequired: string;
+      confirmRejectTitle: string;
+      confirmRejectDoctorBody: string;
+      doctorApprovedToast: string;
+      doctorRejectedToast: string;
+      doctorsTitle: string;
+      doctorsSubtitle: string;
+      doctorsEmptyTitle: string;
+      doctorsEmptyBody: string;
+      removeButton: string;
+      removeReasonLabel: string;
+      removeReasonPlaceholder: string;
+      removeReasonRequired: string;
+      confirmRemoveTitle: string;
+      confirmRemoveDoctorBody: string;
+      doctorRemovedToast: string;
+      nursesTitle: string;
+      nursesSubtitle: string;
+      pendingNursesHeading: string;
+      pendingNursesEmpty: string;
+      activeNursesHeading: string;
+      activeNursesEmpty: string;
+      viewIdButton: string;
+      viewCertButton: string;
+      confirmRejectNurseBody: string;
+      confirmRemoveNurseBody: string;
+      nurseApprovedToast: string;
+      nurseRejectedToast: string;
+      nurseRemovedToast: string;
+      detailsTitle: string;
+      detailsSubtitle: string;
+      nameLabel: string;
+      areaLabel: string;
+      phoneLabel: string;
+      addressLabel: string;
+      cityLabel: string;
+      regNoReadonlyLabel: string;
+      saveDetailsButton: string;
+      savingDetailsButton: string;
+      detailsSavedToast: string;
+      nameRequired: string;
+      backToDashboard: string;
+    };
+    doctorHospitalsPage: {
+      title: string;
+      subtitle: string;
+      notDoctorTitle: string;
+      notDoctorBody: string;
+      pendingVerificationTitle: string;
+      pendingVerificationBody: string;
+      joinAnotherButton: string;
+      chooseHospitalLabel: string;
+      messageLabel: string;
+      messagePlaceholder: string;
+      submitRequestButton: string;
+      submittingRequestButton: string;
+      cancelFormButton: string;
+      requestSentToast: string;
+      emptyTitle: string;
+      emptyBody: string;
+      statusWaiting: string;
+      statusApproved: string;
+      statusNotApproved: string;
+      statusRemoved: string;
+      reasonLabel: string;
+      leaveButton: string;
+      confirmLeaveTitle: string;
+      confirmLeaveBody: string;
+      leftHospitalToast: string;
+      chooseHospitalError: string;
+    };
   };
 }
 
@@ -2748,6 +2845,103 @@ export const translations: Record<Language, TranslationDictionary> = {
         confirmRejectTitle: "Reject this hospital application?",
         confirmRejectBody: "Are you sure you want to reject the application for {name}? The applicant's role will not change.",
       },
+      hospitalPortal: {
+        notAdminTitle: "Hospital Admin access required",
+        notAdminBody: "Please sign in with an approved Hospital Admin account to open this hospital workspace.",
+        noHospitalTitle: "No hospital linked yet",
+        noHospitalBody: "Your account is not linked to a hospital yet. Apply from Register your hospital or contact UniCase support.",
+        dashboardTitle: "Hospital Dashboard",
+        dashboardSubtitle: "Review waiting requests, manage your care team, and keep your clinic details up to date.",
+        waitingDoctorsStat: "Waiting doctor requests",
+        waitingNursesStat: "Waiting nurse requests",
+        doctorsHereStat: "Doctors here",
+        openRequestsButton: "Review doctor requests",
+        openDoctorsButton: "Our doctors",
+        openNursesButton: "Manage nurses",
+        openDetailsButton: "Hospital details",
+        requestsTitle: "Doctor join requests",
+        requestsSubtitle: "Doctors listed here already passed UniCase credential verification and are waiting for your hospital.",
+        requestsEmptyTitle: "No waiting doctor requests",
+        requestsEmptyBody: "When verified doctors ask to join your hospital, their cards will appear here.",
+        specialtyLabel: "Specialty",
+        regNoLabel: "Registration No.",
+        messageLabel: "Message from doctor",
+        approveButton: "Approve",
+        rejectButton: "Reject",
+        confirmRejectButton: "Confirm reject",
+        rejectReasonLabel: "Reason (required)",
+        rejectReasonPlaceholder: "Explain clearly why this request is not approved",
+        rejectReasonRequired: "Please enter a clear reason (at least 3 characters).",
+        confirmRejectTitle: "Reject this request?",
+        confirmRejectDoctorBody: "Are you sure you want to reject {name} from joining your hospital?",
+        doctorApprovedToast: "Doctor added to your hospital directory.",
+        doctorRejectedToast: "Doctor request not approved.",
+        doctorsTitle: "Our doctors",
+        doctorsSubtitle: "Verified doctors currently listed at your hospital. Removing a doctor hides them from the directory right away.",
+        doctorsEmptyTitle: "No active doctors at this hospital yet",
+        doctorsEmptyBody: "Approve waiting doctor requests or invite doctors to join your hospital.",
+        removeButton: "Remove",
+        removeReasonLabel: "Reason for removal (required)",
+        removeReasonPlaceholder: "Explain clearly why this doctor or nurse is being removed",
+        removeReasonRequired: "Please enter a clear reason before removing.",
+        confirmRemoveTitle: "Remove from hospital?",
+        confirmRemoveDoctorBody: "Are you sure you want to remove {name} from your hospital? They will leave the directory at once, while keeping access only to patients who still have an active personal grant with them.",
+        doctorRemovedToast: "Doctor removed from your hospital.",
+        nursesTitle: "Hospital nurses",
+        nursesSubtitle: "Approve waiting nurse requests or manage verified nurses at your hospital.",
+        pendingNursesHeading: "Waiting nurse requests",
+        pendingNursesEmpty: "No waiting nurse requests right now.",
+        activeNursesHeading: "Nurses at this hospital",
+        activeNursesEmpty: "No verified nurses at this hospital yet.",
+        viewIdButton: "View ID document",
+        viewCertButton: "View certificate",
+        confirmRejectNurseBody: "Are you sure you want to reject the nurse request from {name}?",
+        confirmRemoveNurseBody: "Are you sure you want to remove {name} from your hospital nurse team?",
+        nurseApprovedToast: "Nurse verified and added to your hospital.",
+        nurseRejectedToast: "Nurse request rejected.",
+        nurseRemovedToast: "Nurse removed from your hospital.",
+        detailsTitle: "Hospital details",
+        detailsSubtitle: "Update how your hospital name, area, phone number, and address appear to patients.",
+        nameLabel: "Hospital name",
+        areaLabel: "Area / locality",
+        phoneLabel: "Contact phone",
+        addressLabel: "Street address",
+        cityLabel: "City",
+        regNoReadonlyLabel: "Registration No.",
+        saveDetailsButton: "Save hospital details",
+        savingDetailsButton: "Saving details...",
+        detailsSavedToast: "Hospital details updated.",
+        nameRequired: "Please enter the hospital name (at least 2 characters).",
+        backToDashboard: "Back to dashboard",
+      },
+      doctorHospitalsPage: {
+        title: "My hospitals",
+        subtitle: "Your hospital memberships and requests. Patients can pick you under each approved hospital.",
+        notDoctorTitle: "Doctor account needed",
+        notDoctorBody: "Sign in as a verified doctor or submit your credentials to manage your hospital memberships.",
+        pendingVerificationTitle: "Waiting for UniCase credential verification",
+        pendingVerificationBody: "Once the UniCase team verifies your medical registration, you can request to join hospitals here.",
+        joinAnotherButton: "Join another hospital",
+        chooseHospitalLabel: "Choose a hospital to join",
+        messageLabel: "Short message for the hospital (optional)",
+        messagePlaceholder: "e.g. Visiting cardiologist on Monday and Thursday mornings",
+        submitRequestButton: "Send join request",
+        submittingRequestButton: "Sending request...",
+        cancelFormButton: "Cancel",
+        requestSentToast: "Hospital join request sent.",
+        emptyTitle: "No hospital memberships yet",
+        emptyBody: "Tap Join another hospital to request membership at a clinic or hospital.",
+        statusWaiting: "Waiting for the hospital",
+        statusApproved: "Approved",
+        statusNotApproved: "Not approved",
+        statusRemoved: "Left / Removed",
+        reasonLabel: "Reason",
+        leaveButton: "Leave hospital",
+        confirmLeaveTitle: "Leave this hospital?",
+        confirmLeaveBody: "Are you sure you want to leave {name}? You will no longer appear under this hospital in the directory.",
+        leftHospitalToast: "You have left {name}.",
+        chooseHospitalError: "Please choose a hospital from the list first.",
+      },
     },
   },
   ta: {
@@ -4211,6 +4405,103 @@ export const translations: Record<Language, TranslationDictionary> = {
         rejectedToast: "மருத்துவமனை விண்ணப்பம் நிராகரிக்கப்பட்டது.",
         confirmRejectTitle: "இந்த மருத்துவமனை விண்ணப்பத்தை நிராகரிக்கவா?",
         confirmRejectBody: "{name} விண்ணப்பத்தை நிராகரிக்க விரும்புகிறீர்களா? விண்ணப்பதாரரின் தற்போதைய பங்கு மாறாது.",
+      },
+      hospitalPortal: {
+        notAdminTitle: "மருத்துவமனை நிர்வாகி அனுமதி தேவை",
+        notAdminBody: "இந்த மருத்துவமனை நிர்வாகப் பக்கத்தைத் திறக்க அங்கீகரிக்கப்பட்ட மருத்துவமனை நிர்வாகி கணக்கில் உள்நுழையவும்.",
+        noHospitalTitle: "மருத்துவமனை இன்னும் இணைக்கப்படவில்லை",
+        noHospitalBody: "உங்கள் கணக்குடன் எந்த மருத்துவமனையும் இன்னும் இணைக்கப்படவில்லை.",
+        dashboardTitle: "மருத்துவமனை முகப்புப் பலகை",
+        dashboardSubtitle: "காத்திருக்கும் கோரிக்கைகளைச் சரிபார்த்து, உங்கள் குழுவையும் மருத்துவமனை விவரங்களையும் நிர்வகிக்கவும்.",
+        waitingDoctorsStat: "காத்திருக்கும் மருத்துவர் கோரிக்கைகள்",
+        waitingNursesStat: "காத்திருக்கும் செவிலியர் கோரிக்கைகள்",
+        doctorsHereStat: "இங்குள்ள மருத்துவர்கள்",
+        openRequestsButton: "மருத்துவர் கோரிக்கைகளைப் பார்",
+        openDoctorsButton: "எங்கள் மருத்துவர்கள்",
+        openNursesButton: "செவிலியர்களை நிர்வகி",
+        openDetailsButton: "மருத்துவமனை விவரம்",
+        requestsTitle: "மருத்துவர் இணைப்புக் கோரிக்கைகள்",
+        requestsSubtitle: "இங்கே உள்ள மருத்துவர்கள் ஏற்கனவே UniCase சான்றிதழ் சரிபார்ப்பை முடித்து உங்கள் மருத்துவமனையின் ஒப்புதலுக்காகக் காத்திருக்கின்றனர்.",
+        requestsEmptyTitle: "காத்திருக்கும் மருத்துவர் கோரிக்கைகள் இல்லை",
+        requestsEmptyBody: "சரிபார்க்கப்பட்ட மருத்துவர்கள் உங்கள் மருத்துவமனையில் இணையக் கோரும்போது அவர்களின் அட்டைகள் இங்கே தோன்றும்.",
+        specialtyLabel: "சிறப்புப் பிரிவு",
+        regNoLabel: "பதிவு எண்",
+        messageLabel: "மருத்துவரின் செய்தி",
+        approveButton: "அனுமதி",
+        rejectButton: "நிராகரி",
+        confirmRejectButton: "நிராகரிப்பை உறுதிசெய்",
+        rejectReasonLabel: "காரணம் (கட்டாயம்)",
+        rejectReasonPlaceholder: "ஏன் இந்தக் கோரிக்கை ஏற்கப்படவில்லை என்பதைத் தெளிவாகக் குறிப்பிடவும்",
+        rejectReasonRequired: "தெளிவான காரணத்தை உள்ளிடவும் (குறைந்தது 3 எழுத்துகள்).",
+        confirmRejectTitle: "இந்தக் கோரிக்கையை நிராகரிக்கவா?",
+        confirmRejectDoctorBody: "{name} உங்கள் மருத்துவமனையில் இணைவதை நிராகரிக்க விரும்புகிறீர்களா?",
+        doctorApprovedToast: "மருத்துவர் உங்கள் மருத்துவமனைப் பட்டியலில் சேர்க்கப்பட்டார்.",
+        doctorRejectedToast: "மருத்துவர் கோரிக்கை ஏற்கப்படவில்லை.",
+        doctorsTitle: "எங்கள் மருத்துவர்கள்",
+        doctorsSubtitle: "உங்கள் மருத்துவமனையில் தற்போது அங்கீகரிக்கப்பட்ட மருத்துவர்கள். நீக்கினால் உடனடியாகப் பட்டியலிலிருந்து மறைந்துவிடுவார்.",
+        doctorsEmptyTitle: "இந்த மருத்துவமனையில் இன்னும் மருத்துவர்கள் இல்லை",
+        doctorsEmptyBody: "காத்திருக்கும் மருத்துவர் கோரிக்கைகளை அங்கீகரிக்கவும்.",
+        removeButton: "நீக்கு",
+        removeReasonLabel: "நீக்குவதற்கான காரணம் (கட்டாயம்)",
+        removeReasonPlaceholder: "நீக்குவதற்கான காரணத்தைத் தெளிவாக உள்ளிடவும்",
+        removeReasonRequired: "நீக்குவதற்கு முன் தெளிவான காரணத்தை உள்ளிடவும்.",
+        confirmRemoveTitle: "மருத்துவமனையிலிருந்து நீக்கவா?",
+        confirmRemoveDoctorBody: "{name} அவர்களை மருத்துவமனையிலிருந்து நீக்க விரும்புகிறீர்களா? பட்டியலிலிருந்து உடனே நீக்கப்படுவார்; ஆனால் தனிப்பட்ட நோயாளி அனுமதி உள்ளவர்களை மட்டுமே பார்க்க முடியும்.",
+        doctorRemovedToast: "மருத்துவர் உங்கள் மருத்துவமனையிலிருந்து நீக்கப்பட்டார்.",
+        nursesTitle: "மருத்துவமனை செவிலியர்கள்",
+        nursesSubtitle: "காத்திருக்கும் செவிலியர் கோரிக்கைகளைச் சரிபார்க்கவும் அல்லது பணியில் உள்ள செவிலியர்களை நிர்வகிக்கவும்.",
+        pendingNursesHeading: "காத்திருக்கும் செவிலியர் கோரிக்கைகள்",
+        pendingNursesEmpty: "தற்போது காத்திருக்கும் செவிலியர் கோரிக்கைகள் இல்லை.",
+        activeNursesHeading: "இந்த மருத்துவமனை செவிலியர்கள்",
+        activeNursesEmpty: "இன்னும் அங்கீகரிக்கப்பட்ட செவிலியர்கள் இல்லை.",
+        viewIdButton: "அடையாள ஆவணத்தைப் பார்",
+        viewCertButton: "சான்றிதழைப் பார்",
+        confirmRejectNurseBody: "{name} அவர்களின் செவிலியர் கோரிக்கையை நிராகரிக்கவா?",
+        confirmRemoveNurseBody: "{name} அவர்களை உங்கள் மருத்துவமனை செவிலியர் குழுவிலிருந்து நீக்கவா?",
+        nurseApprovedToast: "செவிலியர் அங்கீகரிக்கப்பட்டு சேர்க்கப்பட்டார்.",
+        nurseRejectedToast: "செவிலியர் கோரிக்கை நிராகரிக்கப்பட்டது.",
+        nurseRemovedToast: "செவிலியர் மருத்துவமனையிலிருந்து நீக்கப்பட்டார்.",
+        detailsTitle: "மருத்துவமனை விவரம்",
+        detailsSubtitle: "நோயாளிகளுக்குத் தெரியும் மருத்துவமனை பெயர், பகுதி, தொலைபேசி மற்றும் முகவரியைப் புதுப்பிக்கவும்.",
+        nameLabel: "மருத்துவமனை பெயர்",
+        areaLabel: "பகுதி",
+        phoneLabel: "தொடர்பு தொலைபேசி",
+        addressLabel: "முகவரி",
+        cityLabel: "நகரம்",
+        regNoReadonlyLabel: "பதிவு எண்",
+        saveDetailsButton: "விவரங்களைச் சேமி",
+        savingDetailsButton: "சேமிக்கிறது...",
+        detailsSavedToast: "மருத்துவமனை விவரங்கள் புதுப்பிக்கப்பட்டன.",
+        nameRequired: "மருத்துவமனை பெயரை உள்ளிடவும் (குறைந்தது 2 எழுத்துகள்).",
+        backToDashboard: "முகப்புப் பலகைக்குத் திரும்பு",
+      },
+      doctorHospitalsPage: {
+        title: "என் மருத்துவமனைகள்",
+        subtitle: "உங்கள் மருத்துவமனை இணைப்புகளும் கோரிக்கைகளும். அங்கீகரிக்கப்பட்ட ஒவ்வொரு மருத்துவமனையிலும் நோயாளிகள் உங்களைத் தேர்வு செய்யலாம்.",
+        notDoctorTitle: "மருத்துவர் கணக்கு தேவை",
+        notDoctorBody: "உங்கள் மருத்துவமனை இணைப்புகளை நிர்வகிக்க மருத்துவர் கணக்கில் உள்நுழையவும் அல்லது சான்றிதழ்களைச் சமர்ப்பிக்கவும்.",
+        pendingVerificationTitle: "UniCase சான்றிதழ் சரிபார்ப்பு நிலுவையில் உள்ளது",
+        pendingVerificationBody: "உங்கள் மருத்துவப் பதிவு UniCase குழுவால் சரிபார்க்கப்பட்டதும் இங்கிருந்து மருத்துவமனைகளில் இணையக் கோரலாம்.",
+        joinAnotherButton: "மற்றொரு மருத்துவமனையில் இணை",
+        chooseHospitalLabel: "இணைய வேண்டிய மருத்துவமனையைத் தேர்ந்தெடுக்கவும்",
+        messageLabel: "மருத்துவமனைக்கான குறுஞ்செய்தி (விருப்பம்)",
+        messagePlaceholder: "எ.கா. திங்கள் மற்றும் வியாழன் காலை ஆலோசனை மருத்துவர்",
+        submitRequestButton: "இணைப்புக் கோரிக்கை அனுப்பு",
+        submittingRequestButton: "அனுப்புகிறது...",
+        cancelFormButton: "ரத்து செய்",
+        requestSentToast: "மருத்துவமனை இணைப்புக் கோரிக்கை அனுப்பப்பட்டது.",
+        emptyTitle: "மருத்துவமனை இணைப்புகள் இன்னும் இல்லை",
+        emptyBody: "மருத்துவமனையில் இணைய \"மற்றொரு மருத்துவமனையில் இணை\" என்பதைத் தட்டவும்.",
+        statusWaiting: "மருத்துவமனைக்காகக் காத்திருக்கிறது",
+        statusApproved: "அங்கீகரிக்கப்பட்டது",
+        statusNotApproved: "அங்கீகரிக்கப்படவில்லை",
+        statusRemoved: "வெளியேறியது / நீக்கப்பட்டது",
+        reasonLabel: "காரணம்",
+        leaveButton: "மருத்துவமனையிலிருந்து வெளியேறு",
+        confirmLeaveTitle: "இந்த மருத்துவமனையிலிருந்து வெளியேறவா?",
+        confirmLeaveBody: "{name} மருத்துவமனையிலிருந்து வெளியேற விரும்புகிறீர்களா? இனி இந்த மருத்துவமனைப் பட்டியலில் நீங்கள் காட்டப்பட மாட்டீர்கள்.",
+        leftHospitalToast: "{name} மருத்துவமனையிலிருந்து வெளியேறினீர்கள்.",
+        chooseHospitalError: "முதலில் பட்டியலிலிருந்து ஒரு மருத்துவமனையைத் தேர்ந்தெடுக்கவும்.",
       },
     },
   },

@@ -20,8 +20,9 @@ function routeForRole(role?: UserRole): string {
     case "nurse":
       return "/nurse";
     case "hospital_admin":
+      return "/hospital";
     case "super_admin":
-      return "/admin";
+      return "/admin/doctors";
     default:
       return "/app";
   }

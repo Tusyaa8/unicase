@@ -244,27 +244,27 @@ export function Header() {
       case "hospital_admin":
         return [
           {
-            to: "/admin",
+            to: "/hospital",
             label: t.nav.dashboard,
             icon: <LayoutDashboard className="size-4 shrink-0" aria-hidden="true" />,
           },
           {
-            to: "/admin/doctor-requests",
+            to: "/hospital/requests",
             label: t.nav.doctorRequests,
             icon: <UserCheck className="size-4 shrink-0" aria-hidden="true" />,
           },
           {
-            to: "/admin/our-doctors",
+            to: "/hospital/doctors",
             label: t.nav.ourDoctors,
             icon: <Stethoscope className="size-4 shrink-0" aria-hidden="true" />,
           },
           {
-            to: "/admin/nurses",
+            to: "/hospital/nurses",
             label: t.nav.nurses,
             icon: <ClipboardPlus className="size-4 shrink-0" aria-hidden="true" />,
           },
           {
-            to: "/admin/hospital",
+            to: "/hospital/details",
             label: t.nav.hospitalDetails,
             icon: <Building2 className="size-4 shrink-0" aria-hidden="true" />,
           },
@@ -328,6 +328,28 @@ export function Header() {
     }
     if (to === "/nurse") {
       return pathname === "/nurse" || pathname.startsWith("/nurse/patient/");
+    }
+    if (to === "/hospital") {
+      return pathname === "/hospital";
+    }
+    if (to === "/hospital/requests") {
+      return (
+        pathname === "/hospital/requests" ||
+        pathname === "/admin/doctor-requests"
+      );
+    }
+    if (to === "/hospital/doctors") {
+      return (
+        pathname === "/hospital/doctors" || pathname === "/admin/our-doctors"
+      );
+    }
+    if (to === "/hospital/nurses") {
+      return pathname === "/hospital/nurses" || pathname === "/admin/nurses";
+    }
+    if (to === "/hospital/details") {
+      return (
+        pathname === "/hospital/details" || pathname === "/admin/hospital"
+      );
     }
     if (to === "/admin/hospital-applications") {
       return (

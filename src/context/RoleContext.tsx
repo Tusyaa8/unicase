@@ -21,7 +21,7 @@ export function getHomePathForRole(role: UserRole | null | undefined): string {
     case "nurse":
       return "/nurse";
     case "hospital_admin":
-      return "/admin";
+      return "/hospital";
     case "super_admin":
       return "/admin/doctors";
     default:

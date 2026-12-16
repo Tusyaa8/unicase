@@ -2,21 +2,16 @@ import { Link } from "react-router-dom";
 import {
   ArrowLeft,
   ArrowRightLeft,
-  Building2,
   CheckCircle2,
   ClipboardList,
-  ClipboardPlus,
   CreditCard,
   FileText,
   HelpCircle,
-  LayoutDashboard,
   LogIn,
   Pill,
   QrCode,
   Search,
   ShieldCheck,
-  Stethoscope,
-  UserCheck,
   UserPlus,
   Users,
 } from "lucide-react";
@@ -363,23 +358,6 @@ export function DoctorPrescribePage() {
   );
 }
 
-export function DoctorHospitalsPage() {
-  const { t } = useTranslation();
-  return (
-    <SimpleActionPage
-      icon={<Building2 className="size-8 text-[#17724B]" aria-hidden="true" />}
-      title={t.pages.doctorHospitals.title}
-      description={t.pages.doctorHospitals.body}
-      primaryLabel={t.pages.doctorHospitals.primaryCta}
-      primaryTo="/doctor"
-      primaryIcon={<Search aria-hidden="true" />}
-      secondaryLabel={t.pages.doctorHospitals.secondaryCta}
-      secondaryTo="/doctor/apply"
-      secondaryIcon={<UserPlus aria-hidden="true" />}
-    />
-  );
-}
-
 export function NurseIntakePage() {
   const { t } = useTranslation();
   return (
@@ -393,62 +371,6 @@ export function NurseIntakePage() {
       secondaryLabel={t.pages.nurseIntake.secondaryCta}
       secondaryTo="/scan"
       secondaryIcon={<QrCode aria-hidden="true" />}
-    />
-  );
-}
-
-export function AdminDoctorRequestsPage() {
-  const { t } = useTranslation();
-  return (
-    <SimpleActionPage
-      icon={<UserCheck className="size-8 text-[#17724B]" aria-hidden="true" />}
-      title={t.pages.adminDoctorRequests.title}
-      description={t.pages.adminDoctorRequests.body}
-      primaryLabel={t.pages.adminDoctorRequests.primaryCta}
-      primaryTo="/admin"
-      primaryIcon={<LayoutDashboard aria-hidden="true" />}
-    />
-  );
-}
-
-export function AdminOurDoctorsPage() {
-  const { t } = useTranslation();
-  return (
-    <SimpleActionPage
-      icon={<Stethoscope className="size-8 text-[#17724B]" aria-hidden="true" />}
-      title={t.pages.adminOurDoctors.title}
-      description={t.pages.adminOurDoctors.body}
-      primaryLabel={t.pages.adminOurDoctors.primaryCta}
-      primaryTo="/admin"
-      primaryIcon={<LayoutDashboard aria-hidden="true" />}
-    />
-  );
-}
-
-export function AdminNursesPage() {
-  const { t } = useTranslation();
-  return (
-    <SimpleActionPage
-      icon={<ClipboardPlus className="size-8 text-[#17724B]" aria-hidden="true" />}
-      title={t.pages.adminNurses.title}
-      description={t.pages.adminNurses.body}
-      primaryLabel={t.pages.adminNurses.primaryCta}
-      primaryTo="/admin"
-      primaryIcon={<LayoutDashboard aria-hidden="true" />}
-    />
-  );
-}
-
-export function AdminHospitalDetailsPage() {
-  const { t } = useTranslation();
-  return (
-    <SimpleActionPage
-      icon={<Building2 className="size-8 text-[#17724B]" aria-hidden="true" />}
-      title={t.pages.adminHospital.title}
-      description={t.pages.adminHospital.body}
-      primaryLabel={t.pages.adminHospital.primaryCta}
-      primaryTo="/admin"
-      primaryIcon={<LayoutDashboard aria-hidden="true" />}
     />
   );
 }
