@@ -59,10 +59,10 @@ SELECT
   d.is_demo,
   h.id AS hospital_id,
   h.name AS hospital_name,
-  h.area AS hospital_area,
   h.city AS hospital_city,
   h.state AS hospital_state,
-  d.user_id AS doctor_user_id
+  d.user_id AS doctor_user_id,
+  h.area AS hospital_area
 FROM public.doctors d
 JOIN public.doctor_hospitals dh
   ON dh.doctor_id = d.id

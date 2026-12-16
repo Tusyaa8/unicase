@@ -65,6 +65,7 @@ export function RegisterPage() {
   const [primaryDoctorId, setPrimaryDoctorId] = useState("");
 
   const [submitting, setSubmitting] = useState(false);
+  const [errorTitle, setErrorTitle] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
@@ -96,6 +97,7 @@ export function RegisterPage() {
 
   const handleStep1Submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setErrorTitle(null);
     setErrorMessage(null);
     const nextErrs: Record<string, string> = {};
 
@@ -161,6 +163,7 @@ export function RegisterPage() {
 
   const handleStep2Next = (e: React.FormEvent) => {
     e.preventDefault();
+    setErrorTitle(null);
     setErrorMessage(null);
     const nextErrs: Record<string, string> = {};
 
@@ -184,6 +187,7 @@ export function RegisterPage() {
 
   const handleStep3Next = (e: React.FormEvent) => {
     e.preventDefault();
+    setErrorTitle(null);
     setErrorMessage(null);
     const nextErrs: Record<string, string> = {};
 
@@ -210,37 +214,101 @@ export function RegisterPage() {
   };
 
   const submitHealthCard = async (skipHospitalAndDoctor = false) => {
+    setErrorTitle(null);
     setErrorMessage(null);
     if (!supabase || !user) return;
+
+    const cleanName = patientName.trim();
+    if (!cleanName || !dob) {
+      setStep(2);
+      setFieldErrors({
+        ...(cleanName ? {} : { patientName: t.register.errors.nameRequired }),
+        ...(dob ? {} : { dob: t.register.errors.dobRequired }),
+      });
+      setErrorTitle(t.register.errors.fixBeforeContinuing);
+      setErrorMessage(t.register.errors.fixBeforeContinuing);
+      return;
+    }
 
     setSubmitting(true);
     try {
       const effectiveRole = profile?.role ?? accountRole;
       const parsedHeight = heightCm.trim() ? Number(heightCm) : null;
       const parsedWeight = weightKg.trim() ? Number(weightKg) : null;
+      const chosenHospitalId = skipHospitalAndDoctor
+        ? null
+        : primaryHospitalId || null;
+      const chosenDoctorId = skipHospitalAndDoctor
+        ? null
+        : primaryDoctorId || null;
 
+      // Prefer SECURITY DEFINER RPC (self-heals missing profile rows & ensures atomic audit log)
+      const { data: rpcData, error: rpcError } = await supabase.rpc(
+        "create_patient_health_card",
+        {
+          input_full_name: cleanName,
+          input_dob: dob,
+          input_gender: gender || null,
+          input_blood_group: bloodGroup || null,
+          input_height_cm: parsedHeight,
+          input_weight_kg: parsedWeight,
+          input_address: address.trim() || null,
+          input_primary_hospital_id: chosenHospitalId,
+          input_primary_doctor_id: chosenDoctorId,
+          input_is_minor: isMinor,
+          input_account_role: effectiveRole,
+        }
+      );
+
+      if (!rpcError && rpcData) {
+        await refreshProfile();
+        navigate("/app");
+        return;
+      }
+
+      const rpcMsg = (rpcError?.message ?? "").toLowerCase();
+      const rpcMissing =
+        rpcError?.code === "PGRST202" ||
+        rpcError?.code === "42883" ||
+        rpcMsg.includes("create_patient_health_card");
+
+      if (rpcError && !rpcMissing) {
+        setErrorTitle(t.common.needHelp);
+        setErrorMessage(
+          rpcError.message
+            ? `${t.register.errors.genericCreateCard} (${rpcError.message})`
+            : t.register.errors.genericCreateCard
+        );
+        return;
+      }
+
+      // Fallback when migration 000014 is not yet deployed: direct insert into patients
       // Never pass universal_id from client; Postgres BEFORE INSERT trigger generates it.
       const { data: createdPatient, error } = await supabase
         .from("patients")
         .insert({
           owner_user_id: user.id,
           guardian_user_id: effectiveRole === "guardian" ? user.id : null,
-          full_name: patientName.trim(),
+          full_name: cleanName,
           dob,
           gender: gender || null,
           blood_group: bloodGroup || null,
           height_cm: parsedHeight,
           weight_kg: parsedWeight,
           address: address.trim() || null,
-          primary_hospital_id: skipHospitalAndDoctor ? null : primaryHospitalId || null,
-          primary_doctor_id: skipHospitalAndDoctor ? null : primaryDoctorId || null,
+          primary_hospital_id: chosenHospitalId,
+          primary_doctor_id: chosenDoctorId,
           is_minor: isMinor,
         })
         .select("id")
         .single();
 
       if (error || !createdPatient) {
-        setErrorMessage(t.register.errors.genericCreateCard);
+        setErrorTitle(t.common.needHelp);
+        const detail = error?.code
+          ? ` [${error.code}${error.message ? `: ${error.message}` : ""}]`
+          : "";
+        setErrorMessage(`${t.register.errors.genericCreateCard}${detail}`);
         return;
       }
 
@@ -301,7 +369,7 @@ export function RegisterPage() {
 
       {errorMessage && (
         <KindError
-          title={t.register.errors.fixBeforeContinuing}
+          title={errorTitle || t.register.errors.fixBeforeContinuing}
           description={errorMessage}
         />
       )}
