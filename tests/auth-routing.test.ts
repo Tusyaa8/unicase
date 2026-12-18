@@ -1,0 +1,91 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { describe, it } from "node:test";
+
+describe("UniCase auth loading gate and role-based portal routing", () => {
+  const authContext = fs.readFileSync(
+    path.resolve("src/context/AuthContext.tsx"),
+    "utf8"
+  );
+  const roleContext = fs.readFileSync(
+    path.resolve("src/context/RoleContext.tsx"),
+    "utf8"
+  );
+  const routeGuards = fs.readFileSync(
+    path.resolve("src/components/security/RouteGuards.tsx"),
+    "utf8"
+  );
+  const appTsx = fs.readFileSync(path.resolve("src/App.tsx"), "utf8");
+  const loginPage = fs.readFileSync(
+    path.resolve("src/pages/LoginPage.tsx"),
+    "utf8"
+  );
+  const entryPages = fs.readFileSync(
+    path.resolve("src/pages/EntryPages.tsx"),
+    "utf8"
+  );
+  const translations = fs.readFileSync(
+    path.resolve("src/i18n/translations.ts"),
+    "utf8"
+  );
+
+  it("tracks session loading, profileLoading, and profileError and clears stale state", () => {
+    assert.match(authContext, /profileLoading/);
+    assert.match(authContext, /profileError/);
+    assert.match(authContext, /clearAuthState/);
+    assert.match(authContext, /requestIdRef/);
+    assert.match(authContext, /profile_not_found/);
+    assert.match(
+      authContext,
+      /\(event === "TOKEN_REFRESHED" \|\| event === "SIGNED_IN"\)/
+    );
+  });
+
+  it("never defaults to role = 'patient' in RoleContext or EntryPages", () => {
+    assert.doesNotMatch(roleContext, /\?\?\s*"patient"/);
+    assert.doesNotMatch(entryPages, /\?\?\s*"patient"/);
+    assert.match(roleContext, /if \(profileLoading \|\| profileError \|\| !profile\?\.role\) \{\s*setRole\(null\);/);
+    assert.match(roleContext, /case "hospital_admin":\s*case "super_admin":\s*return "\/admin";/);
+  });
+
+  it("keeps /login role-neutral and never falls back to /app", () => {
+    assert.doesNotMatch(loginPage, /default:\s*return\s*"\/app"/);
+    assert.match(loginPage, /case "hospital_admin":\s*case "super_admin":\s*return "\/admin";/);
+    assert.match(loginPage, /patientRows && patientRows\.length > 0 \? "\/app" : "\/register"/);
+    assert.match(loginPage, /t\.login\.errors\.profileLoadFailed/);
+    assert.match(
+      translations,
+      /subtitle: "Sign in with your email and password to open your UniCase workspace\."/
+    );
+    assert.match(translations, /createCardLink: "Create an account"/);
+  });
+
+  it("guards /app*, /register, /doctor*, /nurse*, /hospital*, and /admin* in App.tsx", () => {
+    assert.match(appTsx, /<PatientPortalGuard>[\s\S]*?<PatientAppPage \/>/);
+    assert.match(appTsx, /<GuestOrPatientGuard>[\s\S]*?<RegisterPage \/>/);
+    assert.match(appTsx, /<DoctorPortalGuard>[\s\S]*?<DoctorPage \/>/);
+    assert.match(appTsx, /<NursePortalGuard>[\s\S]*?<NursePage \/>/);
+    assert.match(
+      appTsx,
+      /<AdminPortalGuard[\s\S]*?allowedRoles=\{\["hospital_admin", "super_admin"\]\}[\s\S]*?<AdminPage \/>/
+    );
+    assert.match(
+      appTsx,
+      /<AdminPortalGuard allowedRoles=\{\["hospital_admin"\]\}>[\s\S]*?<HospitalDashboardPage \/>/
+    );
+    assert.match(
+      appTsx,
+      /<AdminPortalGuard allowedRoles=\{\["super_admin"\]\}>[\s\S]*?<AdminDoctorsPage \/>/
+    );
+  });
+
+  it("checks doctors.status and enforces MfaGate inside DoctorPortalGuard, NursePortalGuard, and AdminPortalGuard", () => {
+    assert.match(routeGuards, /doctorRow\.status === "pending"/);
+    assert.match(routeGuards, /doctorRow\.status === "suspended"/);
+    assert.match(routeGuards, /doctorRow\.status === "rejected"/);
+    assert.match(routeGuards, /const userId = user\?\.id \?\? null;/);
+    const mfaGateMatches = routeGuards.match(/<MfaGate>\{children\}<\/MfaGate>/g) ?? [];
+    assert.equal(mfaGateMatches.length, 3);
+  });
+});

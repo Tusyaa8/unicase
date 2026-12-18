@@ -158,17 +158,18 @@ export function DoctorPortalGuard({
   const [doctorRow, setDoctorRow] = useState<DoctorStatusRow | null>(null);
   const [doctorCheckedFor, setDoctorCheckedFor] = useState<string | null>(null);
 
-  const isDoctor = Boolean(user && profile?.role === "doctor");
+  const userId = user?.id ?? null;
+  const isDoctor = Boolean(userId && profile?.role === "doctor");
 
   const loadDoctorStatus = useCallback(async () => {
-    if (!supabase || !user || !isDoctor) return;
+    if (!supabase || !userId || !isDoctor) return;
     setDoctorChecking(true);
     setDoctorError(null);
     try {
       const { data, error } = await supabase
         .from("doctors")
         .select("id, display_name, registration_no, status, rejection_reason")
-        .eq("user_id", user.id)
+        .eq("user_id", userId)
         .maybeSingle();
 
       if (error) {
@@ -178,25 +179,25 @@ export function DoctorPortalGuard({
       }
 
       setDoctorRow((data as DoctorStatusRow | null) ?? null);
-      setDoctorCheckedFor(user.id);
+      setDoctorCheckedFor(userId);
     } finally {
       setDoctorChecking(false);
     }
-  }, [user, isDoctor]);
+  }, [userId, isDoctor]);
 
   useEffect(() => {
-    if (!isConfigured || !isDoctor || !user) {
+    if (!isConfigured || !isDoctor || !userId) {
       setDoctorRow(null);
       setDoctorError(null);
       setDoctorCheckedFor(null);
       return;
     }
     void loadDoctorStatus();
-  }, [isConfigured, isDoctor, user, loadDoctorStatus]);
+  }, [isConfigured, isDoctor, userId, loadDoctorStatus]);
 
   if (!isConfigured) return <>{children}</>;
   if (loading || profileLoading) return <GuardLoadingScreen />;
-  if (!user) return <Navigate to="/login" replace />;
+  if (!user || !userId) return <Navigate to="/login" replace />;
   if (profileError || !profile) {
     return <GuardProfileErrorScreen onRetry={() => void refreshProfile()} />;
   }
@@ -205,7 +206,7 @@ export function DoctorPortalGuard({
     return <Navigate to={getHomePathForRole(profile.role)} replace />;
   }
 
-  if (doctorChecking || (!doctorError && doctorCheckedFor !== user.id)) {
+  if (doctorChecking || (!doctorError && doctorCheckedFor !== userId)) {
     return <GuardLoadingScreen />;
   }
 

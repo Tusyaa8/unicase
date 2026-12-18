@@ -164,8 +164,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setSession(nextSession);
 
         // Avoid flickering back to loading on routine token refreshes (including MFA refreshSession)
+        // or redundant SIGNED_IN events emitted on tab refocus for the same loaded user.
         if (
-          event === "TOKEN_REFRESHED" &&
+          (event === "TOKEN_REFRESHED" || event === "SIGNED_IN") &&
           sameUser &&
           loadedUserIdRef.current === nextUserId
         ) {
