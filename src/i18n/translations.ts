@@ -231,6 +231,12 @@ export interface TranslationDictionary {
     yourNamePlaceholder: string;
     phoneLabel: string;
     phonePlaceholder: string;
+    phoneHint: string;
+    patientPhoneLabel: string;
+    patientPhoneHint: string;
+    dependentNoPhoneNote: string;
+    birthTimeLabel: string;
+    birthTimeHint: string;
     createAccountButton: string;
     creatingAccount: string;
     confirmEmailTitle: string;
@@ -271,6 +277,10 @@ export interface TranslationDictionary {
     errors: {
       fixBeforeContinuing: string;
       invalidEmail: string;
+      invalidPhone: string;
+      phoneExists: string;
+      duplicateAdult: string;
+      duplicateDependent: string;
       passwordTooShort: string;
       nameRequired: string;
       dobRequired: string;
@@ -1686,8 +1696,15 @@ export const translations: Record<Language, TranslationDictionary> = {
       passwordHint: "Use at least 8 letters or numbers you can remember.",
       yourNameLabel: "Your full name",
       yourNamePlaceholder: "Enter your full name",
-      phoneLabel: "Phone number",
-      phonePlaceholder: "10-digit mobile number",
+      phoneLabel: "Mobile number",
+      phonePlaceholder: "10-digit mobile number (starts with 6–9)",
+      phoneHint: "Required. We save it as +91 followed by your 10 digits.",
+      patientPhoneLabel: "Patient's mobile number",
+      patientPhoneHint: "Required for adult Health Cards (10 digits starting with 6–9).",
+      dependentNoPhoneNote:
+        "Babies and dependents under 18 do not need their own mobile number.",
+      birthTimeLabel: "Birth time",
+      birthTimeHint: "Optional — helps tell twins or babies apart under the same guardian.",
       createAccountButton: "Create account & continue",
       creatingAccount: "Creating your account...",
       confirmEmailTitle: "Check your email to finish",
@@ -1706,7 +1723,7 @@ export const translations: Record<Language, TranslationDictionary> = {
         other: "Other",
         preferNotToSay: "Prefer not to say",
       },
-      isMinorLabel: "This Health Card is for a child under 18",
+      isMinorLabel: "This Health Card is for a baby or child under 18",
       step3Title: "Health Card basics",
       step3Help: "Add anything you know now. You can update these anytime later.",
       bloodGroupLabel: "Blood group",
@@ -1729,13 +1746,18 @@ export const translations: Record<Language, TranslationDictionary> = {
       errors: {
         fixBeforeContinuing: "Please check the details below before continuing",
         invalidEmail: "Please enter a valid email address.",
+        invalidPhone: "Please enter a 10-digit mobile number.",
+        phoneExists: "This phone number is already used by another account.",
+        duplicateAdult:
+          "An adult Health Card with this name, date of birth, and phone number already exists.",
+        duplicateDependent:
+          "A child or baby Health Card with this name and birth date is already added under your account.",
         passwordTooShort: "Please choose a password with at least 8 characters.",
         nameRequired: "Please enter the full name.",
         dobRequired: "Please enter the date of birth.",
         dobFuture: "Date of birth cannot be in the future.",
         invalidMeasurements: "Please enter realistic height and weight numbers.",
-        accountExists:
-          "An account with this email already exists. Try signing in instead.",
+        accountExists: "This email already has an account. Try signing in.",
         genericSignup:
           "We could not create your account right now. Please check your details and try again.",
         genericCreateCard:
@@ -3248,8 +3270,16 @@ export const translations: Record<Language, TranslationDictionary> = {
       passwordHint: "நினைவில் கொள்ளக்கூடிய குறைந்தது 8 எழுத்துகள் அல்லது எண்களைப் பயன்படுத்தவும்.",
       yourNameLabel: "உங்கள் முழுப் பெயர்",
       yourNamePlaceholder: "உங்கள் முழுப் பெயரை உள்ளிடவும்",
-      phoneLabel: "தொலைபேசி எண்",
-      phonePlaceholder: "10 இலக்க கைபேசி எண்",
+      phoneLabel: "கைபேசி எண்",
+      phonePlaceholder: "10 இலக்க கைபேசி எண் (6–9 இல் தொடங்க வேண்டும்)",
+      phoneHint: "கட்டாயம். இது +91 உடன் 10 இலக்கங்களாக சேமிக்கப்படும்.",
+      patientPhoneLabel: "நோயாளியின் கைபேசி எண்",
+      patientPhoneHint:
+        "வயதுவந்தோர் உடல்நல அட்டைக்குக் கட்டாயம் (6–9 இல் தொடங்கும் 10 இலக்க எண்).",
+      dependentNoPhoneNote:
+        "குழந்தைகள் மற்றும் 18 வயதுக்குட்பட்டோருக்குத் தனி கைபேசி எண் தேவையில்லை.",
+      birthTimeLabel: "பிறந்த நேரம்",
+      birthTimeHint: "விருப்பத்தேர்வு — ஒரே பாதுகாவலரின் இரட்டைக் குழந்தைகளை வேறுபடுத்த உதவும்.",
       createAccountButton: "கணக்கு தொடங்கித் தொடர்க",
       creatingAccount: "உங்கள் கணக்கு உருவாக்கப்படுகிறது...",
       confirmEmailTitle: "முடிக்க உங்கள் மின்னஞ்சலைச் சரிபார்க்கவும்",
@@ -3268,7 +3298,7 @@ export const translations: Record<Language, TranslationDictionary> = {
         other: "மற்றவை",
         preferNotToSay: "குறிப்பிட விரும்பவில்லை",
       },
-      isMinorLabel: "இந்த அட்டை 18 வயதுக்குட்பட்ட குழந்தைக்குரியது",
+      isMinorLabel: "இந்த அட்டை கைக்குழந்தை அல்லது 18 வயதுக்குட்பட்ட குழந்தைக்குரியது",
       step3Title: "அடிப்படை உடல்நல விவரங்கள்",
       step3Help: "இப்போது தெரிந்தவற்றை மட்டும் சேர்க்கலாம். பின்னர் எப்போது வேண்டுமானாலும் மாற்றலாம்.",
       bloodGroupLabel: "இரத்த வகை",
@@ -3291,13 +3321,18 @@ export const translations: Record<Language, TranslationDictionary> = {
       errors: {
         fixBeforeContinuing: "தொடர்வதற்கு முன் கீழே உள்ள விவரங்களைச் சரிபார்க்கவும்",
         invalidEmail: "சரியான மின்னஞ்சல் முகவரியை உள்ளிடவும்.",
+        invalidPhone: "தயவுசெய்து 10 இலக்க கைபேசி எண்ணை உள்ளிடவும்.",
+        phoneExists: "இந்தத் தொலைபேசி எண் ஏற்கனவே மற்றொரு கணக்கில் பயன்படுத்தப்படுகிறது.",
+        duplicateAdult:
+          "இந்தப் பெயர், பிறந்த தேதி மற்றும் கைபேசி எண்ணுடன் ஏற்கனவே வயதுவந்தோர் அட்டை உள்ளது.",
+        duplicateDependent:
+          "இந்தப் பெயர் மற்றும் பிறந்த தேதியுடன் குழந்தை அட்டை ஏற்கனவே உங்கள் கணக்கில் உள்ளது.",
         passwordTooShort: "கடவுச்சொல் குறைந்தது 8 எழுத்துகள் இருக்க வேண்டும்.",
         nameRequired: "முழுப் பெயரை உள்ளிடவும்.",
         dobRequired: "பிறந்த தேதியை உள்ளிடவும்.",
         dobFuture: "பிறந்த தேதி எதிர்காலத் தேதியாக இருக்க முடியாது.",
         invalidMeasurements: "சரியான உயரம் மற்றும் எடை எண்களை உள்ளிடவும்.",
-        accountExists:
-          "இந்த மின்னஞ்சலில் ஏற்கனவே கணக்கு உள்ளது. உள்நுழைந்து பார்க்கவும்.",
+        accountExists: "இந்த மின்னஞ்சலில் ஏற்கனவே கணக்கு உள்ளது. உள்நுழைந்து பார்க்கவும்.",
         genericSignup:
           "இப்போது கணக்கை உருவாக்க முடியவில்லை. விவரங்களைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.",
         genericCreateCard:

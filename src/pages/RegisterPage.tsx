@@ -24,6 +24,12 @@ import { HospitalDoctorPicker } from "@/src/components/directory/HospitalDoctorP
 import { useAuth } from "@/src/context/AuthContext";
 import { useTranslation } from "@/src/i18n/LanguageContext";
 import { supabase } from "@/src/lib/supabase";
+import {
+  createPatientStep2Schema,
+  createSignupSchema,
+  mapRegistrationError,
+  normalizeIndianMobile,
+} from "@/src/lib/phone";
 import { cn } from "@/src/lib/utils";
 
 const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-"];
@@ -53,6 +59,8 @@ export function RegisterPage() {
   const [dob, setDob] = useState("");
   const [gender, setGender] = useState("");
   const [isMinor, setIsMinor] = useState(false);
+  const [patientPhone, setPatientPhone] = useState("");
+  const [birthTime, setBirthTime] = useState("");
 
   // Step 3 fields (Health Card basics)
   const [bloodGroup, setBloodGroup] = useState("");
@@ -75,13 +83,28 @@ export function RegisterPage() {
       if (!addingFamilyCard && profile?.full_name && !patientName) {
         setPatientName(profile.full_name);
       }
+      if (!addingFamilyCard && profile?.phone && !patientPhone) {
+        setPatientPhone(profile.phone);
+      }
       if (profile?.role === "guardian") {
         setAccountRole("guardian");
       }
     }
-  }, [authLoading, user, step, profile, addingFamilyCard, patientName]);
+  }, [authLoading, user, step, profile, addingFamilyCard, patientName, patientPhone]);
 
   const todayIso = useMemo(() => new Date().toISOString().split("T")[0], []);
+
+  const regErrorMessages = useMemo(
+    () => ({
+      emailExists: t.register.errors.accountExists,
+      phoneExists: t.register.errors.phoneExists,
+      invalidPhone: t.register.errors.invalidPhone,
+      duplicateAdult: t.register.errors.duplicateAdult,
+      duplicateDependent: t.register.errors.duplicateDependent,
+      fallback: t.register.errors.genericCreateCard,
+    }),
+    [t]
+  );
 
   if (!isConfigured) {
     return (
@@ -99,50 +122,78 @@ export function RegisterPage() {
     e.preventDefault();
     setErrorTitle(null);
     setErrorMessage(null);
-    const nextErrs: Record<string, string> = {};
 
-    const trimmedEmail = email.trim();
-    const trimmedName = accountName.trim();
+    const signupSchema = createSignupSchema({
+      nameRequired: t.register.errors.nameRequired,
+      phoneInvalid: t.register.errors.invalidPhone,
+      emailInvalid: t.register.errors.invalidEmail,
+      passwordTooShort: t.register.errors.passwordTooShort,
+    });
 
-    if (!trimmedName) {
-      nextErrs.accountName = t.register.errors.nameRequired;
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-      nextErrs.email = t.register.errors.invalidEmail;
-    }
-    if (password.length < 8) {
-      nextErrs.password = t.register.errors.passwordTooShort;
-    }
+    const parsed = signupSchema.safeParse({
+      accountName,
+      phone,
+      email,
+      password,
+    });
 
-    if (Object.keys(nextErrs).length > 0) {
+    if (!parsed.success) {
+      const nextErrs: Record<string, string> = {};
+      for (const issue of parsed.error.issues) {
+        const key = String(issue.path[0] ?? "");
+        if (key && !nextErrs[key]) {
+          nextErrs[key] = issue.message;
+        }
+      }
       setFieldErrors(nextErrs);
       setErrorMessage(t.register.errors.fixBeforeContinuing);
       return;
     }
+
     setFieldErrors({});
     if (!supabase) return;
+
+    const {
+      accountName: trimmedName,
+      phone: normalizedPhone,
+      email: trimmedEmail,
+      password: validatedPassword,
+    } = parsed.data;
 
     setSubmitting(true);
     try {
       const { data, error } = await supabase.auth.signUp({
         email: trimmedEmail,
-        password,
+        password: validatedPassword,
         options: {
           data: {
             role: accountRole,
             full_name: trimmedName,
-            phone: phone.trim() || null,
+            phone: normalizedPhone,
             language,
           },
         },
       });
 
       if (error) {
-        if (error.message.toLowerCase().includes("already registered")) {
-          setErrorMessage(t.register.errors.accountExists);
-        } else {
-          setErrorMessage(t.register.errors.genericSignup);
-        }
+        setErrorTitle(t.common.needHelp);
+        setErrorMessage(
+          mapRegistrationError(error, "signup", {
+            ...regErrorMessages,
+            fallback: t.register.errors.genericSignup,
+          })
+        );
+        return;
+      }
+
+      // Supabase returns an obfuscated user with empty identities when email already exists
+      if (
+        data.user &&
+        Array.isArray(data.user.identities) &&
+        data.user.identities.length === 0
+      ) {
+        setErrorTitle(t.common.needHelp);
+        setErrorMessage(t.register.errors.accountExists);
         return;
       }
 
@@ -155,6 +206,10 @@ export function RegisterPage() {
       if (accountRole === "patient" && !patientName) {
         setPatientName(trimmedName);
       }
+      if (!addingFamilyCard && !patientPhone) {
+        setPatientPhone(normalizedPhone);
+      }
+      setPhone(normalizedPhone);
       setStep(2);
     } finally {
       setSubmitting(false);
@@ -165,22 +220,42 @@ export function RegisterPage() {
     e.preventDefault();
     setErrorTitle(null);
     setErrorMessage(null);
-    const nextErrs: Record<string, string> = {};
 
-    if (!patientName.trim()) {
-      nextErrs.patientName = t.register.errors.nameRequired;
-    }
-    if (!dob) {
-      nextErrs.dob = t.register.errors.dobRequired;
-    } else if (dob > todayIso) {
-      nextErrs.dob = t.register.errors.dobFuture;
-    }
+    const step2Schema = createPatientStep2Schema({
+      nameRequired: t.register.errors.nameRequired,
+      dobRequired: t.register.errors.dobRequired,
+      dobFuture: t.register.errors.dobFuture,
+      phoneInvalid: t.register.errors.invalidPhone,
+      todayIso,
+    });
 
-    if (Object.keys(nextErrs).length > 0) {
+    const parsed = step2Schema.safeParse({
+      patientName,
+      dob,
+      isMinor,
+      phone: patientPhone,
+    });
+
+    if (!parsed.success) {
+      const nextErrs: Record<string, string> = {};
+      for (const issue of parsed.error.issues) {
+        const key = String(issue.path[0] ?? "");
+        if (key && !nextErrs[key]) {
+          nextErrs[key] = issue.message;
+        }
+      }
       setFieldErrors(nextErrs);
       setErrorMessage(t.register.errors.fixBeforeContinuing);
       return;
     }
+
+    if (!isMinor) {
+      const normalized = normalizeIndianMobile(patientPhone);
+      if (normalized) {
+        setPatientPhone(normalized);
+      }
+    }
+
     setFieldErrors({});
     setStep(3);
   };
@@ -219,11 +294,18 @@ export function RegisterPage() {
     if (!supabase || !user) return;
 
     const cleanName = patientName.trim();
-    if (!cleanName || !dob) {
+    const normalizedPatientPhone = isMinor
+      ? null
+      : normalizeIndianMobile(patientPhone);
+
+    if (!cleanName || !dob || (!isMinor && !normalizedPatientPhone)) {
       setStep(2);
       setFieldErrors({
         ...(cleanName ? {} : { patientName: t.register.errors.nameRequired }),
         ...(dob ? {} : { dob: t.register.errors.dobRequired }),
+        ...(!isMinor && !normalizedPatientPhone
+          ? { phone: t.register.errors.invalidPhone }
+          : {}),
       });
       setErrorTitle(t.register.errors.fixBeforeContinuing);
       setErrorMessage(t.register.errors.fixBeforeContinuing);
@@ -241,6 +323,7 @@ export function RegisterPage() {
       const chosenDoctorId = skipHospitalAndDoctor
         ? null
         : primaryDoctorId || null;
+      const chosenBirthTime = isMinor && birthTime ? birthTime : null;
 
       // Prefer SECURITY DEFINER RPC (self-heals missing profile rows & ensures atomic audit log)
       const { data: rpcData, error: rpcError } = await supabase.rpc(
@@ -257,6 +340,8 @@ export function RegisterPage() {
           input_primary_doctor_id: chosenDoctorId,
           input_is_minor: isMinor,
           input_account_role: effectiveRole,
+          input_phone: normalizedPatientPhone,
+          input_birth_time: chosenBirthTime,
         }
       );
 
@@ -275,14 +360,12 @@ export function RegisterPage() {
       if (rpcError && !rpcMissing) {
         setErrorTitle(t.common.needHelp);
         setErrorMessage(
-          rpcError.message
-            ? `${t.register.errors.genericCreateCard} (${rpcError.message})`
-            : t.register.errors.genericCreateCard
+          mapRegistrationError(rpcError, "create_card", regErrorMessages)
         );
         return;
       }
 
-      // Fallback when migration 000014 is not yet deployed: direct insert into patients
+      // Fallback when migration 000014/000015 is not yet deployed: direct insert into patients
       // Never pass universal_id from client; Postgres BEFORE INSERT trigger generates it.
       const { data: createdPatient, error } = await supabase
         .from("patients")
@@ -291,11 +374,13 @@ export function RegisterPage() {
           guardian_user_id: effectiveRole === "guardian" ? user.id : null,
           full_name: cleanName,
           dob,
+          birth_time: chosenBirthTime,
           gender: gender || null,
           blood_group: bloodGroup || null,
           height_cm: parsedHeight,
           weight_kg: parsedWeight,
           address: address.trim() || null,
+          phone: normalizedPatientPhone,
           primary_hospital_id: chosenHospitalId,
           primary_doctor_id: chosenDoctorId,
           is_minor: isMinor,
@@ -305,10 +390,9 @@ export function RegisterPage() {
 
       if (error || !createdPatient) {
         setErrorTitle(t.common.needHelp);
-        const detail = error?.code
-          ? ` [${error.code}${error.message ? `: ${error.message}` : ""}]`
-          : "";
-        setErrorMessage(`${t.register.errors.genericCreateCard}${detail}`);
+        setErrorMessage(
+          mapRegistrationError(error, "create_card", regErrorMessages)
+        );
         return;
       }
 
@@ -453,15 +537,24 @@ export function RegisterPage() {
             <FormField
               id="reg-phone"
               label={t.register.phoneLabel}
-              optionalText={t.common.optional}
+              required
+              hint={t.register.phoneHint}
+              error={fieldErrors.phone}
             >
               <Input
                 id="reg-phone"
                 type="tel"
+                inputMode="numeric"
                 autoComplete="tel"
                 value={phone}
-                onChange={(e) => setPhone(e.target.value)}
+                onChange={(e) => {
+                  setPhone(e.target.value);
+                  if (fieldErrors.phone) {
+                    setFieldErrors((prev) => ({ ...prev, phone: "" }));
+                  }
+                }}
                 placeholder={t.register.phonePlaceholder}
+                required
               />
             </FormField>
 
@@ -592,13 +685,63 @@ export function RegisterPage() {
               <input
                 type="checkbox"
                 checked={isMinor}
-                onChange={(e) => setIsMinor(e.target.checked)}
+                onChange={(e) => {
+                  setIsMinor(e.target.checked);
+                  if (fieldErrors.phone) {
+                    setFieldErrors((prev) => ({ ...prev, phone: "" }));
+                  }
+                }}
                 className="size-6 accent-[#17724B] shrink-0"
               />
-              <span className="text-[1rem] font-bold text-[#0B2E22]">
+              <span className="text-[1rem] font-medium text-[#0B2E22]">
                 {t.register.isMinorLabel}
               </span>
             </label>
+
+            {!isMinor ? (
+              <FormField
+                id="reg-patient-phone"
+                label={t.register.patientPhoneLabel}
+                required
+                hint={t.register.patientPhoneHint}
+                error={fieldErrors.phone}
+              >
+                <Input
+                  id="reg-patient-phone"
+                  type="tel"
+                  inputMode="numeric"
+                  autoComplete="tel"
+                  value={patientPhone}
+                  onChange={(e) => {
+                    setPatientPhone(e.target.value);
+                    if (fieldErrors.phone) {
+                      setFieldErrors((prev) => ({ ...prev, phone: "" }));
+                    }
+                  }}
+                  placeholder={t.register.phonePlaceholder}
+                  required
+                />
+              </FormField>
+            ) : (
+              <div className="space-y-4">
+                <p className="rounded-xl border-2 border-[#B5DAC6] bg-[#F1F8F4] px-4 py-3 text-[0.95rem] leading-relaxed text-[#1B4838]">
+                  {t.register.dependentNoPhoneNote}
+                </p>
+                <FormField
+                  id="reg-birth-time"
+                  label={t.register.birthTimeLabel}
+                  optionalText={t.common.optional}
+                  hint={t.register.birthTimeHint}
+                >
+                  <Input
+                    id="reg-birth-time"
+                    type="time"
+                    value={birthTime}
+                    onChange={(e) => setBirthTime(e.target.value)}
+                  />
+                </FormField>
+              </div>
+            )}
 
             <div className="space-y-4 border-t-2 border-[#D5EDE0] pt-5">
               <StepProgress currentStep={step} totalSteps={4} />

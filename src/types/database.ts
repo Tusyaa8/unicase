@@ -142,6 +142,8 @@ export interface PatientRow {
   guardian_user_id: string | null;
   full_name: string;
   dob: string;
+  birth_time?: string | null;
+  phone?: string | null;
   gender: string | null;
   blood_group: string | null;
   height_cm: number | null;
