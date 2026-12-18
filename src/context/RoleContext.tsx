@@ -5,8 +5,9 @@ import type { UserRole as DbUserRole } from "@/src/types/database";
 export type UserRole = "guest" | DbUserRole;
 
 interface RoleContextValue {
-  role: UserRole;
-  setRole: (role: UserRole) => void;
+  /** "guest" when signed out; DbUserRole only once profiles row is loaded; null while loading or on error. */
+  role: UserRole | null;
+  setRole: (role: UserRole | null) => void;
 }
 
 const RoleContext = createContext<RoleContextValue | undefined>(undefined);
@@ -21,27 +22,35 @@ export function getHomePathForRole(role: UserRole | null | undefined): string {
     case "nurse":
       return "/nurse";
     case "hospital_admin":
-      return "/hospital";
     case "super_admin":
-      return "/admin/doctors";
+      return "/admin";
     default:
       return "/";
   }
 }
 
 export function RoleProvider({ children }: { children: React.ReactNode }) {
-  const { user, profile } = useAuth();
-  const [role, setRole] = useState<UserRole>(() =>
-    user ? (profile?.role ?? "patient") : "guest"
-  );
+  const { user, profile, loading, profileLoading, profileError } = useAuth();
+  const [role, setRole] = useState<UserRole | null>(() => {
+    if (!user) return "guest";
+    return profile?.role ?? null;
+  });
 
   useEffect(() => {
+    if (loading) {
+      setRole(null);
+      return;
+    }
     if (!user) {
       setRole("guest");
       return;
     }
-    setRole(profile?.role ?? "patient");
-  }, [user, profile?.role]);
+    if (profileLoading || profileError || !profile?.role) {
+      setRole(null);
+      return;
+    }
+    setRole(profile.role);
+  }, [loading, user, profileLoading, profileError, profile?.role]);
 
   return (
     <RoleContext.Provider value={{ role, setRole }}>

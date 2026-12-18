@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { CreditCard, LogIn } from "lucide-react";
+import { LogIn, LogOut, UserPlus } from "lucide-react";
 import { PageContainer } from "@/src/components/ui/page-container";
 import { BigButton } from "@/src/components/ui/big-button";
 import { InfoCard } from "@/src/components/ui/info-card";
@@ -11,26 +11,20 @@ import { DatabaseNotConnected } from "@/src/components/ui/database-not-connected
 import { useAuth } from "@/src/context/AuthContext";
 import { useTranslation } from "@/src/i18n/LanguageContext";
 import { supabase } from "@/src/lib/supabase";
-import type { UserRole } from "@/src/types/database";
-
-function routeForRole(role?: UserRole): string {
-  switch (role) {
-    case "doctor":
-      return "/doctor";
-    case "nurse":
-      return "/nurse";
-    case "hospital_admin":
-      return "/hospital";
-    case "super_admin":
-      return "/admin/doctors";
-    default:
-      return "/app";
-  }
-}
+import type { ProfileRow } from "@/src/types/database";
 
 export function LoginPage() {
   const { t } = useTranslation();
-  const { isConfigured, refreshProfile } = useAuth();
+  const {
+    isConfigured,
+    user,
+    profile,
+    loading,
+    profileLoading,
+    profileError,
+    refreshProfile,
+    signOut,
+  } = useAuth();
   const navigate = useNavigate();
 
   const [email, setEmail] = useState("");
@@ -42,11 +36,81 @@ export function LoginPage() {
     password?: string;
   }>({});
 
+  const resolveDestination = useCallback(
+    async (loadedProfile: ProfileRow): Promise<string | null> => {
+      switch (loadedProfile.role) {
+        case "patient":
+        case "guardian": {
+          if (!supabase) return null;
+          const { data: patientRows, error: patientErr } = await supabase
+            .from("patients")
+            .select("id")
+            .eq("is_active", true)
+            .limit(1);
+
+          if (patientErr) {
+            return null;
+          }
+          return patientRows && patientRows.length > 0 ? "/app" : "/register";
+        }
+        case "doctor":
+          // DoctorPortalGuard checks doctors.status and AAL2 MFA before rendering the workspace
+          return "/doctor";
+        case "nurse":
+          // NursePortalGuard checks AAL2 MFA before rendering the workspace
+          return "/nurse";
+        case "hospital_admin":
+        case "super_admin":
+          return "/admin";
+        default:
+          return null;
+      }
+    },
+    []
+  );
+
+  // If already signed in with a loaded profile, route directly to their actual portal
+  useEffect(() => {
+    if (
+      !isConfigured ||
+      submitting ||
+      loading ||
+      profileLoading ||
+      !user ||
+      !profile
+    ) {
+      return;
+    }
+
+    let cancelled = false;
+    void resolveDestination(profile).then((dest) => {
+      if (cancelled) return;
+      if (dest) {
+        navigate(dest, { replace: true });
+      } else {
+        setErrorMessage(t.login.errors.profileLoadFailed);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    isConfigured,
+    submitting,
+    loading,
+    profileLoading,
+    user,
+    profile,
+    resolveDestination,
+    navigate,
+    t.login.errors.profileLoadFailed,
+  ]);
+
   if (!isConfigured) {
     return (
       <PageContainer maxWidth="narrow">
         <div className="space-y-2">
-          <h1 className="font-bold text-[#0B2E22]">{t.login.title}</h1>
+          <h1 className="font-semibold text-[#0B2E22]">{t.login.title}</h1>
           <p className="text-[1rem] text-[#1B4838]">{t.login.subtitle}</p>
         </div>
         <DatabaseNotConnected />
@@ -99,32 +163,66 @@ export function LoginPage() {
         return;
       }
 
-      let targetRole: UserRole | undefined;
-      if (data.user?.id) {
-        const { data: prof } = await supabase
-          .from("profiles")
-          .select("role")
-          .eq("id", data.user.id)
-          .maybeSingle();
-        targetRole = prof?.role as UserRole | undefined;
-        await refreshProfile();
+      if (!data.user?.id) {
+        setErrorMessage(t.login.errors.profileLoadFailed);
+        return;
       }
 
-      navigate(routeForRole(targetRole));
+      const loadedProfile = await refreshProfile(data.user.id);
+      if (!loadedProfile) {
+        // Never fall back to patient portal when profile is missing or fails to load
+        setErrorMessage(t.login.errors.profileLoadFailed);
+        return;
+      }
+
+      const destination = await resolveDestination(loadedProfile);
+      if (!destination) {
+        setErrorMessage(t.login.errors.profileLoadFailed);
+        return;
+      }
+
+      navigate(destination, { replace: true });
     } finally {
       setSubmitting(false);
     }
   };
 
+  const activeError =
+    errorMessage ||
+    (user && !loading && !profileLoading && (profileError || !profile)
+      ? t.login.errors.profileLoadFailed
+      : null);
+
   return (
     <PageContainer maxWidth="narrow">
       <div className="space-y-2">
-        <h1 className="font-bold text-[#0B2E22]">{t.login.title}</h1>
+        <h1 className="font-semibold text-[#0B2E22]">{t.login.title}</h1>
         <p className="text-[1rem] text-[#1B4838]">{t.login.subtitle}</p>
       </div>
 
-      {errorMessage && (
-        <KindError title={t.common.needHelp} description={errorMessage} />
+      {activeError && (
+        <KindError title={t.common.needHelp} description={activeError} />
+      )}
+
+      {user && !loading && !profileLoading && (profileError || !profile) && (
+        <div className="flex flex-col sm:flex-row flex-wrap gap-3">
+          <BigButton
+            type="button"
+            variant="outline"
+            onClick={() => void refreshProfile(user.id)}
+          >
+            <LogIn aria-hidden="true" />
+            <span>{t.common.tryAgain}</span>
+          </BigButton>
+          <BigButton
+            type="button"
+            variant="outline"
+            onClick={() => void signOut()}
+          >
+            <LogOut aria-hidden="true" />
+            <span>{t.nav.signOut}</span>
+          </BigButton>
+        </div>
       )}
 
       <InfoCard title={t.login.submitButton}>
@@ -142,7 +240,8 @@ export function LoginPage() {
               value={email}
               onChange={(e) => {
                 setEmail(e.target.value);
-                if (fieldErrors.email) setFieldErrors((p) => ({ ...p, email: undefined }));
+                if (fieldErrors.email)
+                  setFieldErrors((p) => ({ ...p, email: undefined }));
               }}
               placeholder={t.login.emailPlaceholder}
               required
@@ -162,7 +261,8 @@ export function LoginPage() {
               value={password}
               onChange={(e) => {
                 setPassword(e.target.value);
-                if (fieldErrors.password) setFieldErrors((p) => ({ ...p, password: undefined }));
+                if (fieldErrors.password)
+                  setFieldErrors((p) => ({ ...p, password: undefined }));
               }}
               placeholder={t.login.passwordPlaceholder}
               required
@@ -186,7 +286,7 @@ export function LoginPage() {
             </p>
             <BigButton asChild variant="outline" className="sm:w-full">
               <Link to="/register">
-                <CreditCard aria-hidden="true" />
+                <UserPlus aria-hidden="true" />
                 <span>{t.login.createCardLink}</span>
               </Link>
             </BigButton>

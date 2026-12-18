@@ -5,6 +5,8 @@ import {
   ClipboardPlus,
   CreditCard,
   LogIn,
+  LogOut,
+  RefreshCw,
   Stethoscope,
   UserPlus,
   UserRound,
@@ -41,10 +43,11 @@ function EntryPageLayout({
   secondaryTo,
   secondaryIcon,
 }: EntryPageLayoutProps) {
-  const { user, profile, loading } = useAuth();
+  const { user, profile, loading, profileLoading, profileError, refreshProfile, signOut } =
+    useAuth();
   const { t } = useTranslation();
 
-  if (loading) {
+  if (loading || profileLoading) {
     return (
       <PageContainer>
         <InfoCard>
@@ -55,12 +58,33 @@ function EntryPageLayout({
   }
 
   if (user) {
-    return (
-      <Navigate
-        to={getHomePathForRole(profile?.role ?? "patient")}
-        replace
-      />
-    );
+    if (profileError || !profile) {
+      return (
+        <PageContainer maxWidth="narrow">
+          <InfoCard title={t.common.needHelp}>
+            <p className="text-[1rem] text-[#1B4838] mb-4">
+              {t.login.errors.profileLoadFailed}
+            </p>
+            <div className="flex flex-col sm:flex-row flex-wrap gap-3">
+              <BigButton type="button" onClick={() => void refreshProfile()}>
+                <RefreshCw aria-hidden="true" />
+                <span>{t.common.tryAgain}</span>
+              </BigButton>
+              <BigButton
+                type="button"
+                variant="outline"
+                onClick={() => void signOut()}
+              >
+                <LogOut aria-hidden="true" />
+                <span>{t.nav.signOut}</span>
+              </BigButton>
+            </div>
+          </InfoCard>
+        </PageContainer>
+      );
+    }
+
+    return <Navigate to={getHomePathForRole(profile.role)} replace />;
   }
 
   return (

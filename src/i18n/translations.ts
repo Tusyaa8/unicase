@@ -307,6 +307,7 @@ export interface TranslationDictionary {
       invalidCredentials: string;
       emailNotConfirmed: string;
       rateLimited: string;
+      profileLoadFailed: string;
       generic: string;
     };
   };
@@ -1766,7 +1767,7 @@ export const translations: Record<Language, TranslationDictionary> = {
     },
     login: {
       title: "Sign In to UniCase",
-      subtitle: "Open My Health Card, My Records, or your care team workspace.",
+      subtitle: "Sign in with your email and password to open your UniCase workspace.",
       emailLabel: "Email address",
       emailPlaceholder: "you@example.com",
       passwordLabel: "Password",
@@ -1774,7 +1775,7 @@ export const translations: Record<Language, TranslationDictionary> = {
       submitButton: "Sign In",
       signingIn: "Signing you in...",
       noAccountYet: "New to UniCase?",
-      createCardLink: "Get My Health Card",
+      createCardLink: "Create an account",
       errors: {
         missingFields: "Please enter both your email address and password.",
         invalidCredentials:
@@ -1783,6 +1784,8 @@ export const translations: Record<Language, TranslationDictionary> = {
           "Please confirm your email using the link we sent before signing in.",
         rateLimited:
           "Too many sign-in attempts in a short time. Please wait a couple of minutes and try again safely.",
+        profileLoadFailed:
+          "We signed you in, but could not load your account role right now. Please try again or sign out.",
         generic:
           "We could not sign you in right now. Please try again in a moment.",
       },
@@ -3341,7 +3344,7 @@ export const translations: Record<Language, TranslationDictionary> = {
     },
     login: {
       title: "UniCase-இல் உள்நுழைக",
-      subtitle: "என் உடல்நல அட்டை, என் பதிவுகள் அல்லது மருத்துவக் குழு பக்கத்தைத் திறக்கவும்.",
+      subtitle: "உங்கள் UniCase பணியிடத்தைத் திறக்க மின்னஞ்சல் மற்றும் கடவுச்சொல்லுடன் உள்நுழைக.",
       emailLabel: "மின்னஞ்சல் முகவரி",
       emailPlaceholder: "you@example.com",
       passwordLabel: "கடவுச்சொல்",
@@ -3349,7 +3352,7 @@ export const translations: Record<Language, TranslationDictionary> = {
       submitButton: "உள்நுழைக",
       signingIn: "உள்நுழைகிறது...",
       noAccountYet: "UniCase-இல் புதியவரா?",
-      createCardLink: "என் உடல்நல அட்டை பெறுக",
+      createCardLink: "புதிய கணக்கை உருவாக்கவும்",
       errors: {
         missingFields: "உங்கள் மின்னஞ்சலையும் கடவுச்சொல்லையும் உள்ளிடவும்.",
         invalidCredentials:
@@ -3358,6 +3361,8 @@ export const translations: Record<Language, TranslationDictionary> = {
           "உள்நுழைவதற்கு முன் உங்கள் மின்னஞ்சலுக்கு அனுப்பிய இணைப்பை உறுதிப்படுத்தவும்.",
         rateLimited:
           "அதிக முறை தவறான முயற்சிகள் செய்யப்பட்டுள்ளன. தயவுசெய்து சில நிமிடங்கள் காத்திருந்து மீண்டும் முயற்சிக்கவும்.",
+        profileLoadFailed:
+          "நீங்கள் உள்நுழைந்துவிட்டீர்கள், ஆனால் உங்கள் கணக்குப் பங்கை இப்போது ஏற்ற முடியவில்லை. மீண்டும் முயற்சிக்கவும் அல்லது வெளியேறவும்.",
         generic:
           "இப்போது உள்நுழைய முடியவில்லை. சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.",
       },

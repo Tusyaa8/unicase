@@ -36,8 +36,14 @@ const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-"];
 
 export function RegisterPage() {
   const { t, language } = useTranslation();
-  const { isConfigured, user, profile, loading: authLoading, refreshProfile } =
-    useAuth();
+  const {
+    isConfigured,
+    user,
+    profile,
+    loading: authLoading,
+    profileLoading,
+    refreshProfile,
+  } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const addingFamilyCard = searchParams.get("add") === "1";
@@ -78,19 +84,28 @@ export function RegisterPage() {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
-    if (!authLoading && user && step === 1) {
+    if (!authLoading && !profileLoading && user && profile && step === 1) {
       setStep(2);
-      if (!addingFamilyCard && profile?.full_name && !patientName) {
+      if (!addingFamilyCard && profile.full_name && !patientName) {
         setPatientName(profile.full_name);
       }
-      if (!addingFamilyCard && profile?.phone && !patientPhone) {
+      if (!addingFamilyCard && profile.phone && !patientPhone) {
         setPatientPhone(profile.phone);
       }
-      if (profile?.role === "guardian") {
+      if (profile.role === "guardian") {
         setAccountRole("guardian");
       }
     }
-  }, [authLoading, user, step, profile, addingFamilyCard, patientName, patientPhone]);
+  }, [
+    authLoading,
+    profileLoading,
+    user,
+    step,
+    profile,
+    addingFamilyCard,
+    patientName,
+    patientPhone,
+  ]);
 
   const todayIso = useMemo(() => new Date().toISOString().split("T")[0], []);
 

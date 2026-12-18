@@ -133,7 +133,7 @@ export function Header() {
     navigate("/");
   };
 
-  const getRoleNavItems = (activeRole: UserRole): NavItem[] => {
+  const getRoleNavItems = (activeRole: UserRole | null): NavItem[] => {
     if (!user) {
       return [
         {
@@ -162,6 +162,10 @@ export function Header() {
           icon: <QrCode className="size-4 shrink-0" aria-hidden="true" />,
         },
       ];
+    }
+
+    if (!activeRole || activeRole === "guest") {
+      return [];
     }
 
     switch (activeRole) {

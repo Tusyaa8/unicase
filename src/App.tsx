@@ -6,6 +6,13 @@ import { AuthProvider } from "./context/AuthContext";
 import { RoleProvider } from "./context/RoleContext";
 import { ToastProvider } from "./components/ui/toast";
 import { AppShell } from "./components/layout/AppShell";
+import {
+  AdminPortalGuard,
+  DoctorPortalGuard,
+  GuestOrPatientGuard,
+  NursePortalGuard,
+  PatientPortalGuard,
+} from "./components/security/RouteGuards";
 import { LandingPage } from "./pages/LandingPage";
 import {
   ForDoctorsPage,
@@ -61,6 +68,7 @@ export default function App() {
                 <RoleProvider>
                   <AppShell>
                     <Routes>
+                      {/* Public overview & role entry pages */}
                       <Route path="/" element={<LandingPage />} />
                       <Route path="/for-patients" element={<ForPatientsPage />} />
                       <Route path="/for-doctors" element={<ForDoctorsPage />} />
@@ -72,101 +80,285 @@ export default function App() {
                       />
                       <Route path="/privacy" element={<PrivacyPage />} />
                       <Route path="/help" element={<PublicHelpPage />} />
-                      <Route path="/register" element={<RegisterPage />} />
                       <Route path="/login" element={<LoginPage />} />
-                      <Route path="/app" element={<PatientAppPage />} />
-                      <Route path="/app/share" element={<PatientAppPage />} />
+                      <Route
+                        path="/register"
+                        element={
+                          <GuestOrPatientGuard>
+                            <RegisterPage />
+                          </GuestOrPatientGuard>
+                        }
+                      />
+
+                      {/* Patient / Guardian portal */}
+                      <Route
+                        path="/app"
+                        element={
+                          <PatientPortalGuard>
+                            <PatientAppPage />
+                          </PatientPortalGuard>
+                        }
+                      />
+                      <Route
+                        path="/app/share"
+                        element={
+                          <PatientPortalGuard>
+                            <PatientAppPage />
+                          </PatientPortalGuard>
+                        }
+                      />
                       <Route
                         path="/app/medicines"
-                        element={<PatientMedicinesPage />}
+                        element={
+                          <PatientPortalGuard>
+                            <PatientMedicinesPage />
+                          </PatientPortalGuard>
+                        }
                       />
-                      <Route path="/app/audit" element={<PatientAuditPage />} />
+                      <Route
+                        path="/app/audit"
+                        element={
+                          <PatientPortalGuard>
+                            <PatientAuditPage />
+                          </PatientPortalGuard>
+                        }
+                      />
                       <Route
                         path="/app/notifications"
-                        element={<PatientNotificationsPage />}
+                        element={
+                          <PatientPortalGuard>
+                            <PatientNotificationsPage />
+                          </PatientPortalGuard>
+                        }
                       />
-                      <Route path="/app/upload" element={<UploadReportPage />} />
-                      <Route path="/app/records" element={<RecordsPage />} />
+                      <Route
+                        path="/app/upload"
+                        element={
+                          <PatientPortalGuard>
+                            <UploadReportPage />
+                          </PatientPortalGuard>
+                        }
+                      />
+                      <Route
+                        path="/app/records"
+                        element={
+                          <PatientPortalGuard>
+                            <RecordsPage />
+                          </PatientPortalGuard>
+                        }
+                      />
                       <Route
                         path="/app/family-history"
-                        element={<FamilyHistoryPage />}
+                        element={
+                          <PatientPortalGuard>
+                            <FamilyHistoryPage />
+                          </PatientPortalGuard>
+                        }
                       />
-                      <Route path="/app/vitals" element={<VitalsPage />} />
-                      <Route path="/doctor" element={<DoctorPage />} />
+                      <Route
+                        path="/app/vitals"
+                        element={
+                          <PatientPortalGuard>
+                            <VitalsPage />
+                          </PatientPortalGuard>
+                        }
+                      />
+
+                      {/* Doctor portal (role + doctors.status + AAL2 MFA guards) */}
+                      <Route
+                        path="/doctor"
+                        element={
+                          <DoctorPortalGuard>
+                            <DoctorPage />
+                          </DoctorPortalGuard>
+                        }
+                      />
                       <Route
                         path="/doctor/patients"
-                        element={<DoctorPatientsPage />}
+                        element={
+                          <DoctorPortalGuard>
+                            <DoctorPatientsPage />
+                          </DoctorPortalGuard>
+                        }
                       />
                       <Route
                         path="/doctor/prescribe"
-                        element={<DoctorPrescribePage />}
+                        element={
+                          <DoctorPortalGuard>
+                            <DoctorPrescribePage />
+                          </DoctorPortalGuard>
+                        }
                       />
                       <Route
                         path="/doctor/transfers"
-                        element={<DoctorTransfersPage />}
+                        element={
+                          <DoctorPortalGuard>
+                            <DoctorTransfersPage />
+                          </DoctorPortalGuard>
+                        }
                       />
                       <Route
                         path="/doctor/hospitals"
-                        element={<DoctorHospitalsPage />}
+                        element={
+                          <DoctorPortalGuard>
+                            <DoctorHospitalsPage />
+                          </DoctorPortalGuard>
+                        }
                       />
                       <Route
                         path="/doctor/patient/:id"
-                        element={<DoctorPatientPage />}
+                        element={
+                          <DoctorPortalGuard>
+                            <DoctorPatientPage />
+                          </DoctorPortalGuard>
+                        }
                       />
                       <Route
                         path="/doctor/apply"
                         element={<StaffApplyPage mode="doctor" />}
                       />
-                      <Route path="/nurse" element={<NursePage />} />
-                      <Route path="/nurse/intake" element={<NurseIntakePage />} />
+
+                      {/* Nurse portal (role + AAL2 MFA guards) */}
+                      <Route
+                        path="/nurse"
+                        element={
+                          <NursePortalGuard>
+                            <NursePage />
+                          </NursePortalGuard>
+                        }
+                      />
+                      <Route
+                        path="/nurse/intake"
+                        element={
+                          <NursePortalGuard>
+                            <NurseIntakePage />
+                          </NursePortalGuard>
+                        }
+                      />
                       <Route
                         path="/nurse/patient/:id"
-                        element={<NursePatientPage />}
+                        element={
+                          <NursePortalGuard>
+                            <NursePatientPage />
+                          </NursePortalGuard>
+                        }
                       />
                       <Route
                         path="/nurse/apply"
                         element={<StaffApplyPage mode="nurse" />}
                       />
-                      <Route path="/hospital" element={<HospitalDashboardPage />} />
+
+                      {/* Hospital Admin portal (role + AAL2 MFA guards) */}
+                      <Route
+                        path="/hospital"
+                        element={
+                          <AdminPortalGuard allowedRoles={["hospital_admin"]}>
+                            <HospitalDashboardPage />
+                          </AdminPortalGuard>
+                        }
+                      />
                       <Route
                         path="/hospital/requests"
-                        element={<HospitalRequestsPage />}
+                        element={
+                          <AdminPortalGuard allowedRoles={["hospital_admin"]}>
+                            <HospitalRequestsPage />
+                          </AdminPortalGuard>
+                        }
                       />
                       <Route
                         path="/hospital/doctors"
-                        element={<HospitalDoctorsPage />}
+                        element={
+                          <AdminPortalGuard allowedRoles={["hospital_admin"]}>
+                            <HospitalDoctorsPage />
+                          </AdminPortalGuard>
+                        }
                       />
                       <Route
                         path="/hospital/nurses"
-                        element={<HospitalNursesPage />}
+                        element={
+                          <AdminPortalGuard allowedRoles={["hospital_admin"]}>
+                            <HospitalNursesPage />
+                          </AdminPortalGuard>
+                        }
                       />
                       <Route
                         path="/hospital/details"
-                        element={<HospitalDetailsPage />}
+                        element={
+                          <AdminPortalGuard allowedRoles={["hospital_admin"]}>
+                            <HospitalDetailsPage />
+                          </AdminPortalGuard>
+                        }
                       />
-                      <Route path="/admin" element={<AdminPage />} />
+
+                      {/* Admin portal (hospital_admin / super_admin + AAL2 MFA guards) */}
+                      <Route
+                        path="/admin"
+                        element={
+                          <AdminPortalGuard
+                            allowedRoles={["hospital_admin", "super_admin"]}
+                          >
+                            <AdminPage />
+                          </AdminPortalGuard>
+                        }
+                      />
                       <Route
                         path="/admin/doctor-requests"
-                        element={<HospitalRequestsPage />}
+                        element={
+                          <AdminPortalGuard allowedRoles={["hospital_admin"]}>
+                            <HospitalRequestsPage />
+                          </AdminPortalGuard>
+                        }
                       />
                       <Route
                         path="/admin/our-doctors"
-                        element={<HospitalDoctorsPage />}
+                        element={
+                          <AdminPortalGuard allowedRoles={["hospital_admin"]}>
+                            <HospitalDoctorsPage />
+                          </AdminPortalGuard>
+                        }
                       />
-                      <Route path="/admin/nurses" element={<HospitalNursesPage />} />
+                      <Route
+                        path="/admin/nurses"
+                        element={
+                          <AdminPortalGuard allowedRoles={["hospital_admin"]}>
+                            <HospitalNursesPage />
+                          </AdminPortalGuard>
+                        }
+                      />
                       <Route
                         path="/admin/hospital"
-                        element={<HospitalDetailsPage />}
+                        element={
+                          <AdminPortalGuard allowedRoles={["hospital_admin"]}>
+                            <HospitalDetailsPage />
+                          </AdminPortalGuard>
+                        }
                       />
-                      <Route path="/admin/doctors" element={<AdminDoctorsPage />} />
+                      <Route
+                        path="/admin/doctors"
+                        element={
+                          <AdminPortalGuard allowedRoles={["super_admin"]}>
+                            <AdminDoctorsPage />
+                          </AdminPortalGuard>
+                        }
+                      />
                       <Route
                         path="/admin/hospital-applications"
-                        element={<AdminHospitalApplicationsPage />}
+                        element={
+                          <AdminPortalGuard allowedRoles={["super_admin"]}>
+                            <AdminHospitalApplicationsPage />
+                          </AdminPortalGuard>
+                        }
                       />
                       <Route
                         path="/admin/hospitals"
-                        element={<AdminHospitalApplicationsPage />}
+                        element={
+                          <AdminPortalGuard allowedRoles={["super_admin"]}>
+                            <AdminHospitalApplicationsPage />
+                          </AdminPortalGuard>
+                        }
                       />
+
+                      {/* Public QR scan & prescription */}
                       <Route path="/scan" element={<ScanPage />} />
                       <Route path="/rx/:token" element={<PublicPrescriptionPage />} />
                       <Route path="*" element={<NotFoundPage />} />
