@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   CheckCircle2,
+  ClipboardPlus,
   FileUp,
   LogIn,
   ShieldCheck,
@@ -331,21 +332,27 @@ export function StaffApplyPage({ mode }: StaffApplyPageProps) {
   }
 
   if (!user) {
+    const gate =
+      mode === "doctor" ? t.authGates.doctorApply : t.authGates.nurseApply;
+    const loginHref =
+      mode === "doctor" ? "/login?role=doctor" : "/login?role=nurse";
+    const GateIcon = mode === "doctor" ? Stethoscope : ClipboardPlus;
+
     return (
       <PageContainer maxWidth="narrow">
         <div className="space-y-2">
-          <h1 className="text-[1.6rem] sm:text-[1.8rem] font-bold text-[#0B2E22] break-words">
-            {title}
+          <h1 className="text-[1.6rem] sm:text-[1.8rem] font-semibold text-[#0B2E22] break-words">
+            {gate.title}
           </h1>
           <p className="text-[1rem] text-[#1B4838] break-words">{subtitle}</p>
         </div>
         <EmptyState
-          icon={<Stethoscope className="size-8 text-[#17724B]" aria-hidden="true" />}
-          title={t.common.signInToContinueTitle}
-          description={t.common.signInToContinueBody}
+          icon={<GateIcon className="size-8 text-[#17724B]" aria-hidden="true" />}
+          title={gate.title}
+          description={gate.body}
           action={
             <BigButton asChild>
-              <Link to="/login">
+              <Link to={loginHref}>
                 <LogIn aria-hidden="true" />
                 <span>{t.nav.signIn}</span>
               </Link>
@@ -355,7 +362,7 @@ export function StaffApplyPage({ mode }: StaffApplyPageProps) {
             <BigButton asChild variant="outline">
               <Link to="/register">
                 <UserPlus aria-hidden="true" />
-                <span>{t.nav.register}</span>
+                <span>{gate.secondaryCta}</span>
               </Link>
             </BigButton>
           }

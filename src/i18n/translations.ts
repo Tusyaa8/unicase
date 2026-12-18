@@ -318,6 +318,23 @@ export interface TranslationDictionary {
       hospital: string;
     };
   };
+  authGates: {
+    doctorApply: {
+      title: string;
+      body: string;
+      secondaryCta: string;
+    };
+    nurseApply: {
+      title: string;
+      body: string;
+      secondaryCta: string;
+    };
+    hospitalRegister: {
+      title: string;
+      body: string;
+      secondaryCta: string;
+    };
+  };
   healthCard: {
     pageTitle: string;
     pageSubtitle: string;
@@ -1802,6 +1819,23 @@ export const translations: Record<Language, TranslationDictionary> = {
         doctor: "Signing in as a doctor? We will check your account status and open the doctor workspace.",
         nurse: "Signing in as a nurse? We will verify your access and open the nurse workspace.",
         hospital: "Signing in for a hospital account? We will open the admin workspace for your role.",
+      },
+    },
+    authGates: {
+      doctorApply: {
+        title: "Doctor Account Application",
+        body: "Sign in to submit your medical registration, ID proof, and certificate for verification. Our team reviews credentials before doctor access opens.",
+        secondaryCta: "Create a doctor account",
+      },
+      nurseApply: {
+        title: "Nurse Account Application",
+        body: "Sign in to submit your hospital affiliation and credentials for verification. Verified nurses receive limited intake and vitals access only.",
+        secondaryCta: "Create a nurse account",
+      },
+      hospitalRegister: {
+        title: "Hospital Registration",
+        body: "Sign in to register your hospital, upload official verification documents, and manage your verified doctor and nurse roster.",
+        secondaryCta: "Create a hospital account",
       },
     },
     healthCard: {
@@ -3386,6 +3420,23 @@ export const translations: Record<Language, TranslationDictionary> = {
         doctor: "மருத்துவராக உள்நுழைகிறீர்களா? உங்கள் கணக்கு நிலையைச் சரிபார்த்து மருத்துவர் பக்கம் திறக்கப்படும்.",
         nurse: "செவிலியராக உள்நுழைகிறீர்களா? உங்கள் அணுகலைச் சரிபார்த்து செவிலியர் பக்கம் திறக்கப்படும்.",
         hospital: "மருத்துவமனை நிர்வாகியாக உள்நுழைகிறீர்களா? உங்கள் பங்கிற்கான நிர்வாகப் பக்கம் திறக்கப்படும்.",
+      },
+    },
+    authGates: {
+      doctorApply: {
+        title: "மருத்துவர் கணக்கு விண்ணப்பம்",
+        body: "உங்கள் மருத்துவப் பதிவு எண், அடையாள ஆவணம் மற்றும் சான்றிதழைச் சரிபார்ப்பதற்காகச் சமர்ப்பிக்க உள்நுழைக. சான்றிதழ் சரிபார்க்கப்பட்ட பிறகே மருத்துவர் அணுகல் திறக்கப்படும்.",
+        secondaryCta: "மருத்துவர் கணக்கை உருவாக்கு",
+      },
+      nurseApply: {
+        title: "செவிலியர் கணக்கு விண்ணப்பம்",
+        body: "உங்கள் மருத்துவமனை இணைப்பு மற்றும் சான்றிதழ்களைச் சரிபார்ப்பதற்காகச் சமர்ப்பிக்க உள்நுழைக. சரிபார்க்கப்பட்ட செவிலியர்களுக்கு வருகை மற்றும் உயிர் அளவீடுகள் மட்டுமே திறக்கப்படும்.",
+        secondaryCta: "செவிலியர் கணக்கை உருவாக்கு",
+      },
+      hospitalRegister: {
+        title: "மருத்துவமனைப் பதிவு",
+        body: "உங்கள் மருத்துவமனையைப் பதிவு செய்யவும், அதிகாரப்பூர்வ ஆவணங்களைப் பதிவேற்றவும், மருத்துவர் மற்றும் செவிலியர் பட்டியலை நிர்வகிக்கவும் உள்நுழைக.",
+        secondaryCta: "மருத்துவமனைக் கணக்கை உருவாக்கு",
       },
     },
     healthCard: {

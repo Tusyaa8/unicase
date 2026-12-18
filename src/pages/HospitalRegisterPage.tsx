@@ -294,21 +294,24 @@ export function HospitalRegisterPage() {
   }
 
   if (!user) {
+    const gate = t.authGates.hospitalRegister;
     return (
       <PageContainer maxWidth="narrow">
         <div className="space-y-2">
-          <h1 className="font-bold text-[#0B2E22] break-words">{hr.title}</h1>
+          <h1 className="font-semibold text-[#0B2E22] break-words">
+            {gate.title}
+          </h1>
           <p className="text-[1rem] text-[#1B4838] break-words">
-            {hr.signInPrompt}
+            {hr.subtitle}
           </p>
         </div>
         <EmptyState
           icon={<Building2 className="size-8 text-[#17724B]" aria-hidden="true" />}
-          title={t.common.signInToContinueTitle}
-          description={hr.signInPrompt}
+          title={gate.title}
+          description={gate.body}
           action={
             <BigButton asChild variant="default">
-              <Link to="/login">
+              <Link to="/login?role=hospital">
                 <LogIn aria-hidden="true" />
                 <span>{t.nav.signIn}</span>
               </Link>
@@ -318,7 +321,7 @@ export function HospitalRegisterPage() {
             <BigButton asChild variant="outline">
               <Link to="/register">
                 <UserPlus aria-hidden="true" />
-                <span>{t.nav.register}</span>
+                <span>{gate.secondaryCta}</span>
               </Link>
             </BigButton>
           }

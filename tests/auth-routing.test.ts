@@ -114,4 +114,38 @@ describe("UniCase auth loading gate and role-based portal routing", () => {
     assert.match(landingPage, /signedInHomePath \?\? \(user \? "\/login" : "\/for-doctors"\)/);
     assert.match(landingPage, /signedInHomePath \?\? \(user \? "\/login" : "\/for-patients"\)/);
   });
+
+  it("keeps signed-out auth gates role-specific across /doctor/apply, /nurse/apply, /hospital/register, and portal guards", () => {
+    const staffApply = fs.readFileSync(
+      path.resolve("src/pages/StaffApplyPage.tsx"),
+      "utf8"
+    );
+    const hospitalRegister = fs.readFileSync(
+      path.resolve("src/pages/HospitalRegisterPage.tsx"),
+      "utf8"
+    );
+
+    for (const src of [staffApply, hospitalRegister, routeGuards]) {
+      assert.doesNotMatch(src, /signInToContinueTitle|signInToContinueBody/);
+      assert.doesNotMatch(src, /t\.nav\.register/);
+    }
+
+    assert.match(staffApply, /t\.authGates\.doctorApply/);
+    assert.match(staffApply, /t\.authGates\.nurseApply/);
+    assert.match(staffApply, /\/login\?role=doctor/);
+    assert.match(staffApply, /\/login\?role=nurse/);
+    assert.match(hospitalRegister, /t\.authGates\.hospitalRegister/);
+    assert.match(hospitalRegister, /\/login\?role=hospital/);
+
+    assert.match(routeGuards, /\/login\?role=doctor/);
+    assert.match(routeGuards, /\/login\?role=nurse/);
+    assert.match(routeGuards, /\/login\?role=hospital/);
+
+    assert.match(translations, /title: "Doctor Account Application"/);
+    assert.match(translations, /title: "Nurse Account Application"/);
+    assert.match(translations, /title: "Hospital Registration"/);
+    assert.match(translations, /title: "மருத்துவர் கணக்கு விண்ணப்பம்"/);
+    assert.match(translations, /title: "செவிலியர் கணக்கு விண்ணப்பம்"/);
+    assert.match(translations, /title: "மருத்துவமனைப் பதிவு"/);
+  });
 });

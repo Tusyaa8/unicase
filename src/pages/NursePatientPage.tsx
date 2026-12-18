@@ -280,7 +280,7 @@ export function NursePatientPage() {
           description={t.nurse.notNurseBody}
           action={
             <BigButton asChild>
-              <Link to="/login">
+              <Link to="/login?role=nurse">
                 <LogIn aria-hidden="true" />
                 <span>{t.nav.signIn}</span>
               </Link>

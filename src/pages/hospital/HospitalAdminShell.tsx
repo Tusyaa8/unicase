@@ -52,7 +52,7 @@ export function HospitalAdminShell({
           description={hp.notAdminBody}
           action={
             <BigButton asChild>
-              <Link to="/login">
+              <Link to="/login?role=hospital">
                 <LogIn aria-hidden="true" />
                 <span>{t.nav.signIn}</span>
               </Link>

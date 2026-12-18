@@ -229,7 +229,7 @@ export function AdminDoctorsPage() {
           description={t.admin.notAdminBody}
           action={
             <BigButton asChild>
-              <Link to="/login">
+              <Link to="/login?role=hospital">
                 <LogIn aria-hidden="true" />
                 <span>{t.nav.signIn}</span>
               </Link>

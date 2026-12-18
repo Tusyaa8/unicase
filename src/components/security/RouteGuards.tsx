@@ -1,9 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import {
+  Building2,
+  ClipboardPlus,
   FilePlus2,
+  LogIn,
   LogOut,
   RefreshCw,
+  ShieldCheck,
   Stethoscope,
 } from "lucide-react";
 import { MfaGate } from "@/src/components/security/MfaGate";
@@ -197,7 +201,33 @@ export function DoctorPortalGuard({
 
   if (!isConfigured) return <>{children}</>;
   if (loading || profileLoading) return <GuardLoadingScreen />;
-  if (!user || !userId) return <Navigate to="/login" replace />;
+  if (!user || !userId) {
+    return (
+      <PageContainer maxWidth="narrow">
+        <EmptyState
+          icon={<Stethoscope className="size-8 text-[#17724B]" aria-hidden="true" />}
+          title={t.doctor.notDoctorTitle}
+          description={t.doctor.notDoctorBody}
+          action={
+            <BigButton asChild>
+              <Link to="/login?role=doctor">
+                <LogIn aria-hidden="true" />
+                <span>{t.nav.signIn}</span>
+              </Link>
+            </BigButton>
+          }
+          secondaryAction={
+            <BigButton asChild variant="outline">
+              <Link to="/doctor/apply">
+                <FilePlus2 aria-hidden="true" />
+                <span>{t.doctor.applyActionLink}</span>
+              </Link>
+            </BigButton>
+          }
+        />
+      </PageContainer>
+    );
+  }
   if (profileError || !profile) {
     return <GuardProfileErrorScreen onRetry={() => void refreshProfile()} />;
   }
@@ -341,6 +371,7 @@ export function NursePortalGuard({
 }: {
   children: React.ReactNode;
 }) {
+  const { t } = useTranslation();
   const {
     isConfigured,
     user,
@@ -353,7 +384,33 @@ export function NursePortalGuard({
 
   if (!isConfigured) return <>{children}</>;
   if (loading || profileLoading) return <GuardLoadingScreen />;
-  if (!user) return <Navigate to="/login" replace />;
+  if (!user) {
+    return (
+      <PageContainer maxWidth="narrow">
+        <EmptyState
+          icon={<ClipboardPlus className="size-8 text-[#17724B]" aria-hidden="true" />}
+          title={t.nurse.notNurseTitle}
+          description={t.nurse.notNurseBody}
+          action={
+            <BigButton asChild>
+              <Link to="/login?role=nurse">
+                <LogIn aria-hidden="true" />
+                <span>{t.nav.signIn}</span>
+              </Link>
+            </BigButton>
+          }
+          secondaryAction={
+            <BigButton asChild variant="outline">
+              <Link to="/nurse/apply">
+                <FilePlus2 aria-hidden="true" />
+                <span>{t.nurse.applyActionLink}</span>
+              </Link>
+            </BigButton>
+          }
+        />
+      </PageContainer>
+    );
+  }
   if (profileError || !profile) {
     return <GuardProfileErrorScreen onRetry={() => void refreshProfile()} />;
   }
@@ -376,6 +433,7 @@ export function AdminPortalGuard({
   children: React.ReactNode;
   allowedRoles?: UserRole[];
 }) {
+  const { t } = useTranslation();
   const {
     isConfigured,
     user,
@@ -388,7 +446,51 @@ export function AdminPortalGuard({
 
   if (!isConfigured) return <>{children}</>;
   if (loading || profileLoading) return <GuardLoadingScreen />;
-  if (!user) return <Navigate to="/login" replace />;
+  if (!user) {
+    const isHospitalOnly =
+      allowedRoles.length === 1 && allowedRoles[0] === "hospital_admin";
+    return (
+      <PageContainer maxWidth="narrow">
+        <EmptyState
+          icon={
+            isHospitalOnly ? (
+              <Building2 className="size-8 text-[#17724B]" aria-hidden="true" />
+            ) : (
+              <ShieldCheck className="size-8 text-[#17724B]" aria-hidden="true" />
+            )
+          }
+          title={
+            isHospitalOnly
+              ? t.pages.hospitalPortal.notAdminTitle
+              : t.admin.notAdminTitle
+          }
+          description={
+            isHospitalOnly
+              ? t.pages.hospitalPortal.notAdminBody
+              : t.admin.notAdminBody
+          }
+          action={
+            <BigButton asChild>
+              <Link to="/login?role=hospital">
+                <LogIn aria-hidden="true" />
+                <span>{t.nav.signIn}</span>
+              </Link>
+            </BigButton>
+          }
+          secondaryAction={
+            isHospitalOnly ? (
+              <BigButton asChild variant="outline">
+                <Link to="/hospital/register">
+                  <Building2 aria-hidden="true" />
+                  <span>{t.entryPages.hospitals.secondaryCta}</span>
+                </Link>
+              </BigButton>
+            ) : undefined
+          }
+        />
+      </PageContainer>
+    );
+  }
   if (profileError || !profile) {
     return <GuardProfileErrorScreen onRetry={() => void refreshProfile()} />;
   }

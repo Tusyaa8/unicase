@@ -549,7 +549,7 @@ export function DoctorHospitalsPage() {
           description={dhp.notDoctorBody}
           action={
             <BigButton asChild>
-              <Link to="/login">
+              <Link to="/login?role=doctor">
                 <LogIn aria-hidden="true" />
                 <span>{t.nav.signIn}</span>
               </Link>
