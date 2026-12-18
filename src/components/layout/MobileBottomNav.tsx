@@ -22,7 +22,7 @@ export function MobileBottomNav() {
       to: "/app",
       label: t.nav.home,
       icon: Home,
-      active: pathname === "/app" && tab === "home",
+      active: pathname === "/app" && (tab === "home" || tab === "card"),
     },
     {
       id: "records",

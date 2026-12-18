@@ -7,7 +7,6 @@ import {
   ClipboardCheck,
   ClipboardList,
   ClipboardPlus,
-  CreditCard,
   FileText,
   HelpCircle,
   Home,
@@ -175,11 +174,6 @@ export function Header() {
             icon: <Home className="size-4 shrink-0" aria-hidden="true" />,
           },
           {
-            to: "/app?tab=card",
-            label: t.nav.myHealthCard,
-            icon: <CreditCard className="size-4 shrink-0" aria-hidden="true" />,
-          },
-          {
             to: "/app/records",
             label: t.nav.myRecords,
             icon: <FileText className="size-4 shrink-0" aria-hidden="true" />,
@@ -295,10 +289,7 @@ export function Header() {
     const tab = params.get("tab") || "home";
 
     if (to === "/app") {
-      return pathname === "/app" && tab === "home";
-    }
-    if (to === "/app?tab=card") {
-      return pathname === "/app" && tab === "card";
+      return pathname === "/app" && (tab === "home" || tab === "card");
     }
     if (to === "/app/records") {
       return (
