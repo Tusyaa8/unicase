@@ -22,6 +22,8 @@ import stepConsentImg from "@/src/assets/images/how_step_consent_share_179735144
 import { PageContainer } from "@/src/components/ui/page-container";
 import { BigButton } from "@/src/components/ui/big-button";
 import { Card, CardContent } from "@/src/components/ui/card";
+import { useAuth } from "@/src/context/AuthContext";
+import { getHomePathForRole } from "@/src/context/RoleContext";
 import { useTranslation } from "@/src/i18n/LanguageContext";
 
 interface VisualFrameProps {
@@ -73,6 +75,13 @@ function VisualFrame({
 
 export function LandingPage() {
   const { t } = useTranslation();
+  const { user, profile, loading, profileLoading, profileError } = useAuth();
+  const signedInReady = Boolean(
+    user && !loading && !profileLoading && !profileError && profile?.role
+  );
+  const signedInHomePath = signedInReady
+    ? getHomePathForRole(profile?.role)
+    : null;
 
   const highlights = [
     {
@@ -98,7 +107,7 @@ export function LandingPage() {
   const roleCards = [
     {
       id: "patient",
-      to: "/for-patients",
+      to: signedInHomePath ?? (user ? "/login" : "/for-patients"),
       title: t.landing.roleCards.patientTitle,
       description: t.landing.roleCards.patientDesc,
       cta: t.landing.roleCards.patientCta,
@@ -110,7 +119,7 @@ export function LandingPage() {
     },
     {
       id: "doctor",
-      to: "/for-doctors",
+      to: signedInHomePath ?? (user ? "/login" : "/for-doctors"),
       title: t.landing.roleCards.doctorTitle,
       description: t.landing.roleCards.doctorDesc,
       cta: t.landing.roleCards.doctorCta,
@@ -122,7 +131,7 @@ export function LandingPage() {
     },
     {
       id: "nurse",
-      to: "/for-nurses",
+      to: signedInHomePath ?? (user ? "/login" : "/for-nurses"),
       title: t.landing.roleCards.nurseTitle,
       description: t.landing.roleCards.nurseDesc,
       cta: t.landing.roleCards.nurseCta,
@@ -134,7 +143,7 @@ export function LandingPage() {
     },
     {
       id: "hospital",
-      to: "/for-hospitals",
+      to: signedInHomePath ?? (user ? "/login" : "/for-hospitals"),
       title: t.landing.roleCards.hospitalTitle,
       description: t.landing.roleCards.hospitalDesc,
       cta: t.landing.roleCards.hospitalCta,
@@ -197,18 +206,36 @@ export function LandingPage() {
             {t.landing.heroGenerationalNote}
           </p>
           <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3.5 pt-2">
-            <BigButton asChild variant="default">
-              <Link to="/register">
-                <CreditCard aria-hidden="true" />
-                <span>{t.landing.heroPrimaryCta}</span>
-              </Link>
-            </BigButton>
-            <BigButton asChild variant="outline">
-              <Link to="/login">
-                <LogIn aria-hidden="true" />
-                <span>{t.landing.heroSecondaryCta}</span>
-              </Link>
-            </BigButton>
+            {signedInHomePath ? (
+              <BigButton asChild variant="default">
+                <Link to={signedInHomePath}>
+                  <ArrowRight aria-hidden="true" />
+                  <span>{t.landing.openWorkspaceCta}</span>
+                </Link>
+              </BigButton>
+            ) : user ? (
+              <BigButton asChild variant="default">
+                <Link to="/login">
+                  <LogIn aria-hidden="true" />
+                  <span>{loading || profileLoading ? t.common.loading : t.landing.heroSecondaryCta}</span>
+                </Link>
+              </BigButton>
+            ) : (
+              <>
+                <BigButton asChild variant="default">
+                  <Link to="/register">
+                    <CreditCard aria-hidden="true" />
+                    <span>{t.landing.heroPrimaryCta}</span>
+                  </Link>
+                </BigButton>
+                <BigButton asChild variant="outline">
+                  <Link to="/login">
+                    <LogIn aria-hidden="true" />
+                    <span>{t.landing.heroSecondaryCta}</span>
+                  </Link>
+                </BigButton>
+              </>
+            )}
           </div>
         </div>
 

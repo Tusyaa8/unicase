@@ -88,4 +88,30 @@ describe("UniCase auth loading gate and role-based portal routing", () => {
     const mfaGateMatches = routeGuards.match(/<MfaGate>\{children\}<\/MfaGate>/g) ?? [];
     assert.equal(mfaGateMatches.length, 3);
   });
+
+  it("audits public entry CTAs, /loinig typo absence, ?role= helper copy, and signed-in LandingPage routing", () => {
+    const landingPage = fs.readFileSync(
+      path.resolve("src/pages/LandingPage.tsx"),
+      "utf8"
+    );
+
+    assert.doesNotMatch(entryPages, /loinig/i);
+    assert.doesNotMatch(landingPage, /loinig/i);
+    assert.doesNotMatch(loginPage, /loinig/i);
+
+    assert.match(entryPages, /primaryTo="\/register"[\s\S]*?secondaryTo="\/login\?role=patient"/);
+    assert.match(entryPages, /primaryTo="\/login\?role=doctor"[\s\S]*?secondaryTo="\/doctor\/apply"/);
+    assert.match(entryPages, /primaryTo="\/login\?role=nurse"[\s\S]*?secondaryTo="\/nurse\/apply"/);
+    assert.match(entryPages, /primaryTo="\/login\?role=hospital"[\s\S]*?secondaryTo="\/hospital\/register"/);
+
+    // ?role= must never appear inside resolveDestination
+    const resolveMatch = loginPage.match(/const resolveDestination = useCallback\(([\s\S]*?),\s*\[\]\s*\);/);
+    assert.ok(resolveMatch, "resolveDestination helper should exist in LoginPage");
+    assert.doesNotMatch(resolveMatch[1], /roleHint|searchParams|\?role=/);
+
+    // Signed-in LandingPage routes to role workspace, not /register
+    assert.match(landingPage, /getHomePathForRole\(profile\?\.role\)/);
+    assert.match(landingPage, /signedInHomePath \?\? \(user \? "\/login" : "\/for-doctors"\)/);
+    assert.match(landingPage, /signedInHomePath \?\? \(user \? "\/login" : "\/for-patients"\)/);
+  });
 });

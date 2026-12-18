@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { LogIn, LogOut, UserPlus } from "lucide-react";
 import { PageContainer } from "@/src/components/ui/page-container";
 import { BigButton } from "@/src/components/ui/big-button";
@@ -26,6 +26,20 @@ export function LoginPage() {
     signOut,
   } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+
+  // ?role= is strictly cosmetic helper copy; routing always uses profiles.role, doctors.status, and AAL2 MFA.
+  const roleHintParam = searchParams.get("role");
+  const roleHintText =
+    roleHintParam === "doctor"
+      ? t.login.roleHints.doctor
+      : roleHintParam === "nurse"
+        ? t.login.roleHints.nurse
+        : roleHintParam === "hospital"
+          ? t.login.roleHints.hospital
+          : roleHintParam === "patient"
+            ? t.login.roleHints.patient
+            : null;
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -198,6 +212,11 @@ export function LoginPage() {
       <div className="space-y-2">
         <h1 className="font-semibold text-[#0B2E22]">{t.login.title}</h1>
         <p className="text-[1rem] text-[#1B4838]">{t.login.subtitle}</p>
+        {roleHintText && (
+          <p className="text-[0.95rem] text-[#1B4838] rounded-xl border border-[#B5DAC6] bg-[#F1F8F4] px-4 py-2.5">
+            {roleHintText}
+          </p>
+        )}
       </div>
 
       {activeError && (

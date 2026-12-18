@@ -114,6 +114,7 @@ export interface TranslationDictionary {
     heroGenerationalNote: string;
     heroPrimaryCta: string;
     heroSecondaryCta: string;
+    openWorkspaceCta: string;
     heroImageAlt: string;
     highlightsTitle: string;
     healthCardHighlight: {
@@ -309,6 +310,12 @@ export interface TranslationDictionary {
       rateLimited: string;
       profileLoadFailed: string;
       generic: string;
+    };
+    roleHints: {
+      patient: string;
+      doctor: string;
+      nurse: string;
+      hospital: string;
     };
   };
   healthCard: {
@@ -1530,6 +1537,7 @@ export const translations: Record<Language, TranslationDictionary> = {
         "Easy to read for elders, and fast and organized for younger families and clinics.",
       heroPrimaryCta: "Get my Health Card",
       heroSecondaryCta: "Sign in",
+      openWorkspaceCta: "Open My Workspace",
       heroImageAlt:
         "An older patient smiling and showing a green Health Card to a friendly doctor in a bright clinic",
       highlightsTitle: "Everything you need, clearly organized",
@@ -1788,6 +1796,12 @@ export const translations: Record<Language, TranslationDictionary> = {
           "We signed you in, but could not load your account role right now. Please try again or sign out.",
         generic:
           "We could not sign you in right now. Please try again in a moment.",
+      },
+      roleHints: {
+        patient: "Signing in as a patient or family guardian? We will open your Health Card after sign-in.",
+        doctor: "Signing in as a doctor? We will check your account status and open the doctor workspace.",
+        nurse: "Signing in as a nurse? We will verify your access and open the nurse workspace.",
+        hospital: "Signing in for a hospital account? We will open the admin workspace for your role.",
       },
     },
     healthCard: {
@@ -3105,6 +3119,7 @@ export const translations: Record<Language, TranslationDictionary> = {
         "பெரியவர்களுக்குப் படிக்க எளிமையாகவும், இளைய குடும்பத்தினருக்கும் மருத்துவமனைகளுக்கும் வேகமாகவும் வடிவமைக்கப்பட்டுள்ளது.",
       heroPrimaryCta: "என் உடல்நல அட்டை பெறுக",
       heroSecondaryCta: "உள்நுழைக",
+      openWorkspaceCta: "என் பணியிடத்தைத் திறக்கவும்",
       heroImageAlt:
         "ஒரு மூத்த நோயாளி புன்னகையுடன் தனது பச்சை உடல்நல அட்டையை மருத்துவரிடம் காட்டும் காட்சி",
       highlightsTitle: "தேவையான அனைத்தும் தெளிவாக ஒரே இடத்தில்",
@@ -3365,6 +3380,12 @@ export const translations: Record<Language, TranslationDictionary> = {
           "நீங்கள் உள்நுழைந்துவிட்டீர்கள், ஆனால் உங்கள் கணக்குப் பங்கை இப்போது ஏற்ற முடியவில்லை. மீண்டும் முயற்சிக்கவும் அல்லது வெளியேறவும்.",
         generic:
           "இப்போது உள்நுழைய முடியவில்லை. சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.",
+      },
+      roleHints: {
+        patient: "நோயாளி அல்லது குடும்பப் பாதுகாவலராக உள்நுழைகிறீர்களா? உள்நுழைந்ததும் உங்கள் உடல்நல அட்டை திறக்கப்படும்.",
+        doctor: "மருத்துவராக உள்நுழைகிறீர்களா? உங்கள் கணக்கு நிலையைச் சரிபார்த்து மருத்துவர் பக்கம் திறக்கப்படும்.",
+        nurse: "செவிலியராக உள்நுழைகிறீர்களா? உங்கள் அணுகலைச் சரிபார்த்து செவிலியர் பக்கம் திறக்கப்படும்.",
+        hospital: "மருத்துவமனை நிர்வாகியாக உள்நுழைகிறீர்களா? உங்கள் பங்கிற்கான நிர்வாகப் பக்கம் திறக்கப்படும்.",
       },
     },
     healthCard: {

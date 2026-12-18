@@ -150,7 +150,7 @@ export function ForPatientsPage() {
       primaryTo="/register"
       primaryIcon={<CreditCard aria-hidden="true" />}
       secondaryCta={t.entryPages.patients.secondaryCta}
-      secondaryTo="/login"
+      secondaryTo="/login?role=patient"
       secondaryIcon={<LogIn aria-hidden="true" />}
     />
   );
@@ -165,7 +165,7 @@ export function ForDoctorsPage() {
       bullets={t.entryPages.doctors.bullets}
       icon={<Stethoscope className="size-7" aria-hidden="true" />}
       primaryCta={t.entryPages.doctors.primaryCta}
-      primaryTo="/login"
+      primaryTo="/login?role=doctor"
       primaryIcon={<LogIn aria-hidden="true" />}
       secondaryCta={t.entryPages.doctors.secondaryCta}
       secondaryTo="/doctor/apply"
@@ -183,7 +183,7 @@ export function ForNursesPage() {
       bullets={t.entryPages.nurses.bullets}
       icon={<ClipboardPlus className="size-7" aria-hidden="true" />}
       primaryCta={t.entryPages.nurses.primaryCta}
-      primaryTo="/login"
+      primaryTo="/login?role=nurse"
       primaryIcon={<LogIn aria-hidden="true" />}
       secondaryCta={t.entryPages.nurses.secondaryCta}
       secondaryTo="/nurse/apply"
@@ -201,7 +201,7 @@ export function ForHospitalsPage() {
       bullets={t.entryPages.hospitals.bullets}
       icon={<Building2 className="size-7" aria-hidden="true" />}
       primaryCta={t.entryPages.hospitals.primaryCta}
-      primaryTo="/login"
+      primaryTo="/login?role=hospital"
       primaryIcon={<LogIn aria-hidden="true" />}
       secondaryCta={t.entryPages.hospitals.secondaryCta}
       secondaryTo="/hospital/register"
