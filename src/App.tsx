@@ -42,7 +42,8 @@ import { HospitalDoctorsPage } from "./pages/hospital/HospitalDoctorsPage";
 import { HospitalNursesPage } from "./pages/hospital/HospitalNursesPage";
 import { HospitalDetailsPage } from "./pages/hospital/HospitalDetailsPage";
 import { DoctorHospitalsPage } from "./pages/DoctorHospitalsPage";
-import { StaffApplyPage } from "./pages/StaffApplyPage";
+import { DoctorApplyPage } from "./pages/DoctorApplyPage";
+import { NurseApplyPage } from "./pages/NurseApplyPage";
 import { ScanPage } from "./pages/ScanPage";
 import { PublicPrescriptionPage } from "./pages/PublicPrescriptionPage";
 import { PatientAuditPage } from "./pages/PatientAuditPage";
@@ -215,7 +216,7 @@ export default function App() {
                       />
                       <Route
                         path="/doctor/apply"
-                        element={<StaffApplyPage mode="doctor" />}
+                        element={<DoctorApplyPage />}
                       />
 
                       {/* Nurse portal (role + AAL2 MFA guards) */}
@@ -245,7 +246,7 @@ export default function App() {
                       />
                       <Route
                         path="/nurse/apply"
-                        element={<StaffApplyPage mode="nurse" />}
+                        element={<NurseApplyPage />}
                       />
 
                       {/* Hospital Admin portal (role + AAL2 MFA guards) */}

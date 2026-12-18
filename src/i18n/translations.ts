@@ -167,30 +167,98 @@ export interface TranslationDictionary {
   };
   entryPages: {
     patients: {
+      eyebrow: string;
       title: string;
       subtitle: string;
+      note: string;
       bullets: [string, string, string];
+      featuresTitle: string;
+      features: [
+        { title: string; description: string },
+        { title: string; description: string },
+        { title: string; description: string },
+      ];
+      howItWorksTitle: string;
+      howItWorksSubtitle: string;
+      steps: [
+        { number: string; title: string; description: string },
+        { number: string; title: string; description: string },
+        { number: string; title: string; description: string },
+      ];
+      readyTitle: string;
+      readyBody: string;
       primaryCta: string;
       secondaryCta: string;
     };
     doctors: {
+      eyebrow: string;
       title: string;
       subtitle: string;
+      note: string;
       bullets: [string, string, string];
+      featuresTitle: string;
+      features: [
+        { title: string; description: string },
+        { title: string; description: string },
+        { title: string; description: string },
+      ];
+      howItWorksTitle: string;
+      howItWorksSubtitle: string;
+      steps: [
+        { number: string; title: string; description: string },
+        { number: string; title: string; description: string },
+        { number: string; title: string; description: string },
+      ];
+      readyTitle: string;
+      readyBody: string;
       primaryCta: string;
       secondaryCta: string;
     };
     nurses: {
+      eyebrow: string;
       title: string;
       subtitle: string;
+      note: string;
       bullets: [string, string, string];
+      featuresTitle: string;
+      features: [
+        { title: string; description: string },
+        { title: string; description: string },
+        { title: string; description: string },
+      ];
+      howItWorksTitle: string;
+      howItWorksSubtitle: string;
+      steps: [
+        { number: string; title: string; description: string },
+        { number: string; title: string; description: string },
+        { number: string; title: string; description: string },
+      ];
+      readyTitle: string;
+      readyBody: string;
       primaryCta: string;
       secondaryCta: string;
     };
     hospitals: {
+      eyebrow: string;
       title: string;
       subtitle: string;
+      note: string;
       bullets: [string, string, string];
+      featuresTitle: string;
+      features: [
+        { title: string; description: string },
+        { title: string; description: string },
+        { title: string; description: string },
+      ];
+      howItWorksTitle: string;
+      howItWorksSubtitle: string;
+      steps: [
+        { number: string; title: string; description: string },
+        { number: string; title: string; description: string },
+        { number: string; title: string; description: string },
+      ];
+      readyTitle: string;
+      readyBody: string;
       primaryCta: string;
       secondaryCta: string;
     };
@@ -320,19 +388,64 @@ export interface TranslationDictionary {
   };
   authGates: {
     doctorApply: {
+      eyebrow: string;
       title: string;
       body: string;
       secondaryCta: string;
+      stepsTitle: string;
+      steps: [
+        { number: string; title: string; description: string },
+        { number: string; title: string; description: string },
+        { number: string; title: string; description: string },
+      ];
+      backToGate: string;
+      signupTitle: string;
+      signupSubtitle: string;
+      signupButton: string;
+      creatingAccount: string;
+      emailConfirmTitle: string;
+      emailConfirmBody: string;
+      goToSignIn: string;
     };
     nurseApply: {
+      eyebrow: string;
       title: string;
       body: string;
       secondaryCta: string;
+      stepsTitle: string;
+      steps: [
+        { number: string; title: string; description: string },
+        { number: string; title: string; description: string },
+        { number: string; title: string; description: string },
+      ];
+      backToGate: string;
+      signupTitle: string;
+      signupSubtitle: string;
+      signupButton: string;
+      creatingAccount: string;
+      emailConfirmTitle: string;
+      emailConfirmBody: string;
+      goToSignIn: string;
     };
     hospitalRegister: {
+      eyebrow: string;
       title: string;
       body: string;
       secondaryCta: string;
+      stepsTitle: string;
+      steps: [
+        { number: string; title: string; description: string },
+        { number: string; title: string; description: string },
+        { number: string; title: string; description: string },
+      ];
+      backToGate: string;
+      signupTitle: string;
+      signupSubtitle: string;
+      signupButton: string;
+      creatingAccount: string;
+      emailConfirmTitle: string;
+      emailConfirmBody: string;
+      goToSignIn: string;
     };
   };
   healthCard: {
@@ -1643,48 +1756,212 @@ export const translations: Record<Language, TranslationDictionary> = {
     },
     entryPages: {
       patients: {
+        eyebrow: "Patient & Family Portal",
         title: "For Patients and Family members",
-        subtitle: "Your Health Card and medical reports stay in your hands.",
+        subtitle: "Your Health Card and medical reports stay safely in your hands.",
+        note: "Simple to read for elders, and fast for parents caring for children or relatives.",
         bullets: [
           "Get a personal Health Card with a QR code you can show on your phone or print.",
           "Store test reports, scan summaries, allergies, and prescriptions in one calm place.",
           "You choose which doctor or clinic can see your records, and you can stop sharing anytime.",
         ],
+        featuresTitle: "Built around your privacy and comfort",
+        features: [
+          {
+            title: "Personal QR Health Card",
+            description:
+              "Carry one easy-to-scan card on your phone or as a printed copy for every hospital visit.",
+          },
+          {
+            title: "Reports & Medicines Together",
+            description:
+              "Keep prescriptions, blood tests, allergies, and vitals organized in a clear timeline.",
+          },
+          {
+            title: "You Control Sharing",
+            description:
+              "Approve who can view your records and stop sharing whenever you wish with one tap.",
+          },
+        ],
+        howItWorksTitle: "How it works for patients",
+        howItWorksSubtitle: "Three calm steps to set up your UniCase Health Card.",
+        steps: [
+          {
+            number: "1",
+            title: "Create your Health Card",
+            description: "Sign up with your name, mobile number, and date of birth to receive your card.",
+          },
+          {
+            number: "2",
+            title: "Add past reports & allergies",
+            description: "Upload photos or PDFs of prescriptions, scans, and lab results whenever you are ready.",
+          },
+          {
+            number: "3",
+            title: "Share only when you approve",
+            description: "Show your QR code at the clinic and approve access for the time period you choose.",
+          },
+        ],
+        readyTitle: "Ready to create your Health Card?",
+        readyBody: "Start fresh or sign in to open the cards saved under your account.",
         primaryCta: "Get my Health Card",
         secondaryCta: "Sign in",
       },
       doctors: {
+        eyebrow: "Verified Clinician Portal",
         title: "For Doctors",
-        subtitle: "Clear patient records with patient permission first.",
+        subtitle: "Clear patient records with patient permission and verified access.",
+        note: "Protected by credential verification and two-factor sign-in (MFA) before patient charts open.",
         bullets: [
           "Find patients who shared their Health Card or scan their QR code in seconds.",
           "Review allergies, vitals, and past reports before making every medical decision.",
           "Create clear prescriptions with a pharmacy barcode that patients can easily read.",
         ],
+        featuresTitle: "Designed for focused, permission-first care",
+        features: [
+          {
+            title: "Fast QR & Card Lookup",
+            description:
+              "Find a patient card safely and request time-limited access only when the patient approves.",
+          },
+          {
+            title: "Allergies & History Upfront",
+            description:
+              "See allergies, vitals, past reports, and current medicines clearly before deciding treatment.",
+          },
+          {
+            title: "Clear Digital Prescriptions",
+            description:
+              "Issue readable prescriptions with a pharmacy barcode patients and families can keep.",
+          },
+        ],
+        howItWorksTitle: "How doctor verification works",
+        howItWorksSubtitle: "We verify every clinician once to protect patient trust.",
+        steps: [
+          {
+            number: "1",
+            title: "Apply as Doctor",
+            description: "Create your clinician login on the Doctor Application page and pick your hospital.",
+          },
+          {
+            number: "2",
+            title: "Upload ID & certificate",
+            description: "Submit your medical council registration number, ID proof, and practice certificate.",
+          },
+          {
+            number: "3",
+            title: "Verify & turn on MFA",
+            description: "Once reviewed and approved, complete two-factor sign-in to open your doctor workspace.",
+          },
+        ],
+        readyTitle: "Already verified as a doctor?",
+        readyBody: "Sign in to check your verification status or open patients who shared access with you.",
         primaryCta: "Sign in",
-        secondaryCta: "Apply to join as a doctor",
+        secondaryCta: "Apply as Doctor",
       },
       nurses: {
+        eyebrow: "Care Team Intake Portal",
         title: "For Nurses",
-        subtitle: "Calm check-ins and vitals support for your care team.",
+        subtitle: "Calm check-ins and vitals recording with limited, hospital-verified scope.",
+        note: "Nurses receive intake and vitals access only after hospital verification and two-factor sign-in.",
         bullets: [
           "See patients who checked in and granted permission for today's visit.",
           "Record vitals like blood pressure, temperature, and weight clearly.",
           "Keep patient allergies and waiting status easy for doctors to spot.",
         ],
+        featuresTitle: "Focused tools for calm clinic intake",
+        features: [
+          {
+            title: "Permission-Based Queue",
+            description:
+              "View only patients who checked in and approved limited intake access for their visit.",
+          },
+          {
+            title: "Simple Vitals Recording",
+            description:
+              "Log blood pressure, pulse, temperature, height, and weight cleanly before the doctor sees the patient.",
+          },
+          {
+            title: "Visible Allergy Flags",
+            description:
+              "Highlight allergy alerts and visit readiness notes so doctors can act safely without hunting.",
+          },
+        ],
+        howItWorksTitle: "How nurse onboarding works",
+        howItWorksSubtitle: "Limited scope keeps clinic workflows fast and safe.",
+        steps: [
+          {
+            number: "1",
+            title: "Apply as Nurse",
+            description: "Create your nurse login on the Nurse Application page and select your hospital.",
+          },
+          {
+            number: "2",
+            title: "Submit credentials",
+            description: "Share your registration number along with your hospital ID and nursing certificate.",
+          },
+          {
+            number: "3",
+            title: "Approval & MFA sign-in",
+            description: "After verification, complete two-factor sign-in to open intake and vitals tools.",
+          },
+        ],
+        readyTitle: "Part of an approved care team?",
+        readyBody: "Sign in with your nurse account or start a new nurse verification application.",
         primaryCta: "Sign in",
-        secondaryCta: "Apply as a nurse",
+        secondaryCta: "Apply as Nurse",
       },
       hospitals: {
+        eyebrow: "Hospital Admin Portal",
         title: "For Hospitals and Clinics",
-        subtitle: "One simple workspace for your verified medical staff.",
+        subtitle: "One simple workspace to manage your verified medical roster and hospital details.",
+        note: "Hospital admin access requires document verification and two-factor sign-in (MFA).",
         bullets: [
           "Review and approve doctors and nurses joining your hospital.",
           "Keep your hospital details and care team list up to date.",
           "Every record access stays logged and requires patient approval.",
         ],
+        featuresTitle: "Clear oversight for your entire care team",
+        features: [
+          {
+            title: "Doctor Roster Verification",
+            description:
+              "Review incoming doctor requests and decide who appears actively under your hospital.",
+          },
+          {
+            title: "Nurse Team Management",
+            description:
+              "Verify hospital nurses and keep active intake staff accurate at all times.",
+          },
+          {
+            title: "Consent-First Audit Trail",
+            description:
+              "Keep hospital profile details current while every patient record access remains permission-gated.",
+          },
+        ],
+        howItWorksTitle: "How hospital registration works",
+        howItWorksSubtitle: "Bring your clinic or hospital onto UniCase in three steps.",
+        steps: [
+          {
+            number: "1",
+            title: "Register Hospital",
+            description: "Create a hospital representative login on the Hospital Registration page.",
+          },
+          {
+            number: "2",
+            title: "Upload official documents",
+            description: "Select your listed hospital or add a new one with registration details and proof.",
+          },
+          {
+            number: "3",
+            title: "Manage your roster",
+            description: "After verification and MFA setup, review doctor and nurse requests from one dashboard.",
+          },
+        ],
+        readyTitle: "Managing a registered hospital?",
+        readyBody: "Sign in to review pending staff requests or register a new hospital with UniCase.",
         primaryCta: "Sign in",
-        secondaryCta: "Register my hospital",
+        secondaryCta: "Register Hospital",
       },
     },
     directoryPicker: {
@@ -1823,19 +2100,103 @@ export const translations: Record<Language, TranslationDictionary> = {
     },
     authGates: {
       doctorApply: {
+        eyebrow: "Doctor Onboarding",
         title: "Doctor Account Application",
-        body: "Sign in to submit your medical registration, ID proof, and certificate for verification. Our team reviews credentials before doctor access opens.",
-        secondaryCta: "Create a doctor account",
+        body: "Sign in or create a doctor login to submit your medical registration, ID proof, and certificate for verification. Our team reviews credentials before doctor access opens.",
+        secondaryCta: "Apply as Doctor",
+        stepsTitle: "What happens next",
+        steps: [
+          {
+            number: "1",
+            title: "Sign in or create login",
+            description: "Use your work email and Indian mobile number to begin your application.",
+          },
+          {
+            number: "2",
+            title: "Upload credentials & ID",
+            description: "Add your council registration number, hospital, ID proof, and certificate.",
+          },
+          {
+            number: "3",
+            title: "Pending verification",
+            description: "Your status stays pending until reviewed, then two-factor sign-in unlocks access.",
+          },
+        ],
+        backToGate: "Back",
+        signupTitle: "Create your doctor application login",
+        signupSubtitle: "This creates a login strictly for your doctor verification application.",
+        signupButton: "Create login & continue",
+        creatingAccount: "Creating your login...",
+        emailConfirmTitle: "Check your email to continue",
+        emailConfirmBody:
+          "We sent a confirmation link to your email address. After confirming, sign in to upload your doctor ID and credentials.",
+        goToSignIn: "Go to Doctor Sign In",
       },
       nurseApply: {
+        eyebrow: "Nurse Onboarding",
         title: "Nurse Account Application",
-        body: "Sign in to submit your hospital affiliation and credentials for verification. Verified nurses receive limited intake and vitals access only.",
-        secondaryCta: "Create a nurse account",
+        body: "Sign in or create a nurse login to submit your hospital affiliation and credentials for verification. Verified nurses receive limited intake and vitals access only.",
+        secondaryCta: "Apply as Nurse",
+        stepsTitle: "What happens next",
+        steps: [
+          {
+            number: "1",
+            title: "Sign in or create login",
+            description: "Use your email and Indian mobile number to start your nurse application.",
+          },
+          {
+            number: "2",
+            title: "Submit hospital & ID proof",
+            description: "Select your hospital and upload your nursing ID and certificate.",
+          },
+          {
+            number: "3",
+            title: "Limited scope after approval",
+            description: "Once verified and MFA is complete, you can handle intake and vitals only.",
+          },
+        ],
+        backToGate: "Back",
+        signupTitle: "Create your nurse application login",
+        signupSubtitle: "This creates a login strictly for your nurse verification application.",
+        signupButton: "Create login & continue",
+        creatingAccount: "Creating your login...",
+        emailConfirmTitle: "Check your email to continue",
+        emailConfirmBody:
+          "We sent a confirmation link to your email address. After confirming, sign in to upload your nursing credentials.",
+        goToSignIn: "Go to Nurse Sign In",
       },
       hospitalRegister: {
+        eyebrow: "Hospital Onboarding",
         title: "Hospital Registration",
-        body: "Sign in to register your hospital, upload official verification documents, and manage your verified doctor and nurse roster.",
-        secondaryCta: "Create a hospital account",
+        body: "Sign in or create a hospital login to register your hospital, upload official verification documents, and manage your verified doctor and nurse roster.",
+        secondaryCta: "Register Hospital",
+        stepsTitle: "What happens next",
+        steps: [
+          {
+            number: "1",
+            title: "Sign in or create login",
+            description: "Start with an authorized hospital representative email and mobile number.",
+          },
+          {
+            number: "2",
+            title: "Hospital details & proof",
+            description: "Choose a listed hospital or add your hospital details and upload registration proof.",
+          },
+          {
+            number: "3",
+            title: "Doctor roster setup",
+            description: "After approval and MFA setup, manage doctors, nurses, and hospital details.",
+          },
+        ],
+        backToGate: "Back",
+        signupTitle: "Create your hospital admin login",
+        signupSubtitle: "This creates a login strictly for submitting your hospital registration.",
+        signupButton: "Create login & continue",
+        creatingAccount: "Creating your login...",
+        emailConfirmTitle: "Check your email to continue",
+        emailConfirmBody:
+          "We sent a confirmation link to your email address. After confirming, sign in to complete your hospital registration.",
+        goToSignIn: "Go to Hospital Sign In",
       },
     },
     healthCard: {
@@ -3243,48 +3604,212 @@ export const translations: Record<Language, TranslationDictionary> = {
     },
     entryPages: {
       patients: {
+        eyebrow: "நோயாளி மற்றும் குடும்பப் பகுதி",
         title: "நோயாளிகள் மற்றும் குடும்ப உறுப்பினர்களுக்கு",
         subtitle: "உங்கள் உடல்நல அட்டையும் அறிக்கைகளும் எப்போதும் உங்கள் கையில்.",
+        note: "முதியவர்கள் எளிதாகப் படிக்கவும், குடும்பத்தினர் விரைவாகப் பராமரிக்கவும் உருவாக்கப்பட்டது.",
         bullets: [
           "கைபேசியிலோ காகிதத்திலோ காட்டக்கூடிய QR குறியீட்டுடன் கூடிய தனிப்பட்ட உடல்நல அட்டையைப் பெறுங்கள்.",
           "பரிசோதனை அறிக்கைகள், ஒவ்வாமை குறிப்புகள் மற்றும் மருந்துச் சீட்டுகளை ஒரே இடத்தில் சேமிக்கவும்.",
           "எந்த மருத்துவர் அல்லது மருத்துவமனை பார்க்கலாம் என்பதை நீங்களே தேர்வு செய்து எப்போது வேண்டுமானாலும் நிறுத்தலாம்.",
         ],
+        featuresTitle: "உங்கள் தனியுரிமைக்கும் வசதிக்கும் முக்கியத்துவம்",
+        features: [
+          {
+            title: "தனிப்பட்ட QR உடல்நல அட்டை",
+            description:
+              "ஒவ்வொரு மருத்துவமனை வருகைக்கும் கைபேசியிலோ அச்சிட்ட நகலிலோ காட்ட எளிய அட்டை.",
+          },
+          {
+            title: "அறிக்கைகள் & மருந்துகள் ஒரே இடத்தில்",
+            description:
+              "மருந்துச் சீட்டுகள், இரத்தப் பரிசோதனைகள், ஒவ்வாமை மற்றும் அளவுகளைத் தெளிவான வரிசையில் வைத்திருங்கள்.",
+          },
+          {
+            title: "பகிர்வு உங்கள் கட்டுப்பாட்டில்",
+            description:
+              "யார் பார்க்கலாம் என்பதை நீங்களே அனுமதித்து எப்போது வேண்டுமானாலும் நிறுத்தலாம்.",
+          },
+        ],
+        howItWorksTitle: "நோயாளிகளுக்கு எப்படி வேலை செய்கிறது",
+        howItWorksSubtitle: "உங்கள் UniCase உடல்நல அட்டையை உருவாக்க மூன்று எளிய படிகள்.",
+        steps: [
+          {
+            number: "1",
+            title: "உடல்நல அட்டையை உருவாக்குக",
+            description: "உங்கள் பெயர், கைபேசி எண் மற்றும் பிறந்த தேதியுடன் பதிவு செய்து அட்டையைப் பெறுங்கள்.",
+          },
+          {
+            number: "2",
+            title: "பழைய அறிக்கைகளைச் சேர்க்கவும்",
+            description: "மருந்துச் சீட்டுகள், ஸ்கேன் மற்றும் பரிசோதனைப் படங்களை அல்லது PDF-களைப் பதிவேற்றுங்கள்.",
+          },
+          {
+            number: "3",
+            title: "அனுமதித்த பிறகே பகிருங்கள்",
+            description: "மருத்துவமனையில் QR குறியீட்டைக் காட்டி குறிப்பிட்ட நேரத்திற்கு மட்டும் அனுமதி அளியுங்கள்.",
+          },
+        ],
+        readyTitle: "உங்கள் உடல்நல அட்டையை உருவாக்கத் தயாரா?",
+        readyBody: "புதிதாகத் தொடங்குங்கள் அல்லது உங்கள் கணக்கில் உள்ள அட்டைகளைத் திறக்க உள்நுழைக.",
         primaryCta: "என் உடல்நல அட்டை பெறுக",
         secondaryCta: "உள்நுழைக",
       },
       doctors: {
+        eyebrow: "சரிபார்க்கப்பட்ட மருத்துவர் பகுதி",
         title: "மருத்துவர்களுக்கு",
         subtitle: "நோயாளி அனுமதியுடன் தெளிவான மருத்துவப் பதிவுகள்.",
+        note: "நோயாளி பதிவுகள் திறப்பதற்கு முன் சான்றிதழ் சரிபார்ப்பும் இரட்டைப் பாதுகாப்பு (MFA) உள்நுழைவும் கட்டாயம்.",
         bullets: [
           "உடல்நல அட்டையைப் பகிர்ந்த நோயாளிகளைத் தேடுங்கள் அல்லது QR குறியீட்டை ஸ்கேன் செய்யுங்கள்.",
           "மருத்துவ முடிவுகளை எடுப்பதற்கு முன் ஒவ்வாமை, உடல்நல அளவுகள் மற்றும் பழைய அறிக்கைகளைப் பாருங்கள்.",
           "மருந்தக பார்கோடுடன் கூடிய தெளிவான டிஜிட்டல் மருந்துச் சீட்டுகளை வழங்குங்கள்.",
         ],
+        featuresTitle: "அனுமதி அடிப்படையிலான மருத்துவப் பராமரிப்பு",
+        features: [
+          {
+            title: "விரைவான QR & அட்டைத் தேடல்",
+            description:
+              "நோயாளி அட்டையைப் பாதுகாப்பாகக் கண்டுபிடித்து அவர் அனுமதித்த பின் மட்டுமே பதிவுகளைத் திறங்கள்.",
+          },
+          {
+            title: "ஒவ்வாமை & வரலாறு முதலில்",
+            description:
+              "சிகிச்சைக்கு முன் ஒவ்வாமை, அளவுகள், பழைய அறிக்கைகள் மற்றும் மருந்துகளைத் தெளிவாகப் பாருங்கள்.",
+          },
+          {
+            title: "தெளிவான டிஜிட்டல் மருந்துச் சீட்டு",
+            description:
+              "நோயாளிகளும் மருந்தகங்களும் எளிதில் படிக்கும் பார்கோடுடன் மருந்துச் சீட்டுகளை வழங்குங்கள்.",
+          },
+        ],
+        howItWorksTitle: "மருத்துவர் சரிபார்ப்பு முறை",
+        howItWorksSubtitle: "நோயாளி நம்பிக்கையைப் பாதுகாக்க ஒவ்வொரு மருத்துவரும் ஒருமுறை சரிபார்க்கப்படுவார்.",
+        steps: [
+          {
+            number: "1",
+            title: "மருத்துவராக விண்ணப்பிக்கவும்",
+            description: "மருத்துவர் விண்ணப்பப் பக்கத்தில் உங்கள் கணக்கைத் தொடங்கி மருத்துவமனையைத் தேர்ந்தெடுக்கவும்.",
+          },
+          {
+            number: "2",
+            title: "அடையாள & சான்றிதழ் பதிவேற்றம்",
+            description: "மருத்துவப் பதிவு எண், அடையாள ஆவணம் மற்றும் சான்றிதழைச் சமர்ப்பிக்கவும்.",
+          },
+          {
+            number: "3",
+            title: "சரிபார்ப்பு & MFA உள்நுழைவு",
+            description: "அங்கீகரிக்கப்பட்ட பின் இரட்டைப் பாதுகாப்பு உள்நுழைவை முடித்து மருத்துவர் பணியிடத்தைத் திறக்கவும்.",
+          },
+        ],
+        readyTitle: "ஏற்கனவே சரிபார்க்கப்பட்ட மருத்துவரா?",
+        readyBody: "உங்கள் சரிபார்ப்பு நிலையைப் பார்க்க அல்லது பகிரப்பட்ட நோயாளிகளைத் திறக்க உள்நுழைக.",
         primaryCta: "உள்நுழைக",
-        secondaryCta: "மருத்துவராக இணைய விண்ணப்பிக்கவும்",
+        secondaryCta: "மருத்துவராக விண்ணப்பிக்கவும்",
       },
       nurses: {
+        eyebrow: "மருத்துவக் குழு பதிவுப் பகுதி",
         title: "செவிலியர்களுக்கு",
-        subtitle: "மருத்துவக் குழுவிற்கு அமைதியான நோயாளி பதிவு மற்றும் அளவுப் பதிவு.",
+        subtitle: "மருத்துவமனை சரிபார்ப்புடன் கூடிய வரையறுக்கப்பட்ட வருகை மற்றும் உயிர் அளவீட்டு உதவி.",
+        note: "மருத்துவமனை சரிபார்ப்பும் இரட்டைப் பாதுகாப்பு (MFA) உள்நுழைவும் முடிந்த பிறகே வருகை மற்றும் அளவுகள் திறக்கும்.",
         bullets: [
           "இன்றைய வருகைக்கு அனுமதி வழங்கிய நோயாளிகளைத் தெளிவாகப் பாருங்கள்.",
           "இரத்த அழுத்தம், வெப்பநிலை மற்றும் எடை போன்ற உடல்நல அளவுகளை எளிதாகப் பதிவு செய்யுங்கள்.",
           "மருத்துவர்கள் எளிதில் காணும் வகையில் ஒவ்வாமை மற்றும் காத்திருப்பு நிலையைக் குறியுங்கள்.",
         ],
+        featuresTitle: "அமைதியான நோயாளி வரவேற்புக் கருவிகள்",
+        features: [
+          {
+            title: "அனுமதி அடிப்படையிலான வரிசை",
+            description:
+              "இன்றைய வருகைக்கு அனுமதி வழங்கிய நோயாளிகளை மட்டுமே பாதுகாப்பாகப் பாருங்கள்.",
+          },
+          {
+            title: "எளிய உடல்நல அளவீட்டுப் பதிவு",
+            description:
+              "இரத்த அழுத்தம், நாடித்துடிப்பு, வெப்பநிலை, உயரம் மற்றும் எடையை எளிதாகப் பதிவு செய்யுங்கள்.",
+          },
+          {
+            title: "தெளிவான ஒவ்வாமை எச்சரிக்கைகள்",
+            description:
+              "மருத்துவர் பார்ப்பதற்கு முன் முக்கிய ஒவ்வாமை மற்றும் வருகைத் தயார் நிலையைக் காட்டுங்கள்.",
+          },
+        ],
+        howItWorksTitle: "செவிலியர் இணைப்பு முறை",
+        howItWorksSubtitle: "வரையறுக்கப்பட்ட அணுகல் மருத்துவப் பணியைப் பாதுகாப்பாகவும் விரைவாகவும் வைத்திருக்கிறது.",
+        steps: [
+          {
+            number: "1",
+            title: "செவிலியராக விண்ணப்பிக்கவும்",
+            description: "செவிலியர் விண்ணப்பப் பக்கத்தில் உங்கள் கணக்கைத் தொடங்கி மருத்துவமனையைத் தேர்ந்தெடுக்கவும்.",
+          },
+          {
+            number: "2",
+            title: "சான்றிதழ்களைச் சமர்ப்பிக்கவும்",
+            description: "பதிவு எண், மருத்துவமனை அடையாள ஆவணம் மற்றும் செவிலியர் சான்றிதழைப் பதிவேற்றவும்.",
+          },
+          {
+            number: "3",
+            title: "ஒப்புதல் & MFA உள்நுழைவு",
+            description: "சரிபார்க்கப்பட்ட பிறகு இரட்டைப் பாதுகாப்பு உள்நுழைவுடன் வருகை மற்றும் அளவுகளைப் பதிவு செய்யலாம்.",
+          },
+        ],
+        readyTitle: "அங்கீகரிக்கப்பட்ட மருத்துவக் குழுவில் உள்ளீர்களா?",
+        readyBody: "உங்கள் செவிலியர் கணக்கில் உள்நுழைக அல்லது புதிய விண்ணப்பத்தைத் தொடங்குங்கள்.",
         primaryCta: "உள்நுழைக",
         secondaryCta: "செவிலியராக விண்ணப்பிக்கவும்",
       },
       hospitals: {
+        eyebrow: "மருத்துவமனை நிர்வாகப் பகுதி",
         title: "மருத்துவமனைகள் மற்றும் கிளினிக்குகளுக்கு",
-        subtitle: "உங்கள் சரிபார்க்கப்பட்ட மருத்துவக் குழுவிற்கு ஒரே எளிய இடம்.",
+        subtitle: "உங்கள் சரிபார்க்கப்பட்ட மருத்துவர் மற்றும் செவிலியர் பட்டியலை நிர்வகிக்க ஒரே எளிய இடம்.",
+        note: "மருத்துவமனை நிர்வாக அணுகலுக்கு ஆவணச் சரிபார்ப்பும் இரட்டைப் பாதுகாப்பு (MFA) உள்நுழைவும் தேவை.",
         bullets: [
           "உங்கள் மருத்துவமனையில் இணையும் மருத்துவர்கள் மற்றும் செவிலியர்களின் விண்ணப்பங்களைச் சரிபார்க்கவும்.",
           "மருத்துவமனை விவரங்களையும் பணியாளர் பட்டியலையும் புதுப்பித்து வைத்திருங்கள்.",
           "ஒவ்வொரு பதிவும் நோயாளியின் அனுமதியுடன் பாதுகாப்பாகப் பகிரப்படும்.",
         ],
+        featuresTitle: "உங்கள் மருத்துவக் குழுவிற்கான தெளிவான மேற்பார்வை",
+        features: [
+          {
+            title: "மருத்துவர் பட்டியல் சரிபார்ப்பு",
+            description:
+              "உங்கள் மருத்துவமனையில் இணைய வரும் மருத்துவர் கோரிக்கைகளை ஆய்வு செய்து அங்கீகரியுங்கள்.",
+          },
+          {
+            title: "செவிலியர் குழு நிர்வாகம்",
+            description:
+              "மருத்துவமனை செவிலியர்களைச் சரிபார்த்து பணியாளர் பட்டியலை எப்போதும் துல்லியமாக வைத்திருங்கள்.",
+          },
+          {
+            title: "அனுமதி அடிப்படையிலான பதிவு",
+            description:
+              "மருத்துவமனை விவரங்களைப் புதுப்பித்த நிலையில் வைத்திருக்கும்போது ஒவ்வொரு அணுகலும் பதிவு செய்யப்படும்.",
+          },
+        ],
+        howItWorksTitle: "மருத்துவமனைப் பதிவு முறை",
+        howItWorksSubtitle: "மூன்று படிகளில் உங்கள் மருத்துவமனையை UniCase-இல் இணைக்கவும்.",
+        steps: [
+          {
+            number: "1",
+            title: "மருத்துவமனையைப் பதிவு செய்க",
+            description: "மருத்துவமனைப் பதிவுப் பக்கத்தில் அதிகாரப்பூர்வ நிர்வாக உள்நுழைவை உருவாக்கவும்.",
+          },
+          {
+            number: "2",
+            title: "அதிகாரப்பூர்வ ஆவணங்களைப் பதிவேற்றவும்",
+            description: "பட்டியலிடப்பட்ட மருத்துவமனையைத் தேர்வு செய்து அல்லது புதியதைச் சேர்த்து ஆவணங்களை வழங்கவும்.",
+          },
+          {
+            number: "3",
+            title: "பணியாளர் பட்டியலை நிர்வகிக்கவும்",
+            description: "ஒப்புதல் மற்றும் MFA முடிந்ததும் மருத்துவர் மற்றும் செவிலியர் கோரிக்கைகளை நிர்வகிக்கலாம்.",
+          },
+        ],
+        readyTitle: "பதிவு செய்யப்பட்ட மருத்துவமனையை நிர்வகிக்கிறீர்களா?",
+        readyBody: "காத்திருக்கும் பணியாளர் கோரிக்கைகளைப் பார்க்க உள்நுழைக அல்லது புதிய மருத்துவமனையைப் பதிவு செய்க.",
         primaryCta: "உள்நுழைக",
-        secondaryCta: "என் மருத்துவமனையைப் பதிவு செய்க",
+        secondaryCta: "மருத்துவமனையைப் பதிவு செய்க",
       },
     },
     directoryPicker: {
@@ -3424,19 +3949,103 @@ export const translations: Record<Language, TranslationDictionary> = {
     },
     authGates: {
       doctorApply: {
+        eyebrow: "மருத்துவர் இணைப்பு",
         title: "மருத்துவர் கணக்கு விண்ணப்பம்",
-        body: "உங்கள் மருத்துவப் பதிவு எண், அடையாள ஆவணம் மற்றும் சான்றிதழைச் சரிபார்ப்பதற்காகச் சமர்ப்பிக்க உள்நுழைக. சான்றிதழ் சரிபார்க்கப்பட்ட பிறகே மருத்துவர் அணுகல் திறக்கப்படும்.",
-        secondaryCta: "மருத்துவர் கணக்கை உருவாக்கு",
+        body: "உங்கள் மருத்துவப் பதிவு எண், அடையாள ஆவணம் மற்றும் சான்றிதழைச் சரிபார்ப்பதற்காகச் சமர்ப்பிக்க உள்நுழைக அல்லது மருத்துவர் உள்நுழைவை உருவாக்கவும். சான்றிதழ் சரிபார்க்கப்பட்ட பிறகே மருத்துவர் அணுகல் திறக்கப்படும்.",
+        secondaryCta: "மருத்துவராக விண்ணப்பிக்கவும்",
+        stepsTitle: "அடுத்து என்ன நடக்கும்",
+        steps: [
+          {
+            number: "1",
+            title: "உள்நுழைக அல்லது கணக்கு தொடங்குக",
+            description: "மருத்துவர் விண்ணப்பத்தைத் தொடங்க உங்கள் மின்னஞ்சல் மற்றும் கைபேசி எண்ணை உள்ளிடவும்.",
+          },
+          {
+            number: "2",
+            title: "சான்றிதழ்கள் & அடையாள ஆவணம்",
+            description: "பதிவு எண், மருத்துவமனை, அடையாள ஆவணம் மற்றும் சான்றிதழைப் பதிவேற்றவும்.",
+          },
+          {
+            number: "3",
+            title: "சரிபார்ப்பு காத்திருப்பு",
+            description: "சரிபார்ப்பு முடிந்து MFA உள்நுழைவு செய்த பிறகே மருத்துவர் அணுகல் திறக்கும்.",
+          },
+        ],
+        backToGate: "பின் செல்க",
+        signupTitle: "மருத்துவர் விண்ணப்ப உள்நுழைவை உருவாக்கவும்",
+        signupSubtitle: "இது உங்கள் மருத்துவர் சரிபார்ப்பு விண்ணப்பத்திற்காக மட்டுமே உருவாக்கப்படுகிறது.",
+        signupButton: "உள்நுழைவை உருவாக்கித் தொடர்க",
+        creatingAccount: "உள்நுழைவு உருவாக்கப்படுகிறது...",
+        emailConfirmTitle: "தொடர உங்கள் மின்னஞ்சலைச் சரிபார்க்கவும்",
+        emailConfirmBody:
+          "உங்கள் மின்னஞ்சலுக்கு உறுதிப்படுத்தல் இணைப்பை அனுப்பியுள்ளோம். உறுதிப்படுத்திய பின் உள்நுழைந்து ஆவணங்களைப் பதிவேற்றவும்.",
+        goToSignIn: "மருத்துவர் உள்நுழைவுக்குச் செல்க",
       },
       nurseApply: {
+        eyebrow: "செவிலியர் இணைப்பு",
         title: "செவிலியர் கணக்கு விண்ணப்பம்",
-        body: "உங்கள் மருத்துவமனை இணைப்பு மற்றும் சான்றிதழ்களைச் சரிபார்ப்பதற்காகச் சமர்ப்பிக்க உள்நுழைக. சரிபார்க்கப்பட்ட செவிலியர்களுக்கு வருகை மற்றும் உயிர் அளவீடுகள் மட்டுமே திறக்கப்படும்.",
-        secondaryCta: "செவிலியர் கணக்கை உருவாக்கு",
+        body: "உங்கள் மருத்துவமனை இணைப்பு மற்றும் சான்றிதழ்களைச் சரிபார்ப்பதற்காகச் சமர்ப்பிக்க உள்நுழைக அல்லது செவிலியர் உள்நுழைவை உருவாக்கவும். சரிபார்க்கப்பட்ட செவிலியர்களுக்கு வருகை மற்றும் உயிர் அளவீடுகள் மட்டுமே திறக்கப்படும்.",
+        secondaryCta: "செவிலியராக விண்ணப்பிக்கவும்",
+        stepsTitle: "அடுத்து என்ன நடக்கும்",
+        steps: [
+          {
+            number: "1",
+            title: "உள்நுழைக அல்லது கணக்கு தொடங்குக",
+            description: "செவிலியர் விண்ணப்பத்தைத் தொடங்க மின்னஞ்சல் மற்றும் கைபேசி எண்ணைப் பயன்படுத்தவும்.",
+          },
+          {
+            number: "2",
+            title: "மருத்துவமனை & சான்றிதழ்",
+            description: "உங்கள் மருத்துவமனையைத் தேர்ந்தெடுத்து அடையாள ஆவணத்தையும் சான்றிதழையும் பதிவேற்றவும்.",
+          },
+          {
+            number: "3",
+            title: "வரையறுக்கப்பட்ட அணுகல்",
+            description: "ஒப்புதல் மற்றும் MFA முடிந்ததும் வருகை மற்றும் அளவுப் பதிவு மட்டும் திறக்கும்.",
+          },
+        ],
+        backToGate: "பின் செல்க",
+        signupTitle: "செவிலியர் விண்ணப்ப உள்நுழைவை உருவாக்கவும்",
+        signupSubtitle: "இது உங்கள் செவிலியர் சரிபார்ப்பு விண்ணப்பத்திற்காக மட்டுமே உருவாக்கப்படுகிறது.",
+        signupButton: "உள்நுழைவை உருவாக்கித் தொடர்க",
+        creatingAccount: "உள்நுழைவு உருவாக்கப்படுகிறது...",
+        emailConfirmTitle: "தொடர உங்கள் மின்னஞ்சலைச் சரிபார்க்கவும்",
+        emailConfirmBody:
+          "உங்கள் மின்னஞ்சலுக்கு உறுதிப்படுத்தல் இணைப்பை அனுப்பியுள்ளோம். உறுதிப்படுத்திய பின் உள்நுழைந்து சான்றிதழ்களைப் பதிவேற்றவும்.",
+        goToSignIn: "செவிலியர் உள்நுழைவுக்குச் செல்க",
       },
       hospitalRegister: {
+        eyebrow: "மருத்துவமனை இணைப்பு",
         title: "மருத்துவமனைப் பதிவு",
-        body: "உங்கள் மருத்துவமனையைப் பதிவு செய்யவும், அதிகாரப்பூர்வ ஆவணங்களைப் பதிவேற்றவும், மருத்துவர் மற்றும் செவிலியர் பட்டியலை நிர்வகிக்கவும் உள்நுழைக.",
-        secondaryCta: "மருத்துவமனைக் கணக்கை உருவாக்கு",
+        body: "உங்கள் மருத்துவமனையைப் பதிவு செய்யவும், அதிகாரப்பூர்வ ஆவணங்களைப் பதிவேற்றவும், மருத்துவர் மற்றும் செவிலியர் பட்டியலை நிர்வகிக்கவும் உள்நுழைக அல்லது மருத்துவமனை உள்நுழைவை உருவாக்கவும்.",
+        secondaryCta: "மருத்துவமனையைப் பதிவு செய்க",
+        stepsTitle: "அடுத்து என்ன நடக்கும்",
+        steps: [
+          {
+            number: "1",
+            title: "உள்நுழைக அல்லது கணக்கு தொடங்குக",
+            description: "அங்கீகரிக்கப்பட்ட மருத்துவமனைப் பிரதிநிதி மின்னஞ்சல் மற்றும் கைபேசி எண்ணுடன் தொடங்கவும்.",
+          },
+          {
+            number: "2",
+            title: "மருத்துவமனை விவரம் & ஆவணம்",
+            description: "மருத்துவமனை விவரங்களைத் தேர்ந்தெடுத்து அல்லது சேர்த்துப் பதிவு ஆவணத்தைப் பதிவேற்றவும்.",
+          },
+          {
+            number: "3",
+            title: "மருத்துவர் பட்டியல் அமைப்பு",
+            description: "ஒப்புதல் மற்றும் MFA முடிந்ததும் மருத்துவர் மற்றும் செவிலியர் பட்டியலை நிர்வகிக்கவும்.",
+          },
+        ],
+        backToGate: "பின் செல்க",
+        signupTitle: "மருத்துவமனை நிர்வாக உள்நுழைவை உருவாக்கவும்",
+        signupSubtitle: "இது உங்கள் மருத்துவமனைப் பதிவைச் சமர்ப்பிப்பதற்காக மட்டுமே உருவாக்கப்படுகிறது.",
+        signupButton: "உள்நுழைவை உருவாக்கித் தொடர்க",
+        creatingAccount: "உள்நுழைவு உருவாக்கப்படுகிறது...",
+        emailConfirmTitle: "தொடர உங்கள் மின்னஞ்சலைச் சரிபார்க்கவும்",
+        emailConfirmBody:
+          "உங்கள் மின்னஞ்சலுக்கு உறுதிப்படுத்தல் இணைப்பை அனுப்பியுள்ளோம். உறுதிப்படுத்திய பின் உள்நுழைந்து மருத்துவமனைப் பதிவை முடிக்கவும்.",
+        goToSignIn: "மருத்துவமனை உள்நுழைவுக்குச் செல்க",
       },
     },
     healthCard: {

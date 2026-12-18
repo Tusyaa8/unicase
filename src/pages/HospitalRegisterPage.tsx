@@ -10,13 +10,13 @@ import {
   ShieldCheck,
   UserPlus,
 } from "lucide-react";
+import { RoleAccountSignupCard } from "@/src/components/auth/RoleAccountSignupCard";
 import { BigButton } from "@/src/components/ui/big-button";
 import { Card, CardContent } from "@/src/components/ui/card";
 import { InfoCard } from "@/src/components/ui/info-card";
 import { PageContainer } from "@/src/components/ui/page-container";
 import { FormField } from "@/src/components/ui/form-field";
 import { Input } from "@/src/components/ui/input";
-import { EmptyState } from "@/src/components/ui/empty-state";
 import { KindError } from "@/src/components/ui/kind-error";
 import { StepProgress } from "@/src/components/ui/step-progress";
 import { DatabaseNotConnected } from "@/src/components/ui/database-not-connected";
@@ -67,6 +67,7 @@ export function HospitalRegisterPage() {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [showInlineSignup, setShowInlineSignup] = useState(false);
 
   const isNotListed = selectedChoice === NOT_LISTED_VALUE;
   const selectedHospital = hospitals.find((h) => h.id === selectedChoice) ?? null;
@@ -296,36 +297,103 @@ export function HospitalRegisterPage() {
   if (!user) {
     const gate = t.authGates.hospitalRegister;
     return (
-      <PageContainer maxWidth="narrow">
-        <div className="space-y-2">
-          <h1 className="font-semibold text-[#0B2E22] break-words">
+      <PageContainer className="py-8 sm:py-12 space-y-8">
+        <div className="max-w-3xl space-y-4 min-w-0">
+          <span className="inline-flex items-center gap-2 rounded-lg border border-[#76B292] bg-[#EAF6EF] px-3 py-1.5 text-[0.9rem] font-medium text-[#17724B]">
+            <Building2 className="size-4 shrink-0" aria-hidden="true" />
+            <span>{gate.eyebrow}</span>
+          </span>
+          <h1 className="font-semibold tracking-tight text-[#0B2E22] break-words">
             {gate.title}
           </h1>
-          <p className="text-[1rem] text-[#1B4838] break-words">
+          <p className="text-[1.05rem] text-[#1B4838] leading-relaxed break-words">
             {hr.subtitle}
           </p>
         </div>
-        <EmptyState
-          icon={<Building2 className="size-8 text-[#17724B]" aria-hidden="true" />}
-          title={gate.title}
-          description={gate.body}
-          action={
-            <BigButton asChild variant="default">
-              <Link to="/login?role=hospital">
-                <LogIn aria-hidden="true" />
-                <span>{t.nav.signIn}</span>
-              </Link>
-            </BigButton>
-          }
-          secondaryAction={
-            <BigButton asChild variant="outline">
-              <Link to="/register">
-                <UserPlus aria-hidden="true" />
-                <span>{gate.secondaryCta}</span>
-              </Link>
-            </BigButton>
-          }
-        />
+
+        {showInlineSignup ? (
+          <div className="max-w-2xl">
+            <RoleAccountSignupCard
+              role="hospital"
+              loginHref="/login?role=hospital"
+              onBack={() => setShowInlineSignup(false)}
+              onSuccess={() => setShowInlineSignup(false)}
+            />
+          </div>
+        ) : (
+          <Card className="max-w-3xl border border-[#76B292]">
+            <CardContent className="p-6 sm:p-8 space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-start gap-4 min-w-0">
+                <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-[#D5EDE0] text-[#17724B]">
+                  <Building2 className="size-7" aria-hidden="true" />
+                </span>
+                <div className="space-y-2 min-w-0 flex-1">
+                  <h2 className="text-[1.3rem] font-semibold text-[#0B2E22] break-words">
+                    {gate.title}
+                  </h2>
+                  <p className="text-[1rem] text-[#1B4838] leading-relaxed break-words">
+                    {gate.body}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3.5 pt-1">
+                <BigButton asChild variant="default">
+                  <Link to="/login?role=hospital">
+                    <LogIn aria-hidden="true" />
+                    <span>{t.nav.signIn}</span>
+                  </Link>
+                </BigButton>
+                <BigButton
+                  type="button"
+                  variant="outline"
+                  onClick={() => setShowInlineSignup(true)}
+                >
+                  <UserPlus aria-hidden="true" />
+                  <span>{gate.secondaryCta}</span>
+                </BigButton>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        <section aria-labelledby="hosp-steps-heading" className="space-y-4 min-w-0">
+          <h2
+            id="hosp-steps-heading"
+            className="text-[1.25rem] font-semibold text-[#0B2E22] break-words"
+          >
+            {gate.stepsTitle}
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 min-w-0">
+            {gate.steps.map((step) => (
+              <Card
+                key={step.number}
+                className="border border-[#76B292] bg-white"
+              >
+                <CardContent className="p-5 sm:p-6 space-y-3 min-w-0">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span
+                      aria-hidden="true"
+                      className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#17724B] text-[0.95rem] font-semibold text-white"
+                    >
+                      {step.number}
+                    </span>
+                    <h3 className="text-[1.05rem] font-semibold text-[#0B2E22] break-words">
+                      {step.title}
+                    </h3>
+                  </div>
+                  <p className="text-[0.95rem] text-[#1B4838] leading-relaxed break-words">
+                    {step.description}
+                  </p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </section>
+
+        <p className="text-[0.9rem] text-[#1B4838] rounded-xl border border-[#B5DAC6] bg-[#EAF6EF] px-4 py-3 max-w-3xl break-words">
+          {t.landing.footerDemoNotice}
+        </p>
       </PageContainer>
     );
   }
