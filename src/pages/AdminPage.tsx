@@ -54,6 +54,20 @@ interface DoctorHospitalLinkRow {
 const selectClasses =
   "flex min-h-[56px] w-full min-w-0 rounded-xl border-2 border-[#5C9D7B] bg-white px-4 py-3 text-[1rem] text-[#0B2E22] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#0B2E22] focus-visible:ring-offset-2";
 
+function logSupabaseError(
+  context: string,
+  error: { code?: string; message?: string; details?: string; hint?: string }
+) {
+  if (import.meta.env.DEV) {
+    console.error(`[AdminPage] ${context}`, {
+      code: error.code,
+      message: error.message,
+      details: error.details,
+      hint: error.hint,
+    });
+  }
+}
+
 export function AdminPage() {
   const { t } = useTranslation();
   const { showToast } = useToast();
@@ -120,16 +134,32 @@ export function AdminPage() {
           .order("created_at", { ascending: false }),
       ]);
 
-      if (hospitalsRes.data) {
+      let loadFailed = false;
+      if (hospitalsRes.error) {
+        logSupabaseError("loadAdminData:hospitals", hospitalsRes.error);
+        loadFailed = true;
+      } else if (hospitalsRes.data) {
         setHospitals(hospitalsRes.data as HospitalRow[]);
       }
-      if (viewRes.data) {
+
+      if (viewRes.error) {
+        logSupabaseError("loadAdminData:verified_doctors_view", viewRes.error);
+        loadFailed = true;
+      } else if (viewRes.data) {
         setVerifiedDoctorsView(viewRes.data as VerifiedDoctorViewRow[]);
       }
-      if (linksRes.data) {
+
+      if (linksRes.error) {
+        logSupabaseError("loadAdminData:doctor_hospitals", linksRes.error);
+        loadFailed = true;
+      } else if (linksRes.data) {
         setLinks(linksRes.data as DoctorHospitalLinkRow[]);
       }
-      if (nursesRes.data) {
+
+      if (nursesRes.error) {
+        logSupabaseError("loadAdminData:nurses", nursesRes.error);
+        loadFailed = true;
+      } else if (nursesRes.data) {
         setPendingNurses((nursesRes.data as NurseRow[]) ?? []);
       }
 
@@ -138,12 +168,15 @@ export function AdminPage() {
       }
 
       if (isSuperAdmin) {
-        const { data: profsData } = await supabase
+        const { data: profsData, error: profsError } = await supabase
           .from("profiles")
           .select("*")
           .order("full_name");
 
-        if (profsData) {
+        if (profsError) {
+          logSupabaseError("loadAdminData:profiles", profsError);
+          loadFailed = true;
+        } else if (profsData) {
           const profs = profsData as ProfileRow[];
           setProfilesList(profs);
           if (profs.length > 0 && !selectedUserId) {
@@ -152,6 +185,10 @@ export function AdminPage() {
             setSelectedHospitalId(profs[0].hospital_id ?? "");
           }
         }
+      }
+
+      if (loadFailed) {
+        setErrorMsg(t.admin.errorLoadData);
       }
     } finally {
       setLoading(false);
@@ -162,6 +199,7 @@ export function AdminPage() {
     isHospitalAdmin,
     profile?.hospital_id,
     selectedUserId,
+    t.admin.errorLoadData,
   ]);
 
   useEffect(() => {
@@ -220,8 +258,9 @@ export function AdminPage() {
       });
 
       if (error) {
-        setErrorMsg(t.share.errorAction);
-        showToast(t.share.errorAction, "error");
+        logSupabaseError("handleApproveNurse", error);
+        setErrorMsg(t.admin.errorAction);
+        showToast(t.admin.errorAction, "error");
         return;
       }
 
@@ -260,8 +299,9 @@ export function AdminPage() {
       });
 
       if (error) {
-        setErrorMsg(t.share.errorAction);
-        showToast(t.share.errorAction, "error");
+        logSupabaseError("handleRejectNurseConfirmed", error);
+        setErrorMsg(t.admin.errorAction);
+        showToast(t.admin.errorAction, "error");
         return;
       }
 
@@ -292,8 +332,9 @@ export function AdminPage() {
         .eq("id", selectedUserId);
 
       if (error) {
-        setErrorMsg(t.share.errorAction);
-        showToast(t.share.errorAction, "error");
+        logSupabaseError("handleSaveUserRole", error);
+        setErrorMsg(t.admin.errorAction);
+        showToast(t.admin.errorAction, "error");
         return;
       }
 
@@ -345,8 +386,9 @@ export function AdminPage() {
       );
 
       if (error) {
-        setErrorMsg(t.share.errorAction);
-        showToast(t.share.errorAction, "error");
+        logSupabaseError("handleLinkDoctorHospital", error);
+        setErrorMsg(t.admin.errorAction);
+        showToast(t.admin.errorAction, "error");
         return;
       }
 

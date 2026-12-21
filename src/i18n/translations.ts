@@ -845,6 +845,9 @@ export interface TranslationDictionary {
     selectDoctorLabel: string;
     linkHospitalButton: string;
     linkedMessage: string;
+    errorLoadDoctors: string;
+    errorLoadData: string;
+    errorAction: string;
   };
   scan: {
     title: string;
@@ -2637,6 +2640,12 @@ export const translations: Record<Language, TranslationDictionary> = {
       selectDoctorLabel: "Doctor",
       linkHospitalButton: "Link to hospital",
       linkedMessage: "Doctor linked to hospital.",
+      errorLoadDoctors:
+        "We could not load doctor applications right now. Please try again in a moment.",
+      errorLoadData:
+        "We could not load admin details right now. Please try again in a moment.",
+      errorAction:
+        "We could not save that change right now. Please try again in a moment.",
     },
     scan: {
       title: "Scan Prescription or Health Card",
@@ -4485,6 +4494,12 @@ export const translations: Record<Language, TranslationDictionary> = {
       selectDoctorLabel: "மருத்துவர்",
       linkHospitalButton: "மருத்துவமனையுடன் இணை",
       linkedMessage: "மருத்துவர் மருத்துவமனையுடன் இணைக்கப்பட்டார்.",
+      errorLoadDoctors:
+        "மருத்துவர் விண்ணப்பங்களை இப்போது ஏற்ற முடியவில்லை. சிறிது நேரத்தில் மீண்டும் முயற்சிக்கவும்.",
+      errorLoadData:
+        "நிர்வாக விவரங்களை இப்போது ஏற்ற முடியவில்லை. சிறிது நேரத்தில் மீண்டும் முயற்சிக்கவும்.",
+      errorAction:
+        "அந்த மாற்றத்தை இப்போது சேமிக்க முடியவில்லை. சிறிது நேரத்தில் மீண்டும் முயற்சிக்கவும்.",
     },
     scan: {
       title: "மருந்துச் சீட்டு அல்லது உடல்நல அட்டை ஸ்கேன்",

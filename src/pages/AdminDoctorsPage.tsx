@@ -26,6 +26,20 @@ import { useTranslation } from "@/src/i18n/LanguageContext";
 import { supabase } from "@/src/lib/supabase";
 import type { DoctorRow } from "@/src/types/database";
 
+function logSupabaseError(
+  context: string,
+  error: { code?: string; message?: string; details?: string; hint?: string }
+) {
+  if (import.meta.env.DEV) {
+    console.error(`[AdminDoctorsPage] ${context}`, {
+      code: error.code,
+      message: error.message,
+      details: error.details,
+      hint: error.hint,
+    });
+  }
+}
+
 export function AdminDoctorsPage() {
   const { t } = useTranslation();
   const { showToast } = useToast();
@@ -61,7 +75,8 @@ export function AdminDoctorsPage() {
         .order("created_at", { ascending: false });
 
       if (error) {
-        setErrorMsg(t.share.errorLoad);
+        logSupabaseError("loadDoctors", error);
+        setErrorMsg(t.admin.errorLoadDoctors);
         return;
       }
 
@@ -69,7 +84,7 @@ export function AdminDoctorsPage() {
     } finally {
       setLoading(false);
     }
-  }, [user, isSuperAdmin, t.share.errorLoad]);
+  }, [user, isSuperAdmin, t.admin.errorLoadDoctors]);
 
   useEffect(() => {
     if (isConfigured && user && isSuperAdmin) {
@@ -109,8 +124,9 @@ export function AdminDoctorsPage() {
       });
 
       if (error) {
-        setErrorMsg(t.share.errorAction);
-        showToast(t.share.errorAction, "error");
+        logSupabaseError("handleApprove", error);
+        setErrorMsg(t.admin.errorAction);
+        showToast(t.admin.errorAction, "error");
         return;
       }
 
@@ -150,8 +166,9 @@ export function AdminDoctorsPage() {
       });
 
       if (error) {
-        setErrorMsg(t.share.errorAction);
-        showToast(t.share.errorAction, "error");
+        logSupabaseError("handleRejectConfirmed", error);
+        setErrorMsg(t.admin.errorAction);
+        showToast(t.admin.errorAction, "error");
         return;
       }
 
@@ -178,8 +195,9 @@ export function AdminDoctorsPage() {
         .eq("id", doc.id);
 
       if (error) {
-        setErrorMsg(t.share.errorAction);
-        showToast(t.share.errorAction, "error");
+        logSupabaseError("handleSuspendConfirmed", error);
+        setErrorMsg(t.admin.errorAction);
+        showToast(t.admin.errorAction, "error");
         return;
       }
 
@@ -299,8 +317,12 @@ export function AdminDoctorsPage() {
 
         {pendingDoctors.length === 0 ? (
           <Card>
-            <CardContent className="p-6 text-[1rem] text-[#1B4838]">
-              {t.admin.pendingDoctorsEmpty}
+            <CardContent className="p-6 flex items-center gap-3 text-[1rem] text-[#1B4838]">
+              <ShieldCheck
+                className="size-6 shrink-0 text-[#17724B]"
+                aria-hidden="true"
+              />
+              <span className="min-w-0 break-words">{t.admin.pendingDoctorsEmpty}</span>
             </CardContent>
           </Card>
         ) : (
