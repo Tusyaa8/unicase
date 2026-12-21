@@ -1,11 +1,15 @@
-import { useCallback, useEffect, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   ArrowRightLeft,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Clock,
   FilePlus2,
   LogIn,
   QrCode,
+  RotateCcw,
   Search,
   Send,
   Stethoscope,
@@ -47,20 +51,18 @@ function VerifiedDoctorWorkspace({ doctorRow }: { doctorRow: DoctorRow }) {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
-  const [activeTab, setActiveTab] = useState<"my_patients" | "find">(
-    searchParams.get("q") ? "find" : "my_patients"
-  );
-
   const [myPatients, setMyPatients] = useState<MyPatientListItem[]>([]);
   const [loadingMyPatients, setLoadingMyPatients] = useState(true);
   const [myPatientsError, setMyPatientsError] = useState<string | null>(null);
   const [askingPatientId, setAskingPatientId] = useState<string | null>(null);
+  const [patientFilter, setPatientFilter] = useState<"all" | "shared" | "waiting">("all");
+  const [patientFilterQuery, setPatientFilterQuery] = useState("");
+  const [selectedPatientId, setSelectedPatientId] = useState<string | null>(null);
 
   const [sharedPatients, setSharedPatients] = useState<PatientRow[]>([]);
   const [pendingRequests, setPendingRequests] = useState<AccessRequestRow[]>(
     []
   );
-  const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
   // Search box & find_for_request
@@ -104,31 +106,26 @@ function VerifiedDoctorWorkspace({ doctorRow }: { doctorRow: DoctorRow }) {
 
   const loadPatientsAndRequests = useCallback(async () => {
     if (!supabase || !user) return;
-    setLoading(true);
     setLoadError(null);
-    try {
-      const [patientsRes, reqsRes] = await Promise.all([
-        supabase
-          .from("patients")
-          .select("*, hospitals:primary_hospital_id(name, city)")
-          .eq("is_active", true)
-          .order("full_name"),
-        supabase
-          .from("access_requests")
-          .select("*")
-          .eq("requester_user_id", user.id)
-          .eq("status", "pending")
-          .order("created_at", { ascending: false }),
-      ]);
+    const [patientsRes, reqsRes] = await Promise.all([
+      supabase
+        .from("patients")
+        .select("*, hospitals:primary_hospital_id(name, city)")
+        .eq("is_active", true)
+        .order("full_name"),
+      supabase
+        .from("access_requests")
+        .select("*")
+        .eq("requester_user_id", user.id)
+        .eq("status", "pending")
+        .order("created_at", { ascending: false }),
+    ]);
 
-      if (!patientsRes.error) {
-        setSharedPatients((patientsRes.data as PatientRow[]) ?? []);
-      }
-      if (!reqsRes.error) {
-        setPendingRequests((reqsRes.data as AccessRequestRow[]) ?? []);
-      }
-    } finally {
-      setLoading(false);
+    if (!patientsRes.error) {
+      setSharedPatients((patientsRes.data as PatientRow[]) ?? []);
+    }
+    if (!reqsRes.error) {
+      setPendingRequests((reqsRes.data as AccessRequestRow[]) ?? []);
     }
   }, [user]);
 
@@ -165,6 +162,45 @@ function VerifiedDoctorWorkspace({ doctorRow }: { doctorRow: DoctorRow }) {
     return t.doctor.statusWaiting;
   };
 
+  const getStatusBadgeClass = (
+    status: MyPatientListItem["access_status"]
+  ): string => {
+    if (status === "shared") {
+      return "bg-[#D5EDE0] text-[#0B2E22] border-[#17724B]";
+    }
+    if (status === "expired") {
+      return "bg-[#EEF1F0] text-[#3F4D48] border-[#B4C0BC]";
+    }
+    return "bg-[#FFF4DF] text-[#78350F] border-[#E0A443]";
+  };
+
+  const filterCounts = useMemo(() => {
+    const shared = myPatients.filter((p) => p.access_status === "shared").length;
+    const waiting = myPatients.filter((p) => !p.has_active_grant).length;
+    return {
+      all: myPatients.length,
+      shared,
+      waiting,
+    };
+  }, [myPatients]);
+
+  const filteredPatients = useMemo(() => {
+    const term = patientFilterQuery.trim().toLowerCase();
+    return myPatients.filter((row) => {
+      if (patientFilter === "shared" && row.access_status !== "shared") {
+        return false;
+      }
+      if (patientFilter === "waiting" && row.has_active_grant) {
+        return false;
+      }
+      if (!term) return true;
+      return (
+        row.full_name.toLowerCase().includes(term) ||
+        row.universal_id.toLowerCase().includes(term)
+      );
+    });
+  }, [myPatients, patientFilter, patientFilterQuery]);
+
   const handleQuickAskPermission = async (row: MyPatientListItem) => {
     if (!supabase || !user || row.has_active_grant || row.has_pending_request) {
       return;
@@ -199,7 +235,7 @@ function VerifiedDoctorWorkspace({ doctorRow }: { doctorRow: DoctorRow }) {
         user_id: user.id,
         patient_id: row.patient_id,
         action: "access_requested_by_doctor",
-        details: { universal_id: row.universal_id, via: "my_patients_tab" },
+        details: { universal_id: row.universal_id, via: "my_patients_list" },
       });
 
       emitNotificationsUpdated();
@@ -327,276 +363,7 @@ function VerifiedDoctorWorkspace({ doctorRow }: { doctorRow: DoctorRow }) {
         </BigButton>
       </div>
 
-      {/* Accessible tab switcher */}
-      <div
-        role="tablist"
-        aria-label={t.doctor.title}
-        className="flex flex-col sm:flex-row gap-3 min-w-0"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === "my_patients"}
-          onClick={() => {
-            setActiveTab("my_patients");
-            void loadMyPatients();
-          }}
-          className={cn(
-            "flex min-h-[56px] w-full sm:w-auto items-center justify-center gap-2.5 rounded-xl border-2 px-5 py-3 text-[1rem] font-bold transition-colors cursor-pointer",
-            activeTab === "my_patients"
-              ? "border-[#17724B] bg-[#D5EDE0] text-[#0B2E22]"
-              : "border-[#76B292] bg-white text-[#0B2E22] hover:bg-[#E3F2EA]"
-          )}
-        >
-          <Users className="size-5 shrink-0 text-[#17724B]" aria-hidden="true" />
-          <span>
-            {t.doctor.myPatientsTab}
-            {!loadingMyPatients ? ` (${myPatients.length})` : ""}
-          </span>
-        </button>
-
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === "find"}
-          onClick={() => setActiveTab("find")}
-          className={cn(
-            "flex min-h-[56px] w-full sm:w-auto items-center justify-center gap-2.5 rounded-xl border-2 px-5 py-3 text-[1rem] font-bold transition-colors cursor-pointer",
-            activeTab === "find"
-              ? "border-[#17724B] bg-[#D5EDE0] text-[#0B2E22]"
-              : "border-[#76B292] bg-white text-[#0B2E22] hover:bg-[#E3F2EA]"
-          )}
-        >
-          <Search className="size-5 shrink-0 text-[#17724B]" aria-hidden="true" />
-          <span>{t.doctor.findByCardTab}</span>
-        </button>
-      </div>
-
-      {activeTab === "my_patients" && (
-        <section
-          role="tabpanel"
-          aria-label={t.doctor.myPatientsTitle}
-          className="space-y-4 min-w-0"
-        >
-          <div className="space-y-1.5 min-w-0">
-            <h2 className="text-[1.4rem] sm:text-[1.5rem] font-bold text-[#0B2E22]">
-              {t.doctor.myPatientsTitle}
-            </h2>
-            <p className="text-[0.95rem] text-[#1B4838] leading-relaxed break-words">
-              {t.doctor.myPatientsPrivacyNote}
-            </p>
-          </div>
-
-          {myPatientsError && (
-            <KindError title={t.common.needHelp} description={myPatientsError} />
-          )}
-
-          {loadingMyPatients ? (
-            <InfoCard>
-              <p className="py-3 text-center text-[1rem] text-[#1B4838]">
-                {t.common.loading}
-              </p>
-            </InfoCard>
-          ) : myPatients.length === 0 ? (
-            <EmptyState
-              icon={<Users className="size-8 text-[#17724B]" aria-hidden="true" />}
-              title={t.doctor.myPatientsEmptyTitle}
-              description={t.doctor.myPatientsEmptyBody}
-              action={
-                <BigButton
-                  type="button"
-                  variant="outline"
-                  onClick={() => setActiveTab("find")}
-                >
-                  <Search aria-hidden="true" />
-                  <span>{t.doctor.findByCardTab}</span>
-                </BigButton>
-              }
-            />
-          ) : (
-            (() => {
-              const firstAskableId = myPatients.find(
-                (p) => !p.has_active_grant && !p.has_pending_request
-              )?.patient_id;
-
-              return (
-                <>
-                  {/* Desktop table (md+) */}
-                  <div className="hidden md:block overflow-x-auto rounded-2xl border-2 border-[#76B292] bg-white">
-                    <table className="w-full text-left border-collapse">
-                      <thead>
-                        <tr className="border-b-2 border-[#D5EDE0] bg-[#E3F2EA] text-[#0B2E22]">
-                          <th className="px-5 py-4 text-[0.95rem] font-bold">
-                            {t.doctor.colPatientName}
-                          </th>
-                          <th className="px-4 py-4 text-[0.95rem] font-bold">
-                            {t.doctor.colAge}
-                          </th>
-                          <th className="px-4 py-4 text-[0.95rem] font-bold">
-                            {t.doctor.colCardNumber}
-                          </th>
-                          <th className="px-4 py-4 text-[0.95rem] font-bold">
-                            {t.doctor.colStatus}
-                          </th>
-                          <th className="px-5 py-4 text-[0.95rem] font-bold text-right">
-                            {t.doctor.colAction}
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {myPatients.map((row) => {
-                          const ageText =
-                            row.age_years !== null
-                              ? t.doctor.ageYears.replace(
-                                  "{age}",
-                                  String(row.age_years)
-                                )
-                              : t.doctor.ageUnknown;
-                          const statusBadgeClass =
-                            row.access_status === "shared"
-                              ? "bg-[#D5EDE0] text-[#0B2E22] border-[#17724B]"
-                              : "bg-[#FFF4DF] text-[#78350F] border-[#E0A443]";
-
-                          return (
-                            <tr
-                              key={row.patient_id}
-                              className="border-b border-[#D5EDE0] last:border-b-0"
-                            >
-                              <td className="px-5 py-4 text-[1rem] font-bold text-[#0B2E22] break-words">
-                                {row.full_name}
-                              </td>
-                              <td className="px-4 py-4 text-[0.95rem] text-[#1B4838] whitespace-nowrap">
-                                {ageText}
-                              </td>
-                              <td className="px-4 py-4 font-mono text-[0.95rem] font-bold text-[#17724B] whitespace-nowrap">
-                                {row.universal_id}
-                              </td>
-                              <td className="px-4 py-4">
-                                <span
-                                  className={cn(
-                                    "inline-flex items-center rounded-lg border px-2.5 py-1 text-[0.85rem] font-bold",
-                                    statusBadgeClass
-                                  )}
-                                >
-                                  {formatAccessStatus(row)}
-                                </span>
-                              </td>
-                              <td className="px-5 py-4 text-right">
-                                <div className="inline-flex justify-end">
-                                  {row.has_active_grant ? (
-                                    <BigButton asChild variant="outline">
-                                      <Link to={`/doctor/patient/${row.patient_id}`}>
-                                        <Stethoscope aria-hidden="true" />
-                                        <span>{t.doctor.openPatientButton}</span>
-                                      </Link>
-                                    </BigButton>
-                                  ) : row.has_pending_request ? (
-                                    <span className="inline-flex items-center gap-1.5 text-[0.9rem] font-semibold text-[#7A4406]">
-                                      <Clock className="size-4 shrink-0" aria-hidden="true" />
-                                      <span>{t.doctor.requestSentWaiting}</span>
-                                    </span>
-                                  ) : (
-                                    <BigButton
-                                      type="button"
-                                      variant={
-                                        row.patient_id === firstAskableId
-                                          ? "default"
-                                          : "outline"
-                                      }
-                                      disabled={askingPatientId === row.patient_id}
-                                      onClick={() =>
-                                        void handleQuickAskPermission(row)
-                                      }
-                                    >
-                                      <Send aria-hidden="true" />
-                                      <span>{t.doctor.askPermissionButton}</span>
-                                    </BigButton>
-                                  )}
-                                </div>
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
-
-                  {/* Mobile stacked cards (< md) */}
-                  <div className="space-y-3 md:hidden min-w-0">
-                    {myPatients.map((row) => {
-                      const ageText =
-                        row.age_years !== null
-                          ? t.doctor.ageYears.replace(
-                              "{age}",
-                              String(row.age_years)
-                            )
-                          : t.doctor.ageUnknown;
-                      const statusBadgeClass =
-                        row.access_status === "shared"
-                          ? "bg-[#D5EDE0] text-[#0B2E22] border-[#17724B]"
-                          : "bg-[#FFF4DF] text-[#78350F] border-[#E0A443]";
-
-                      return (
-                        <InfoCard key={row.patient_id} contentClassName="space-y-4">
-                          <div className="space-y-1.5 min-w-0">
-                            <p className="font-mono text-[0.95rem] font-bold text-[#17724B] break-all">
-                              {row.universal_id}
-                            </p>
-                            <h3 className="text-[1.15rem] font-bold text-[#0B2E22] break-words">
-                              {row.full_name}
-                            </h3>
-                            <p className="text-[0.95rem] text-[#1B4838]">
-                              {t.doctor.colAge}: {ageText}
-                            </p>
-                            <span
-                              className={cn(
-                                "inline-flex items-center rounded-lg border px-2.5 py-1 text-[0.85rem] font-bold break-words",
-                                statusBadgeClass
-                              )}
-                            >
-                              {formatAccessStatus(row)}
-                            </span>
-                          </div>
-
-                          {row.has_active_grant ? (
-                            <BigButton asChild variant="outline" className="w-full">
-                              <Link to={`/doctor/patient/${row.patient_id}`}>
-                                <Stethoscope aria-hidden="true" />
-                                <span>{t.doctor.openPatientButton}</span>
-                              </Link>
-                            </BigButton>
-                          ) : row.has_pending_request ? (
-                            <WaitingStatus message={t.doctor.requestSentWaiting} />
-                          ) : (
-                            <BigButton
-                              type="button"
-                              variant={
-                                row.patient_id === firstAskableId
-                                  ? "default"
-                                  : "outline"
-                              }
-                              className="w-full"
-                              disabled={askingPatientId === row.patient_id}
-                              onClick={() => void handleQuickAskPermission(row)}
-                            >
-                              <Send aria-hidden="true" />
-                              <span>{t.doctor.askPermissionButton}</span>
-                            </BigButton>
-                          )}
-                        </InfoCard>
-                      );
-                    })}
-                  </div>
-                </>
-              );
-            })()
-          )}
-        </section>
-      )}
-
-      {activeTab === "find" && (
-        <div role="tabpanel" aria-label={t.doctor.findByCardTab} className="space-y-8 min-w-0">
-      {/* ONE big search box + Scan QR button */}
+      {/* Find patient search box + Scan QR button (always visible at top) */}
       <InfoCard>
         <form onSubmit={handleSearchSubmit} className="space-y-4">
           <FormField
@@ -618,7 +385,7 @@ function VerifiedDoctorWorkspace({ doctorRow }: { doctorRow: DoctorRow }) {
           <div className="flex flex-col sm:flex-row flex-wrap gap-3">
             <BigButton
               type="submit"
-              variant={lookupResult ? "outline" : "default"}
+              variant={lookupResult || selectedPatientId ? "outline" : "default"}
               disabled={searching}
             >
               <Search aria-hidden="true" />
@@ -724,65 +491,411 @@ function VerifiedDoctorWorkspace({ doctorRow }: { doctorRow: DoctorRow }) {
         />
       )}
 
-      {/* Approved shared patients */}
-      <section className="space-y-4 min-w-0">
-        <h2 className="text-[1.4rem] sm:text-[1.5rem] font-bold text-[#0B2E22]">
-          {t.doctor.sharedPatientsTitle}
-        </h2>
+      {/* My patients list (below the Find patient search box) */}
+      <section
+        aria-labelledby="my-patients-heading"
+        className="space-y-4 min-w-0"
+      >
+        <div className="space-y-1.5 min-w-0">
+          <h2
+            id="my-patients-heading"
+            className="text-[1.4rem] sm:text-[1.5rem] font-semibold text-[#0B2E22] flex flex-wrap items-center gap-2"
+          >
+            <Users className="size-6 shrink-0 text-[#17724B]" aria-hidden="true" />
+            <span>
+              {t.doctor.myPatientsTitle}
+              {!loadingMyPatients ? ` (${myPatients.length})` : ""}
+            </span>
+          </h2>
+          <p className="text-[0.95rem] text-[#1B4838] leading-relaxed break-words">
+            {t.doctor.myPatientsPrivacyNote}
+          </p>
+        </div>
 
-        {loading ? (
+        {myPatientsError && (
+          <KindError title={t.common.needHelp} description={myPatientsError} />
+        )}
+
+        {loadingMyPatients ? (
           <InfoCard>
-            <p className="py-2 text-center text-[1rem] text-[#1B4838]">
+            <p className="py-3 text-center text-[1rem] text-[#1B4838]">
               {t.common.loading}
             </p>
           </InfoCard>
-        ) : sharedPatients.length === 0 ? (
+        ) : myPatients.length === 0 ? (
           <EmptyState
-            icon={<Stethoscope className="size-8 text-[#17724B]" aria-hidden="true" />}
-            title={t.doctor.sharedPatientsEmptyTitle}
-            description={t.doctor.sharedPatientsEmptyBody}
-            action={
-              <BigButton asChild variant="outline">
-                <Link to="/scan">
-                  <QrCode aria-hidden="true" />
-                  <span>{t.doctor.scanQrButton}</span>
-                </Link>
-              </BigButton>
-            }
+            icon={<Users className="size-8 text-[#17724B]" aria-hidden="true" />}
+            title={t.doctor.myPatientsEmptyTitle}
+            description={t.doctor.myPatientsEmptyBody}
           />
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {sharedPatients.map((patient) => (
-              <InfoCard
-                key={patient.id}
-                contentClassName="flex flex-col justify-between gap-4 h-full"
+          <div className="space-y-4 min-w-0">
+            {/* Compact search box + All / Shared / Waiting filter chips */}
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 min-w-0">
+              <div className="w-full lg:max-w-md min-w-0">
+                <FormField
+                  id="my-patients-filter"
+                  label={t.doctor.myPatientsSearchLabel}
+                >
+                  <Input
+                    id="my-patients-filter"
+                    value={patientFilterQuery}
+                    onChange={(e) => setPatientFilterQuery(e.target.value)}
+                    placeholder={t.doctor.myPatientsSearchPlaceholder}
+                  />
+                </FormField>
+              </div>
+
+              <div
+                role="group"
+                aria-label={t.doctor.myPatientsTitle}
+                className="flex flex-wrap gap-2.5 min-w-0"
               >
-                <div className="space-y-1.5 min-w-0">
-                  <p className="text-[0.9rem] font-bold text-[#17724B] tabular-nums break-all">
-                    {patient.universal_id}
-                  </p>
-                  <h3 className="text-[1.2rem] font-bold text-[#0B2E22] break-words">
-                    {patient.full_name}
-                  </h3>
-                  <p className="text-[0.95rem] text-[#1B4838] break-words">
-                    {[
-                      patient.blood_group
-                        ? `${t.healthCard.bloodGroupLabel}: ${patient.blood_group}`
-                        : null,
-                      patient.dob,
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </p>
-                </div>
-                <BigButton asChild variant="outline" className="sm:w-full">
-                  <Link to={`/doctor/patient/${patient.id}`}>
-                    <Stethoscope aria-hidden="true" />
-                    <span>{t.doctor.openPatientButton}</span>
-                  </Link>
+                <button
+                  type="button"
+                  aria-pressed={patientFilter === "all"}
+                  onClick={() => setPatientFilter("all")}
+                  className={cn(
+                    "inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border-2 px-4 py-2 text-[0.95rem] font-medium transition-colors cursor-pointer",
+                    patientFilter === "all"
+                      ? "border-[#17724B] bg-[#D5EDE0] text-[#0B2E22]"
+                      : "border-[#76B292] bg-white text-[#0B2E22] hover:bg-[#E3F2EA]"
+                  )}
+                >
+                  <Users className="size-4 shrink-0 text-[#17724B]" aria-hidden="true" />
+                  <span>
+                    {t.doctor.filterAll} ({filterCounts.all})
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  aria-pressed={patientFilter === "shared"}
+                  onClick={() => setPatientFilter("shared")}
+                  className={cn(
+                    "inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border-2 px-4 py-2 text-[0.95rem] font-medium transition-colors cursor-pointer",
+                    patientFilter === "shared"
+                      ? "border-[#17724B] bg-[#D5EDE0] text-[#0B2E22]"
+                      : "border-[#76B292] bg-white text-[#0B2E22] hover:bg-[#E3F2EA]"
+                  )}
+                >
+                  <CheckCircle2 className="size-4 shrink-0 text-[#17724B]" aria-hidden="true" />
+                  <span>
+                    {t.doctor.filterShared} ({filterCounts.shared})
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  aria-pressed={patientFilter === "waiting"}
+                  onClick={() => setPatientFilter("waiting")}
+                  className={cn(
+                    "inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border-2 px-4 py-2 text-[0.95rem] font-medium transition-colors cursor-pointer",
+                    patientFilter === "waiting"
+                      ? "border-[#17724B] bg-[#D5EDE0] text-[#0B2E22]"
+                      : "border-[#76B292] bg-white text-[#0B2E22] hover:bg-[#E3F2EA]"
+                  )}
+                >
+                  <Clock className="size-4 shrink-0 text-[#7A4406]" aria-hidden="true" />
+                  <span>
+                    {t.doctor.filterWaiting} ({filterCounts.waiting})
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            {filteredPatients.length === 0 ? (
+              <InfoCard contentClassName="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <p className="text-[1rem] text-[#1B4838] break-words">
+                  {t.doctor.noFilterMatches}
+                </p>
+                <BigButton
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    setPatientFilter("all");
+                    setPatientFilterQuery("");
+                  }}
+                >
+                  <RotateCcw aria-hidden="true" />
+                  <span>{t.doctor.clearFilterButton}</span>
                 </BigButton>
               </InfoCard>
-            ))}
+            ) : (
+              <>
+                {/* Desktop table (md+) */}
+                <div className="hidden md:block rounded-2xl border-2 border-[#76B292] bg-white overflow-hidden">
+                  <table className="w-full text-left border-collapse">
+                    <thead>
+                      <tr className="border-b-2 border-[#D5EDE0] bg-[#E3F2EA] text-[#0B2E22]">
+                        <th className="px-5 py-4 text-[0.95rem] font-semibold">
+                          {t.doctor.colPatientName}
+                        </th>
+                        <th className="px-4 py-4 text-[0.95rem] font-semibold">
+                          {t.doctor.colAge}
+                        </th>
+                        <th className="px-4 py-4 text-[0.95rem] font-semibold">
+                          {t.doctor.colCardNumber}
+                        </th>
+                        <th className="px-4 py-4 text-[0.95rem] font-semibold">
+                          {t.doctor.colStatus}
+                        </th>
+                        <th className="px-5 py-4 text-[0.95rem] font-semibold text-right">
+                          {t.doctor.colAction}
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredPatients.map((row) => {
+                        const ageText =
+                          row.age_years !== null
+                            ? t.doctor.ageYears.replace(
+                                "{age}",
+                                String(row.age_years)
+                              )
+                            : t.doctor.ageUnknown;
+                        const isExpanded =
+                          !row.has_active_grant &&
+                          selectedPatientId === row.patient_id;
+
+                        return (
+                          <Fragment key={row.patient_id}>
+                            <tr
+                              onClick={() => {
+                                if (row.has_active_grant) {
+                                  navigate(`/doctor/patient/${row.patient_id}`);
+                                } else {
+                                  setSelectedPatientId(
+                                    isExpanded ? null : row.patient_id
+                                  );
+                                }
+                              }}
+                              className={cn(
+                                "border-b border-[#D5EDE0] last:border-b-0 cursor-pointer transition-colors",
+                                isExpanded
+                                  ? "bg-[#F1F8F4]"
+                                  : "hover:bg-[#F1F8F4]"
+                              )}
+                            >
+                              <td className="px-5 py-4 text-[1rem] font-semibold text-[#0B2E22] break-words">
+                                {row.full_name}
+                              </td>
+                              <td className="px-4 py-4 text-[0.95rem] text-[#1B4838] whitespace-nowrap">
+                                {ageText}
+                              </td>
+                              <td className="px-4 py-4 font-mono text-[0.95rem] font-medium text-[#17724B] whitespace-nowrap">
+                                {row.universal_id}
+                              </td>
+                              <td className="px-4 py-4">
+                                <span
+                                  className={cn(
+                                    "inline-flex items-center rounded-lg border px-2.5 py-1 text-[0.85rem] font-medium",
+                                    getStatusBadgeClass(row.access_status)
+                                  )}
+                                >
+                                  {formatAccessStatus(row)}
+                                </span>
+                              </td>
+                              <td className="px-5 py-4 text-right">
+                                <div className="inline-flex justify-end">
+                                  {row.has_active_grant ? (
+                                    <BigButton
+                                      asChild
+                                      variant="outline"
+                                      onClick={(e) => e.stopPropagation()}
+                                    >
+                                      <Link to={`/doctor/patient/${row.patient_id}`}>
+                                        <Stethoscope aria-hidden="true" />
+                                        <span>{t.doctor.openPatientButton}</span>
+                                      </Link>
+                                    </BigButton>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      aria-expanded={isExpanded}
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        setSelectedPatientId(
+                                          isExpanded ? null : row.patient_id
+                                        );
+                                      }}
+                                      className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border-2 border-[#76B292] bg-white px-4 py-2 text-[0.95rem] font-medium text-[#0B2E22] hover:bg-[#E3F2EA] cursor-pointer"
+                                    >
+                                      {isExpanded ? (
+                                        <ChevronUp
+                                          className="size-4 shrink-0 text-[#17724B]"
+                                          aria-hidden="true"
+                                        />
+                                      ) : (
+                                        <ChevronDown
+                                          className="size-4 shrink-0 text-[#17724B]"
+                                          aria-hidden="true"
+                                        />
+                                      )}
+                                      <span>
+                                        {isExpanded
+                                          ? t.doctor.hideRequestLabel
+                                          : t.doctor.tapToRequestLabel}
+                                      </span>
+                                    </button>
+                                  )}
+                                </div>
+                              </td>
+                            </tr>
+
+                            {isExpanded && (
+                              <tr className="border-b border-[#D5EDE0] last:border-b-0 bg-[#F1F8F4]">
+                                <td colSpan={5} className="px-5 py-4">
+                                  {row.has_pending_request ? (
+                                    <WaitingStatus
+                                      message={t.doctor.requestSentWaiting}
+                                    />
+                                  ) : (
+                                    <div className="flex flex-wrap items-center justify-end gap-3">
+                                      <BigButton
+                                        type="button"
+                                        disabled={askingPatientId === row.patient_id}
+                                        onClick={() =>
+                                          void handleQuickAskPermission(row)
+                                        }
+                                      >
+                                        <Send aria-hidden="true" />
+                                        <span>{t.doctor.askPermissionButton}</span>
+                                      </BigButton>
+                                    </div>
+                                  )}
+                                </td>
+                              </tr>
+                            )}
+                          </Fragment>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* Mobile stacked cards (< md) */}
+                <div className="space-y-3 md:hidden min-w-0">
+                  {filteredPatients.map((row) => {
+                    const ageText =
+                      row.age_years !== null
+                        ? t.doctor.ageYears.replace(
+                            "{age}",
+                            String(row.age_years)
+                          )
+                        : t.doctor.ageUnknown;
+                    const isExpanded =
+                      !row.has_active_grant &&
+                      selectedPatientId === row.patient_id;
+
+                    if (row.has_active_grant) {
+                      return (
+                        <Link
+                          key={row.patient_id}
+                          to={`/doctor/patient/${row.patient_id}`}
+                          className="block rounded-2xl border-2 border-[#76B292] bg-white p-4 space-y-2.5 hover:bg-[#F1F8F4] transition-colors min-w-0"
+                        >
+                          <p className="font-mono text-[0.95rem] font-medium text-[#17724B] break-all">
+                            {row.universal_id}
+                          </p>
+                          <h3 className="text-[1.15rem] font-semibold text-[#0B2E22] break-words">
+                            {row.full_name}
+                          </h3>
+                          <p className="text-[0.95rem] text-[#1B4838]">
+                            {t.doctor.colAge}: {ageText}
+                          </p>
+                          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                            <span
+                              className={cn(
+                                "inline-flex items-center rounded-lg border px-2.5 py-1 text-[0.85rem] font-medium break-words",
+                                getStatusBadgeClass(row.access_status)
+                              )}
+                            >
+                              {formatAccessStatus(row)}
+                            </span>
+                            <span className="inline-flex items-center gap-1.5 text-[0.95rem] font-medium text-[#17724B]">
+                              <Stethoscope className="size-4 shrink-0" aria-hidden="true" />
+                              <span>{t.doctor.openPatientButton}</span>
+                            </span>
+                          </div>
+                        </Link>
+                      );
+                    }
+
+                    return (
+                      <div
+                        key={row.patient_id}
+                        className="rounded-2xl border-2 border-[#76B292] bg-white overflow-hidden min-w-0"
+                      >
+                        <button
+                          type="button"
+                          aria-expanded={isExpanded}
+                          onClick={() =>
+                            setSelectedPatientId(
+                              isExpanded ? null : row.patient_id
+                            )
+                          }
+                          className="w-full text-left p-4 space-y-2 hover:bg-[#F1F8F4] transition-colors cursor-pointer min-w-0"
+                        >
+                          <div className="flex items-start justify-between gap-2 min-w-0">
+                            <p className="font-mono text-[0.95rem] font-medium text-[#17724B] break-all">
+                              {row.universal_id}
+                            </p>
+                            {isExpanded ? (
+                              <ChevronUp
+                                className="size-5 shrink-0 text-[#17724B]"
+                                aria-hidden="true"
+                              />
+                            ) : (
+                              <ChevronDown
+                                className="size-5 shrink-0 text-[#17724B]"
+                                aria-hidden="true"
+                              />
+                            )}
+                          </div>
+                          <h3 className="text-[1.15rem] font-semibold text-[#0B2E22] break-words">
+                            {row.full_name}
+                          </h3>
+                          <p className="text-[0.95rem] text-[#1B4838]">
+                            {t.doctor.colAge}: {ageText}
+                          </p>
+                          <span
+                            className={cn(
+                              "inline-flex items-center rounded-lg border px-2.5 py-1 text-[0.85rem] font-medium break-words",
+                              getStatusBadgeClass(row.access_status)
+                            )}
+                          >
+                            {formatAccessStatus(row)}
+                          </span>
+                        </button>
+
+                        {isExpanded && (
+                          <div className="border-t border-[#D5EDE0] bg-[#F1F8F4] p-4 min-w-0">
+                            {row.has_pending_request ? (
+                              <WaitingStatus
+                                message={t.doctor.requestSentWaiting}
+                              />
+                            ) : (
+                              <BigButton
+                                type="button"
+                                className="w-full"
+                                disabled={askingPatientId === row.patient_id}
+                                onClick={() =>
+                                  void handleQuickAskPermission(row)
+                                }
+                              >
+                                <Send aria-hidden="true" />
+                                <span>{t.doctor.askPermissionButton}</span>
+                              </BigButton>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </>
+            )}
           </div>
         )}
       </section>
@@ -792,7 +905,7 @@ function VerifiedDoctorWorkspace({ doctorRow }: { doctorRow: DoctorRow }) {
         <section className="space-y-3 min-w-0">
           <div className="flex items-center gap-2.5">
             <Clock className="size-5 shrink-0 text-[#7A4406]" aria-hidden="true" />
-            <h2 className="text-[1.25rem] font-bold text-[#0B2E22]">
+            <h2 className="text-[1.25rem] font-semibold text-[#0B2E22]">
               {t.doctor.pendingRequestsTitle} ({pendingRequests.length})
             </h2>
           </div>
@@ -813,8 +926,6 @@ function VerifiedDoctorWorkspace({ doctorRow }: { doctorRow: DoctorRow }) {
             ))}
           </div>
         </section>
-      )}
-        </div>
       )}
     </PageContainer>
   );

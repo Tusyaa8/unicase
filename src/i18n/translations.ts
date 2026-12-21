@@ -698,6 +698,7 @@ export interface TranslationDictionary {
       clinical_notes: string;
     };
     noNotNow: string;
+    primaryDoctorYesAllow: string;
     primaryDoctorConsentTitle: string;
     primaryDoctorConsentBody: string;
     primaryDoctorNoNote: string;
@@ -760,6 +761,15 @@ export interface TranslationDictionary {
     myPatientsEmptyTitle: string;
     myPatientsEmptyBody: string;
     myPatientsErrorLoad: string;
+    myPatientsSearchLabel: string;
+    myPatientsSearchPlaceholder: string;
+    filterAll: string;
+    filterShared: string;
+    filterWaiting: string;
+    noFilterMatches: string;
+    clearFilterButton: string;
+    tapToRequestLabel: string;
+    hideRequestLabel: string;
     colPatientName: string;
     colAge: string;
     colCardNumber: string;
@@ -2503,6 +2513,7 @@ export const translations: Record<Language, TranslationDictionary> = {
         clinical_notes: "Clinical notes",
       },
       noNotNow: "No, not now",
+      primaryDoctorYesAllow: "Yes, allow {doctor} to see my records",
       primaryDoctorConsentTitle: "Allow {doctor} to see your records?",
       primaryDoctorConsentBody:
         "Choosing {doctor} adds you to their patient list with only your name, age, and Health Card number. Your medical records stay private unless you tap \"Yes, allow\".",
@@ -2574,11 +2585,20 @@ export const translations: Record<Language, TranslationDictionary> = {
       myPatientsTitle: "My patients",
       myPatientsPrivacyNote:
         "Patients who chose you as their usual doctor appear here. Before they allow sharing, you see only their name, age, and Health Card number.",
-      myPatientsEmptyTitle: "No patients listed yet",
+      myPatientsEmptyTitle: "No patients yet",
       myPatientsEmptyBody:
-        "When a patient chooses you as their usual doctor or shares their records with you, they will appear here automatically.",
+        "No patients yet. When someone chooses you as their doctor, they will appear here.",
       myPatientsErrorLoad:
         "We could not load your patient list right now. Please make sure two-factor verification is active and try again.",
+      myPatientsSearchLabel: "Filter your patients",
+      myPatientsSearchPlaceholder: "Search by name or Health Card number",
+      filterAll: "All",
+      filterShared: "Shared",
+      filterWaiting: "Waiting",
+      noFilterMatches: "No patients match this search or filter.",
+      clearFilterButton: "Clear filter",
+      tapToRequestLabel: "Request",
+      hideRequestLabel: "Close",
       colPatientName: "Name",
       colAge: "Age",
       colCardNumber: "Health Card number",
@@ -4397,6 +4417,7 @@ export const translations: Record<Language, TranslationDictionary> = {
         clinical_notes: "மருத்துவக் குறிப்புகள்",
       },
       noNotNow: "இல்லை, இப்போது வேண்டாம்",
+      primaryDoctorYesAllow: "ஆம், {doctor} என் பதிவுகளைப் பார்க்க அனுமதிக்கிறேன்",
       primaryDoctorConsentTitle: "{doctor} உங்கள் பதிவுகளைப் பார்க்க அனுமதிக்கலாமா?",
       primaryDoctorConsentBody:
         "{doctor} அவர்களைத் தேர்ந்தெடுத்தால் பெயர், வயது மற்றும் உடல்நல அட்டை எண் மட்டுமே அவர்களின் பட்டியலில் தோன்றும். நீங்கள் \"ஆம், அனுமதி\" தட்டும் வரை மருத்துவப் பதிவுகள் தனிப்பட்டதாகவே இருக்கும்.",
@@ -4470,9 +4491,18 @@ export const translations: Record<Language, TranslationDictionary> = {
         "உங்களை வழக்கமான மருத்துவராகத் தேர்ந்தெடுத்த நோயாளிகள் இங்கே தோன்றுவார்கள். அவர்கள் அனுமதி வழங்கும் முன் பெயர், வயது மற்றும் உடல்நல அட்டை எண் மட்டுமே தெரியும்.",
       myPatientsEmptyTitle: "இன்னும் நோயாளிகள் இல்லை",
       myPatientsEmptyBody:
-        "ஒரு நோயாளி உங்களை வழக்கமான மருத்துவராகத் தேர்ந்தெடுத்ததும் அல்லது பதிவுகளைப் பகிர்ந்ததும் அவர்கள் இங்கே தானாகத் தோன்றுவார்கள்.",
+        "இன்னும் நோயாளிகள் இல்லை. யாராவது உங்களைத் தங்கள் மருத்துவராகத் தேர்ந்தெடுத்தால் அவர்கள் இங்கே தோன்றுவார்கள்.",
       myPatientsErrorLoad:
         "உங்கள் நோயாளி பட்டியலை இப்போது ஏற்ற முடியவில்லை. இரு-படி சரிபார்ப்பு செயல்பாட்டில் உள்ளதை உறுதி செய்து மீண்டும் முயற்சிக்கவும்.",
+      myPatientsSearchLabel: "நோயாளிகளை வடிகட்டு",
+      myPatientsSearchPlaceholder: "பெயர் அல்லது உடல்நல அட்டை எண் மூலம் தேடு",
+      filterAll: "அனைத்தும்",
+      filterShared: "பகிரப்பட்டவை",
+      filterWaiting: "காத்திருப்பவை",
+      noFilterMatches: "இந்தத் தேடலுக்குப் பொருந்தும் நோயாளிகள் இல்லை.",
+      clearFilterButton: "வடிகட்டலை நீக்கு",
+      tapToRequestLabel: "கோரிக்கை",
+      hideRequestLabel: "மூடு",
       colPatientName: "பெயர்",
       colAge: "வயது",
       colCardNumber: "உடல்நல அட்டை எண்",

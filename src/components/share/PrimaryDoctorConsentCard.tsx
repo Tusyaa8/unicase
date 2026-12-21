@@ -107,7 +107,9 @@ export function PrimaryDoctorConsentCard({
               )}
             >
               <Check className="size-5 shrink-0" aria-hidden="true" />
-              <span>{t.common.yesAllow}</span>
+              <span>
+                {t.share.primaryDoctorYesAllow.replace("{doctor}", doctorName)}
+              </span>
             </button>
 
             <button
