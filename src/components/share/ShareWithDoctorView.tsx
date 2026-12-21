@@ -30,6 +30,13 @@ import { useAuth } from "@/src/context/AuthContext";
 import { useTranslation } from "@/src/i18n/LanguageContext";
 import { emitNotificationsUpdated, triggerNotificationEmail } from "@/src/lib/notifications";
 import { supabase } from "@/src/lib/supabase";
+import {
+  DEFAULT_SELECTED_CATEGORIES,
+  SHAREABLE_CATEGORIES,
+  computeExpiryIso,
+  durationToDays,
+  type DurationOption,
+} from "@/src/lib/sharing";
 import type {
   AccessGrantRow,
   AccessRequestRow,
@@ -40,49 +47,11 @@ import type {
   VerifiedDoctorViewRow,
 } from "@/src/types/database";
 
-type DurationOption = "1d" | "7d" | "30d" | "until_stop";
-
-const SHAREABLE_CATEGORIES: ShareScopeCategory[] = [
-  "prescription",
-  "lab_report",
-  "scan_xray",
-  "discharge_summary",
-  "vaccination",
-  "surgery_record",
-  "allergy_record",
-  "insurance",
-  "other",
-  "family_history",
-  "vitals",
-  "allergies",
-  "conditions",
-  "medicines",
-  "surgeries",
-  "vaccinations",
-  "visits",
-  "clinical_notes",
-];
-
 interface ShareWithDoctorViewProps {
   patients: PatientRow[];
   activePatient: PatientRow | null;
   selectedPatientId: string;
   onSelectPatientId: (id: string) => void;
-}
-
-function computeExpiryIso(duration: DurationOption): string | null {
-  const now = Date.now();
-  if (duration === "1d") return new Date(now + 1 * 24 * 60 * 60 * 1000).toISOString();
-  if (duration === "7d") return new Date(now + 7 * 24 * 60 * 60 * 1000).toISOString();
-  if (duration === "30d") return new Date(now + 30 * 24 * 60 * 60 * 1000).toISOString();
-  return null;
-}
-
-function durationToDays(duration: DurationOption): number {
-  if (duration === "1d") return 1;
-  if (duration === "7d") return 7;
-  if (duration === "30d") return 30;
-  return 0;
 }
 
 export function ShareWithDoctorView({
@@ -105,12 +74,9 @@ export function ShareWithDoctorView({
   // Active approval step
   const [approvingReqId, setApprovingReqId] = useState<string | null>(null);
   const [approveMode, setApproveMode] = useState<"all" | "categories">("all");
-  const [approveCategories, setApproveCategories] = useState<ShareScopeCategory[]>([
-    "prescription",
-    "lab_report",
-    "allergy_record",
-    "vitals",
-  ]);
+  const [approveCategories, setApproveCategories] = useState<ShareScopeCategory[]>(
+    DEFAULT_SELECTED_CATEGORIES
+  );
   const [approveDuration, setApproveDuration] = useState<DurationOption>("7d");
   const [approvePassword, setApprovePassword] = useState("");
 
@@ -120,12 +86,9 @@ export function ShareWithDoctorView({
   const [selectedDoctorRow, setSelectedDoctorRow] =
     useState<VerifiedDoctorViewRow | null>(null);
   const [proactiveMode, setProactiveMode] = useState<"all" | "categories">("all");
-  const [proactiveCategories, setProactiveCategories] = useState<ShareScopeCategory[]>([
-    "prescription",
-    "lab_report",
-    "allergy_record",
-    "vitals",
-  ]);
+  const [proactiveCategories, setProactiveCategories] = useState<ShareScopeCategory[]>(
+    DEFAULT_SELECTED_CATEGORIES
+  );
   const [proactiveDuration, setProactiveDuration] =
     useState<DurationOption>("7d");
   const [proactivePassword, setProactivePassword] = useState("");

@@ -21,8 +21,18 @@ import { StepProgress } from "@/src/components/ui/step-progress";
 import { KindError } from "@/src/components/ui/kind-error";
 import { DatabaseNotConnected } from "@/src/components/ui/database-not-connected";
 import { HospitalDoctorPicker } from "@/src/components/directory/HospitalDoctorPicker";
+import {
+  PrimaryDoctorConsentCard,
+  type PrimaryDoctorConsentState,
+} from "@/src/components/share/PrimaryDoctorConsentCard";
+import { useToast } from "@/src/components/ui/toast";
 import { useAuth } from "@/src/context/AuthContext";
 import { useTranslation } from "@/src/i18n/LanguageContext";
+import { emitNotificationsUpdated } from "@/src/lib/notifications";
+import {
+  DEFAULT_SELECTED_CATEGORIES,
+  computeExpiryIso,
+} from "@/src/lib/sharing";
 import { supabase } from "@/src/lib/supabase";
 import {
   createPatientStep2Schema,
@@ -30,12 +40,14 @@ import {
   mapRegistrationError,
   normalizeIndianMobile,
 } from "@/src/lib/phone";
+import type { GrantScope, VerifiedDoctorViewRow } from "@/src/types/database";
 import { cn } from "@/src/lib/utils";
 
 const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-"];
 
 export function RegisterPage() {
   const { t, language } = useTranslation();
+  const { showToast } = useToast();
   const {
     isConfigured,
     user,
@@ -74,9 +86,24 @@ export function RegisterPage() {
   const [weightKg, setWeightKg] = useState("");
   const [address, setAddress] = useState("");
 
-  // Step 4 fields (Usual hospital and doctor)
+  // Step 4 fields (Usual hospital and doctor + explicit consent default NO)
   const [primaryHospitalId, setPrimaryHospitalId] = useState("");
   const [primaryDoctorId, setPrimaryDoctorId] = useState("");
+  const [selectedDoctorRow, setSelectedDoctorRow] =
+    useState<VerifiedDoctorViewRow | null>(null);
+  const [consentState, setConsentState] = useState<PrimaryDoctorConsentState>({
+    decision: "no",
+    mode: "all",
+    categories: DEFAULT_SELECTED_CATEGORIES,
+    duration: "7d",
+    password: "",
+  });
+  const [consentPasswordError, setConsentPasswordError] = useState<string | null>(
+    null
+  );
+  const [consentCategoryError, setConsentCategoryError] = useState<string | null>(
+    null
+  );
 
   const [submitting, setSubmitting] = useState(false);
   const [errorTitle, setErrorTitle] = useState<string | null>(null);
@@ -327,18 +354,74 @@ export function RegisterPage() {
       return;
     }
 
+    setConsentPasswordError(null);
+    setConsentCategoryError(null);
+
+    const chosenHospitalId = skipHospitalAndDoctor
+      ? null
+      : primaryHospitalId || null;
+    const chosenDoctorId = skipHospitalAndDoctor
+      ? null
+      : primaryDoctorId || null;
+    const chosenDoctorUserId =
+      !skipHospitalAndDoctor && selectedDoctorRow?.doctor_user_id
+        ? selectedDoctorRow.doctor_user_id
+        : null;
+    const liveConsentYes =
+      Boolean(chosenDoctorId) &&
+      Boolean(chosenDoctorUserId) &&
+      consentState.decision === "yes";
+
+    if (liveConsentYes) {
+      if (
+        consentState.mode === "categories" &&
+        consentState.categories.length === 0
+      ) {
+        setConsentCategoryError(t.share.primaryDoctorPickCategoryError);
+        setErrorTitle(t.register.errors.fixBeforeContinuing);
+        setErrorMessage(t.share.primaryDoctorPickCategoryError);
+        return;
+      }
+      if (!consentState.password) {
+        setConsentPasswordError(t.share.passwordWrong);
+        setErrorTitle(t.common.needHelp);
+        setErrorMessage(t.share.passwordWrong);
+        return;
+      }
+    }
+
     setSubmitting(true);
     try {
+      if (liveConsentYes) {
+        if (!user.email) {
+          setConsentPasswordError(t.share.passwordWrong);
+          setErrorTitle(t.common.needHelp);
+          setErrorMessage(t.share.passwordWrong);
+          return;
+        }
+        const { error: pwError } = await supabase.auth.signInWithPassword({
+          email: user.email,
+          password: consentState.password,
+        });
+        if (pwError) {
+          await supabase.from("audit_logs").insert({
+            user_id: user.id,
+            action: "consent_password_failed",
+            details: { via: "registration_primary_doctor" },
+          });
+          setConsentPasswordError(t.share.passwordWrong);
+          setErrorTitle(t.common.needHelp);
+          setErrorMessage(t.share.passwordWrong);
+          return;
+        }
+      }
+
       const effectiveRole = profile?.role ?? accountRole;
       const parsedHeight = heightCm.trim() ? Number(heightCm) : null;
       const parsedWeight = weightKg.trim() ? Number(weightKg) : null;
-      const chosenHospitalId = skipHospitalAndDoctor
-        ? null
-        : primaryHospitalId || null;
-      const chosenDoctorId = skipHospitalAndDoctor
-        ? null
-        : primaryDoctorId || null;
       const chosenBirthTime = isMinor && birthTime ? birthTime : null;
+
+      let createdPatientId: string | null = null;
 
       // Prefer SECURITY DEFINER RPC (self-heals missing profile rows & ensures atomic audit log)
       const { data: rpcData, error: rpcError } = await supabase.rpc(
@@ -361,63 +444,129 @@ export function RegisterPage() {
       );
 
       if (!rpcError && rpcData) {
-        await refreshProfile();
-        navigate("/app");
-        return;
+        createdPatientId =
+          typeof rpcData === "object" && rpcData !== null && "id" in rpcData
+            ? String((rpcData as { id: string }).id)
+            : null;
+      } else {
+        const rpcMsg = (rpcError?.message ?? "").toLowerCase();
+        const rpcMissing =
+          rpcError?.code === "PGRST202" ||
+          rpcError?.code === "42883" ||
+          rpcMsg.includes("create_patient_health_card");
+
+        if (rpcError && !rpcMissing) {
+          setErrorTitle(t.common.needHelp);
+          setErrorMessage(
+            mapRegistrationError(rpcError, "create_card", regErrorMessages)
+          );
+          return;
+        }
+
+        // Fallback when migration 000014/000015 is not yet deployed: direct insert into patients
+        // Never pass universal_id from client; Postgres BEFORE INSERT trigger generates it.
+        const { data: createdPatient, error } = await supabase
+          .from("patients")
+          .insert({
+            owner_user_id: user.id,
+            guardian_user_id: effectiveRole === "guardian" ? user.id : null,
+            full_name: cleanName,
+            dob,
+            birth_time: chosenBirthTime,
+            gender: gender || null,
+            blood_group: bloodGroup || null,
+            height_cm: parsedHeight,
+            weight_kg: parsedWeight,
+            address: address.trim() || null,
+            phone: normalizedPatientPhone,
+            primary_hospital_id: chosenHospitalId,
+            primary_doctor_id: chosenDoctorId,
+            is_minor: isMinor,
+          })
+          .select("id")
+          .single();
+
+        if (error || !createdPatient) {
+          setErrorTitle(t.common.needHelp);
+          setErrorMessage(
+            mapRegistrationError(error, "create_card", regErrorMessages)
+          );
+          return;
+        }
+
+        createdPatientId = createdPatient.id;
+
+        await supabase.from("audit_logs").insert({
+          user_id: user.id,
+          patient_id: createdPatient.id,
+          action: "patient_card_created",
+          details: { is_minor: isMinor },
+        });
       }
 
-      const rpcMsg = (rpcError?.message ?? "").toLowerCase();
-      const rpcMissing =
-        rpcError?.code === "PGRST202" ||
-        rpcError?.code === "42883" ||
-        rpcMsg.includes("create_patient_health_card");
+      if (createdPatientId && chosenDoctorId) {
+        if (liveConsentYes && chosenDoctorUserId) {
+          const scope: GrantScope =
+            consentState.mode === "all"
+              ? { mode: "all", categories: [], nurse_limited: false }
+              : {
+                  mode: "categories",
+                  categories: consentState.categories,
+                  nurse_limited: false,
+                };
+          const expiresAt = computeExpiryIso(consentState.duration);
 
-      if (rpcError && !rpcMissing) {
-        setErrorTitle(t.common.needHelp);
-        setErrorMessage(
-          mapRegistrationError(rpcError, "create_card", regErrorMessages)
-        );
-        return;
+          const { error: grantErr } = await supabase
+            .from("access_grants")
+            .insert({
+              patient_id: createdPatientId,
+              grantee_user_id: chosenDoctorUserId,
+              grantee_role: "doctor",
+              hospital_id: chosenHospitalId,
+              grantee_name: selectedDoctorRow?.display_name ?? null,
+              hospital_name: selectedDoctorRow?.hospital_name ?? null,
+              scope,
+              expires_at: expiresAt,
+              status: "active",
+              granted_by: user.id,
+            });
+
+          if (grantErr) {
+            if (import.meta.env.DEV) {
+              console.error("[RegisterPage] access_grants insert", grantErr);
+            }
+            showToast(t.share.primaryDoctorGrantFailedAfterCard, "info");
+          } else {
+            await supabase.from("audit_logs").insert({
+              user_id: user.id,
+              patient_id: createdPatientId,
+              action: "access_grant_proactive",
+              details: {
+                grantee_user_id: chosenDoctorUserId,
+                scope,
+                expires_at: expiresAt,
+                via: "registration_primary_doctor",
+              },
+            });
+            showToast(t.share.sharingSaved, "success");
+          }
+        } else {
+          // Default ("No, not now"): create pending request labelled "You chose Dr. X as your doctor"
+          const { error: reqErr } = await supabase.rpc(
+            "create_primary_doctor_access_request",
+            {
+              target_patient_id: createdPatientId,
+              target_doctor_id: chosenDoctorId,
+            }
+          );
+          if (reqErr && import.meta.env.DEV) {
+            console.error("[RegisterPage] create_primary_doctor_access_request", reqErr);
+          }
+          emitNotificationsUpdated();
+        }
       }
 
-      // Fallback when migration 000014/000015 is not yet deployed: direct insert into patients
-      // Never pass universal_id from client; Postgres BEFORE INSERT trigger generates it.
-      const { data: createdPatient, error } = await supabase
-        .from("patients")
-        .insert({
-          owner_user_id: user.id,
-          guardian_user_id: effectiveRole === "guardian" ? user.id : null,
-          full_name: cleanName,
-          dob,
-          birth_time: chosenBirthTime,
-          gender: gender || null,
-          blood_group: bloodGroup || null,
-          height_cm: parsedHeight,
-          weight_kg: parsedWeight,
-          address: address.trim() || null,
-          phone: normalizedPatientPhone,
-          primary_hospital_id: chosenHospitalId,
-          primary_doctor_id: chosenDoctorId,
-          is_minor: isMinor,
-        })
-        .select("id")
-        .single();
-
-      if (error || !createdPatient) {
-        setErrorTitle(t.common.needHelp);
-        setErrorMessage(
-          mapRegistrationError(error, "create_card", regErrorMessages)
-        );
-        return;
-      }
-
-      await supabase.from("audit_logs").insert({
-        user_id: user.id,
-        patient_id: createdPatient.id,
-        action: "patient_card_created",
-        details: { is_minor: isMinor },
-      });
-
+      await refreshProfile();
       navigate("/app");
     } finally {
       setSubmitting(false);
@@ -896,14 +1045,55 @@ export function RegisterPage() {
               idPrefix="reg"
               selectedHospitalId={primaryHospitalId}
               selectedDoctorId={primaryDoctorId}
-              onSelectHospital={(h) => setPrimaryHospitalId(h?.id ?? "")}
-              onSelectDoctor={(d) => setPrimaryDoctorId(d?.doctor_id ?? "")}
+              onSelectHospital={(h) => {
+                setPrimaryHospitalId(h?.id ?? "");
+                setSelectedDoctorRow(null);
+                setPrimaryDoctorId("");
+                setConsentState({
+                  decision: "no",
+                  mode: "all",
+                  categories: DEFAULT_SELECTED_CATEGORIES,
+                  duration: "7d",
+                  password: "",
+                });
+                setConsentPasswordError(null);
+                setConsentCategoryError(null);
+              }}
+              onSelectDoctor={(d) => {
+                setSelectedDoctorRow(d);
+                setPrimaryDoctorId(d?.doctor_id ?? "");
+                setConsentState({
+                  decision: "no",
+                  mode: "all",
+                  categories: DEFAULT_SELECTED_CATEGORIES,
+                  duration: "7d",
+                  password: "",
+                });
+                setConsentPasswordError(null);
+                setConsentCategoryError(null);
+              }}
               onSkip={() => {
                 setPrimaryHospitalId("");
                 setPrimaryDoctorId("");
+                setSelectedDoctorRow(null);
                 void submitHealthCard(true);
               }}
             />
+
+            {primaryDoctorId && (
+              <PrimaryDoctorConsentCard
+                idPrefix="reg"
+                doctor={selectedDoctorRow}
+                value={consentState}
+                onChange={(next) => {
+                  setConsentState(next);
+                  setConsentPasswordError(null);
+                  setConsentCategoryError(null);
+                }}
+                passwordError={consentPasswordError}
+                categoryError={consentCategoryError}
+              />
+            )}
 
             <div className="space-y-4 border-t-2 border-[#D5EDE0] pt-5">
               <StepProgress currentStep={step} totalSteps={4} />

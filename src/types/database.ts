@@ -287,6 +287,22 @@ export interface FindForRequestResult {
   rate_limited: boolean;
 }
 
+export type MyPatientAccessStatus = "waiting" | "shared" | "expired";
+
+export interface MyPatientListItem {
+  patient_id: string;
+  full_name: string;
+  age_years: number | null;
+  universal_id: string;
+  access_status: MyPatientAccessStatus;
+  shared_until: string | null;
+  has_active_grant: boolean;
+  is_primary_doctor: boolean;
+  has_pending_request: boolean;
+  pending_request_created_at: string | null;
+  pending_request_reason: string | null;
+}
+
 export type AllergySeverity = "mild" | "moderate" | "severe";
 export type ConditionStatus = "active" | "controlled" | "resolved";
 

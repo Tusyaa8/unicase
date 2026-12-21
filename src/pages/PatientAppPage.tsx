@@ -27,10 +27,24 @@ import { DatabaseNotConnected } from "@/src/components/ui/database-not-connected
 import { useToast } from "@/src/components/ui/toast";
 import { HealthCard } from "@/src/components/health-card/HealthCard";
 import { ShareWithDoctorView } from "@/src/components/share/ShareWithDoctorView";
+import { HospitalDoctorPicker } from "@/src/components/directory/HospitalDoctorPicker";
+import {
+  PrimaryDoctorConsentCard,
+  type PrimaryDoctorConsentState,
+} from "@/src/components/share/PrimaryDoctorConsentCard";
 import { useAuth } from "@/src/context/AuthContext";
 import { useTranslation } from "@/src/i18n/LanguageContext";
+import { emitNotificationsUpdated } from "@/src/lib/notifications";
+import {
+  DEFAULT_SELECTED_CATEGORIES,
+  computeExpiryIso,
+} from "@/src/lib/sharing";
 import { supabase } from "@/src/lib/supabase";
-import type { PatientRow } from "@/src/types/database";
+import type {
+  GrantScope,
+  PatientRow,
+  VerifiedDoctorViewRow,
+} from "@/src/types/database";
 
 const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-"];
 
@@ -53,6 +67,24 @@ export function PatientAppPage() {
   const [editHeight, setEditHeight] = useState("");
   const [editWeight, setEditWeight] = useState("");
   const [editAddress, setEditAddress] = useState("");
+  const [editHospitalId, setEditHospitalId] = useState("");
+  const [editDoctorId, setEditDoctorId] = useState("");
+  const [editDoctorRow, setEditDoctorRow] =
+    useState<VerifiedDoctorViewRow | null>(null);
+  const [editConsentState, setEditConsentState] =
+    useState<PrimaryDoctorConsentState>({
+      decision: "no",
+      mode: "all",
+      categories: DEFAULT_SELECTED_CATEGORIES,
+      duration: "7d",
+      password: "",
+    });
+  const [editConsentPasswordError, setEditConsentPasswordError] = useState<
+    string | null
+  >(null);
+  const [editConsentCategoryError, setEditConsentCategoryError] = useState<
+    string | null
+  >(null);
   const [savingEdit, setSavingEdit] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<{ height?: string; weight?: string }>({});
 
@@ -139,13 +171,25 @@ export function PatientAppPage() {
       activePatient.weight_kg !== null ? String(activePatient.weight_kg) : ""
     );
     setEditAddress(activePatient.address ?? "");
+    setEditHospitalId(activePatient.primary_hospital_id ?? "");
+    setEditDoctorId(activePatient.primary_doctor_id ?? "");
+    setEditDoctorRow(null);
+    setEditConsentState({
+      decision: "no",
+      mode: "all",
+      categories: DEFAULT_SELECTED_CATEGORIES,
+      duration: "7d",
+      password: "",
+    });
+    setEditConsentPasswordError(null);
+    setEditConsentCategoryError(null);
     setFieldErrors({});
     setEditing(true);
   };
 
   const handleSaveEdit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!supabase || !activePatient) return;
+    if (!supabase || !user || !activePatient) return;
 
     const nextErrs: { height?: string; weight?: string } = {};
     const h = editHeight.trim() ? Number(editHeight) : null;
@@ -162,10 +206,55 @@ export function PatientAppPage() {
       return;
     }
     setFieldErrors({});
+    setEditConsentPasswordError(null);
+    setEditConsentCategoryError(null);
+
+    const newDoctorId = editDoctorId || null;
+    const newHospitalId = editHospitalId || null;
+    const doctorChanged = newDoctorId !== activePatient.primary_doctor_id;
+    const liveConsentYes =
+      doctorChanged &&
+      Boolean(newDoctorId) &&
+      Boolean(editDoctorRow?.doctor_user_id) &&
+      editConsentState.decision === "yes";
+
+    if (liveConsentYes) {
+      if (
+        editConsentState.mode === "categories" &&
+        editConsentState.categories.length === 0
+      ) {
+        setEditConsentCategoryError(t.share.primaryDoctorPickCategoryError);
+        setLoadError(t.share.primaryDoctorPickCategoryError);
+        return;
+      }
+      if (!editConsentState.password || !user.email) {
+        setEditConsentPasswordError(t.share.passwordWrong);
+        setLoadError(t.share.passwordWrong);
+        return;
+      }
+    }
 
     setSavingEdit(true);
     setLoadError(null);
     try {
+      if (liveConsentYes && user.email) {
+        const { error: pwErr } = await supabase.auth.signInWithPassword({
+          email: user.email,
+          password: editConsentState.password,
+        });
+        if (pwErr) {
+          await supabase.from("audit_logs").insert({
+            user_id: user.id,
+            patient_id: activePatient.id,
+            action: "consent_password_failed",
+            details: { via: "profile_primary_doctor" },
+          });
+          setEditConsentPasswordError(t.share.passwordWrong);
+          setLoadError(t.share.passwordWrong);
+          return;
+        }
+      }
+
       const { error } = await supabase
         .from("patients")
         .update({
@@ -173,12 +262,78 @@ export function PatientAppPage() {
           height_cm: h,
           weight_kg: w,
           address: editAddress.trim() || null,
+          primary_hospital_id: newHospitalId,
+          primary_doctor_id: newDoctorId,
         })
         .eq("id", activePatient.id);
 
       if (error) {
         setLoadError(t.register.errors.genericCreateCard);
         return;
+      }
+
+      if (doctorChanged && newDoctorId) {
+        if (liveConsentYes && editDoctorRow?.doctor_user_id) {
+          const scope: GrantScope =
+            editConsentState.mode === "all"
+              ? { mode: "all", categories: [], nurse_limited: false }
+              : {
+                  mode: "categories",
+                  categories: editConsentState.categories,
+                  nurse_limited: false,
+                };
+          const expiresAt = computeExpiryIso(editConsentState.duration);
+
+          const { error: grantErr } = await supabase
+            .from("access_grants")
+            .insert({
+              patient_id: activePatient.id,
+              grantee_user_id: editDoctorRow.doctor_user_id,
+              grantee_role: "doctor",
+              hospital_id: newHospitalId,
+              grantee_name: editDoctorRow.display_name,
+              hospital_name: editDoctorRow.hospital_name ?? null,
+              scope,
+              expires_at: expiresAt,
+              status: "active",
+              granted_by: user.id,
+            });
+
+          if (grantErr) {
+            if (import.meta.env.DEV) {
+              console.error("[PatientAppPage] access_grants insert", grantErr);
+            }
+            showToast(t.share.primaryDoctorGrantFailedAfterCard, "info");
+          } else {
+            await supabase.from("audit_logs").insert({
+              user_id: user.id,
+              patient_id: activePatient.id,
+              action: "access_grant_proactive",
+              details: {
+                grantee_user_id: editDoctorRow.doctor_user_id,
+                scope,
+                expires_at: expiresAt,
+                via: "profile_primary_doctor",
+              },
+            });
+            showToast(t.share.sharingSaved, "success");
+          }
+        } else {
+          const { error: reqErr } = await supabase.rpc(
+            "create_primary_doctor_access_request",
+            {
+              target_patient_id: activePatient.id,
+              target_doctor_id: newDoctorId,
+            }
+          );
+          if (reqErr && import.meta.env.DEV) {
+            console.error(
+              "[PatientAppPage] create_primary_doctor_access_request",
+              reqErr
+            );
+          }
+          emitNotificationsUpdated();
+        }
       }
 
       setEditing(false);
@@ -467,6 +622,94 @@ export function PatientAppPage() {
                 onChange={(e) => setEditAddress(e.target.value)}
               />
             </FormField>
+
+            <div className="space-y-4 border-t-2 border-[#D5EDE0] pt-5 min-w-0">
+              <div className="space-y-2 min-w-0">
+                <h3 className="text-[1.15rem] font-bold text-[#0B2E22]">
+                  {t.healthCard.primaryDoctorSectionTitle}
+                </h3>
+                <p className="rounded-xl border-2 border-[#76B292] bg-[#F1F8F4] px-4 py-3 text-[0.95rem] text-[#1B4838] leading-relaxed break-words">
+                  {t.healthCard.primaryDoctorChangeNote}{" "}
+                  <Link
+                    to="/app/share"
+                    className="font-bold text-[#17724B] underline underline-offset-4"
+                  >
+                    {t.healthCard.primaryDoctorManageShareLink}
+                  </Link>
+                </p>
+              </div>
+
+              {editDoctorId && (
+                <div>
+                  <BigButton
+                    type="button"
+                    variant="outline"
+                    onClick={() => {
+                      setEditDoctorId("");
+                      setEditDoctorRow(null);
+                      setEditConsentState({
+                        decision: "no",
+                        mode: "all",
+                        categories: DEFAULT_SELECTED_CATEGORIES,
+                        duration: "7d",
+                        password: "",
+                      });
+                      setEditConsentPasswordError(null);
+                      setEditConsentCategoryError(null);
+                    }}
+                  >
+                    <X aria-hidden="true" />
+                    <span>{t.healthCard.removeDoctorButton}</span>
+                  </BigButton>
+                </div>
+              )}
+
+              <HospitalDoctorPicker
+                idPrefix="edit"
+                selectedHospitalId={editHospitalId}
+                selectedDoctorId={editDoctorId}
+                onSelectHospital={(h) => {
+                  setEditHospitalId(h?.id ?? "");
+                  setEditDoctorId("");
+                  setEditDoctorRow(null);
+                  setEditConsentState({
+                    decision: "no",
+                    mode: "all",
+                    categories: DEFAULT_SELECTED_CATEGORIES,
+                    duration: "7d",
+                    password: "",
+                  });
+                }}
+                onSelectDoctor={(d) => {
+                  setEditDoctorRow(d);
+                  setEditDoctorId(d?.doctor_id ?? "");
+                  setEditConsentState({
+                    decision: "no",
+                    mode: "all",
+                    categories: DEFAULT_SELECTED_CATEGORIES,
+                    duration: "7d",
+                    password: "",
+                  });
+                  setEditConsentPasswordError(null);
+                  setEditConsentCategoryError(null);
+                }}
+              />
+
+              {editDoctorId && editDoctorId !== activePatient.primary_doctor_id && (
+                <PrimaryDoctorConsentCard
+                  idPrefix="edit"
+                  doctor={editDoctorRow}
+                  value={editConsentState}
+                  onChange={(next) => {
+                    setEditConsentState(next);
+                    setEditConsentPasswordError(null);
+                    setEditConsentCategoryError(null);
+                  }}
+                  passwordError={editConsentPasswordError}
+                  categoryError={editConsentCategoryError}
+                />
+              )}
+            </div>
 
             <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3.5 pt-2">
               <BigButton type="submit" disabled={savingEdit}>

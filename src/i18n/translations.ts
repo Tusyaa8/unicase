@@ -483,6 +483,10 @@ export interface TranslationDictionary {
     helpConsentTitle: string;
     helpConsentBody: string;
     goToMyCard: string;
+    primaryDoctorSectionTitle: string;
+    primaryDoctorChangeNote: string;
+    primaryDoctorManageShareLink: string;
+    removeDoctorButton: string;
   };
   records: {
     pageTitle: string;
@@ -693,6 +697,13 @@ export interface TranslationDictionary {
       visits: string;
       clinical_notes: string;
     };
+    noNotNow: string;
+    primaryDoctorConsentTitle: string;
+    primaryDoctorConsentBody: string;
+    primaryDoctorNoNote: string;
+    primaryDoctorDemoNote: string;
+    primaryDoctorPickCategoryError: string;
+    primaryDoctorGrantFailedAfterCard: string;
   };
   doctor: {
     title: string;
@@ -742,6 +753,25 @@ export interface TranslationDictionary {
     pendingRequestItem: string;
     openPatientButton: string;
     backToList: string;
+    myPatientsTab: string;
+    findByCardTab: string;
+    myPatientsTitle: string;
+    myPatientsPrivacyNote: string;
+    myPatientsEmptyTitle: string;
+    myPatientsEmptyBody: string;
+    myPatientsErrorLoad: string;
+    colPatientName: string;
+    colAge: string;
+    colCardNumber: string;
+    colStatus: string;
+    colAction: string;
+    ageYears: string;
+    ageUnknown: string;
+    statusWaiting: string;
+    statusShared: string;
+    statusSharedUntil: string;
+    statusExpired: string;
+    requestSentWaiting: string;
     requestAccessTitle: string;
     cardExistsNoPiiNote: string;
     askPermissionButton: string;
@@ -1070,6 +1100,8 @@ export interface TranslationDictionary {
       prescription_created: string;
       prescription_disabled: string;
       prescription_public_lookup: string;
+      my_patients_list_viewed: string;
+      primary_doctor_access_requested: string;
       defaultAction: string;
     };
     emergencyHelperTag: string;
@@ -2242,6 +2274,11 @@ export const translations: Record<Language, TranslationDictionary> = {
       helpConsentBody:
         "Doctors and clinics cannot open your records unless you choose \"Yes, allow\". UniCase only organizes your information; your doctor makes all medical decisions.",
       goToMyCard: "View My Health Card",
+      primaryDoctorSectionTitle: "Usual hospital and doctor",
+      primaryDoctorChangeNote:
+        "If you change or remove your usual doctor, you are removed from their patient list right away. If you already allowed them to see your records, that sharing stays active until you tap \"Stop sharing\" in Share.",
+      primaryDoctorManageShareLink: "Go to Share settings",
+      removeDoctorButton: "Remove usual doctor",
     },
     records: {
       pageTitle: "My Records",
@@ -2465,6 +2502,17 @@ export const translations: Record<Language, TranslationDictionary> = {
         visits: "Doctor visits",
         clinical_notes: "Clinical notes",
       },
+      noNotNow: "No, not now",
+      primaryDoctorConsentTitle: "Allow {doctor} to see your records?",
+      primaryDoctorConsentBody:
+        "Choosing {doctor} adds you to their patient list with only your name, age, and Health Card number. Your medical records stay private unless you tap \"Yes, allow\".",
+      primaryDoctorNoNote:
+        "Your records will stay private. We will add a waiting request labelled \"You chose {doctor} as your doctor\" so you can approve it later at Share.",
+      primaryDoctorDemoNote:
+        "This doctor is a directory listing without a live login yet. You can save them as your usual doctor now and share records once they have a verified account.",
+      primaryDoctorPickCategoryError: "Please pick at least one record type to share.",
+      primaryDoctorGrantFailedAfterCard:
+        "Your Health Card was saved, but sharing could not be turned on right now. You can turn it on from Share.",
     },
     doctor: {
       title: "Doctor Workspace",
@@ -2521,6 +2569,28 @@ export const translations: Record<Language, TranslationDictionary> = {
       pendingRequestItem: "Waiting for patient reply",
       openPatientButton: "Open shared records",
       backToList: "Back to patient list",
+      myPatientsTab: "My patients",
+      findByCardTab: "Find by card",
+      myPatientsTitle: "My patients",
+      myPatientsPrivacyNote:
+        "Patients who chose you as their usual doctor appear here. Before they allow sharing, you see only their name, age, and Health Card number.",
+      myPatientsEmptyTitle: "No patients listed yet",
+      myPatientsEmptyBody:
+        "When a patient chooses you as their usual doctor or shares their records with you, they will appear here automatically.",
+      myPatientsErrorLoad:
+        "We could not load your patient list right now. Please make sure two-factor verification is active and try again.",
+      colPatientName: "Name",
+      colAge: "Age",
+      colCardNumber: "Health Card number",
+      colStatus: "Status",
+      colAction: "Action",
+      ageYears: "{age} yrs",
+      ageUnknown: "—",
+      statusWaiting: "Waiting for permission",
+      statusShared: "Shared with you",
+      statusSharedUntil: "Shared with you (until {date})",
+      statusExpired: "Expired",
+      requestSentWaiting: "Request sent — waiting",
       requestAccessTitle: "Valid Health Card found",
       cardExistsNoPiiNote:
         "For patient privacy, names and records stay hidden until the patient taps \"Yes, allow\".",
@@ -2886,6 +2956,8 @@ export const translations: Record<Language, TranslationDictionary> = {
         prescription_created: "{actor}{hospital} issued a prescription on {time}",
         prescription_disabled: "{actor} disabled a prescription on {time}",
         prescription_public_lookup: "Someone scanned your prescription barcode on {time}",
+        my_patients_list_viewed: "{actor}{hospital} checked their My patients list on {time}",
+        primary_doctor_access_requested: "You saved a waiting request for your chosen doctor on {time}",
         defaultAction: "{actor}{hospital} recorded \"{raw}\" on {time}",
       },
       emergencyHelperTag: "Approved by Emergency Helper",
@@ -4097,6 +4169,11 @@ export const translations: Record<Language, TranslationDictionary> = {
       helpConsentBody:
         "நீங்கள் \"ஆம், அனுமதி\" என்று தேர்ந்தெடுத்தால் மட்டுமே மருத்துவர்கள் பார்க்க முடியும். UniCase தகவல்களை ஒழுங்குபடுத்துகிறது; மருத்துவ முடிவுகள் அனைத்தும் மருத்துவரின் கையில்.",
       goToMyCard: "என் உடல்நல அட்டையைப் பார்",
+      primaryDoctorSectionTitle: "வழக்கமான மருத்துவமனை மற்றும் மருத்துவர்",
+      primaryDoctorChangeNote:
+        "உங்கள் வழக்கமான மருத்துவரை மாற்றினாலோ நீக்கினாலோ, பழைய மருத்துவரின் பட்டியலிலிருந்து உடனடியாக நீக்கப்படுவீர்கள். ஏற்கனவே வழங்கிய பகிர்வு அனுமதி, நீங்கள் \"பகிர்வதை நிறுத்து\" என்று பகிர் பக்கத்தில் தட்டும் வரை தொடரும்.",
+      primaryDoctorManageShareLink: "பகிர்வு அமைப்புகளுக்குச் செல்",
+      removeDoctorButton: "வழக்கமான மருத்துவரை நீக்கு",
     },
     records: {
       pageTitle: "என் பதிவுகள்",
@@ -4319,6 +4396,17 @@ export const translations: Record<Language, TranslationDictionary> = {
         visits: "மருத்துவர் வருகைகள்",
         clinical_notes: "மருத்துவக் குறிப்புகள்",
       },
+      noNotNow: "இல்லை, இப்போது வேண்டாம்",
+      primaryDoctorConsentTitle: "{doctor} உங்கள் பதிவுகளைப் பார்க்க அனுமதிக்கலாமா?",
+      primaryDoctorConsentBody:
+        "{doctor} அவர்களைத் தேர்ந்தெடுத்தால் பெயர், வயது மற்றும் உடல்நல அட்டை எண் மட்டுமே அவர்களின் பட்டியலில் தோன்றும். நீங்கள் \"ஆம், அனுமதி\" தட்டும் வரை மருத்துவப் பதிவுகள் தனிப்பட்டதாகவே இருக்கும்.",
+      primaryDoctorNoNote:
+        "உங்கள் பதிவுகள் தனிப்பட்டதாகவே இருக்கும். \"நீங்கள் {doctor} அவர்களை உங்கள் மருத்துவராகத் தேர்ந்தெடுத்தீர்கள்\" என்ற காத்திருக்கும் கோரிக்கையை பகிர் பக்கத்தில் சேர்ப்போம்.",
+      primaryDoctorDemoNote:
+        "இந்த மருத்துவர் தற்போது பட்டியல் பதிவாக மட்டுமே உள்ளார். இப்போது வழக்கமான மருத்துவராகச் சேமித்து, அவர்கள் சரிபார்க்கப்பட்ட கணக்குப் பெற்றதும் பதிவுகளைப் பகிரலாம்.",
+      primaryDoctorPickCategoryError: "பகிர குறைந்தது ஒரு பதிவு வகையைத் தேர்ந்தெடுக்கவும்.",
+      primaryDoctorGrantFailedAfterCard:
+        "உங்கள் உடல்நல அட்டை சேமிக்கப்பட்டது, ஆனால் பகிர்வை இப்போது தொடங்க முடியவில்லை. பகிர் பக்கத்திலிருந்து தொடங்கலாம்.",
     },
     doctor: {
       title: "மருத்துவர் பக்கம்",
@@ -4375,6 +4463,28 @@ export const translations: Record<Language, TranslationDictionary> = {
       pendingRequestItem: "நோயாளி பதிலுக்காகக் காத்திருக்கிறது",
       openPatientButton: "பகிரப்பட்ட பதிவுகளைத் திற",
       backToList: "நோயாளி பட்டியலுக்குத் திரும்பு",
+      myPatientsTab: "என் நோயாளிகள்",
+      findByCardTab: "அட்டை மூலம் தேடு",
+      myPatientsTitle: "என் நோயாளிகள்",
+      myPatientsPrivacyNote:
+        "உங்களை வழக்கமான மருத்துவராகத் தேர்ந்தெடுத்த நோயாளிகள் இங்கே தோன்றுவார்கள். அவர்கள் அனுமதி வழங்கும் முன் பெயர், வயது மற்றும் உடல்நல அட்டை எண் மட்டுமே தெரியும்.",
+      myPatientsEmptyTitle: "இன்னும் நோயாளிகள் இல்லை",
+      myPatientsEmptyBody:
+        "ஒரு நோயாளி உங்களை வழக்கமான மருத்துவராகத் தேர்ந்தெடுத்ததும் அல்லது பதிவுகளைப் பகிர்ந்ததும் அவர்கள் இங்கே தானாகத் தோன்றுவார்கள்.",
+      myPatientsErrorLoad:
+        "உங்கள் நோயாளி பட்டியலை இப்போது ஏற்ற முடியவில்லை. இரு-படி சரிபார்ப்பு செயல்பாட்டில் உள்ளதை உறுதி செய்து மீண்டும் முயற்சிக்கவும்.",
+      colPatientName: "பெயர்",
+      colAge: "வயது",
+      colCardNumber: "உடல்நல அட்டை எண்",
+      colStatus: "நிலை",
+      colAction: "செயல்",
+      ageYears: "{age} வயது",
+      ageUnknown: "—",
+      statusWaiting: "அனுமதிக்காகக் காத்திருக்கிறது",
+      statusShared: "உங்களுடன் பகிரப்பட்டது",
+      statusSharedUntil: "உங்களுடன் பகிரப்பட்டது ({date} வரை)",
+      statusExpired: "காலாவதியானது",
+      requestSentWaiting: "கோரிக்கை அனுப்பப்பட்டது",
       requestAccessTitle: "சரியான உடல்நல அட்டை கிடைத்தது",
       cardExistsNoPiiNote:
         "தனியுரிமைக்காக நோயாளி \"ஆம், அனுமதி\" தட்டும் வரை பெயரும் பதிவுகளும் மறைந்திருக்கும்.",
@@ -4740,6 +4850,8 @@ export const translations: Record<Language, TranslationDictionary> = {
         prescription_created: "{actor}{hospital} {time} அன்று மருந்துச் சீட்டு வழங்கினார்",
         prescription_disabled: "{actor} {time} அன்று மருந்துச் சீட்டை முடக்கினார்",
         prescription_public_lookup: "{time} அன்று உங்கள் மருந்துச் சீட்டு பார்கோடு ஸ்கேன் செய்யப்பட்டது",
+        my_patients_list_viewed: "{actor}{hospital} {time} அன்று என் நோயாளிகள் பட்டியலைப் பார்த்தார்",
+        primary_doctor_access_requested: "{time} அன்று நீங்கள் தேர்ந்தெடுத்த மருத்துவருக்கான காத்திருக்கும் கோரிக்கையைச் சேமித்தீர்கள்",
         defaultAction: "{actor}{hospital} {time} அன்று \"{raw}\" பதிவு செய்தது",
       },
       emergencyHelperTag: "அவசர உதவியாளர் அனுமதித்தது",
