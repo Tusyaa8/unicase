@@ -231,7 +231,7 @@ GRANT EXECUTE ON FUNCTION public.current_user_role() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.current_user_hospital_id() TO authenticated;
 
 -- Authenticated application RPCs
-GRANT EXECUTE ON FUNCTION public.lookup_patient_for_consent(text) TO authenticated;
+-- (removed, function no longer exists) GRANT EXECUTE ON FUNCTION public.lookup_patient_for_consent(text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.find_for_request(text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.approve_doctor_application(uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.reject_doctor_application(uuid, text) TO authenticated;
